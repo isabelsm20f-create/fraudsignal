@@ -1,0 +1,4 @@
+##" FraudSignal: CFPB consumer complaints alleging fraud, as exploratory alternative data on fraud trends, state rates and anomalies at 14 banks and payment companies. Complaints are unverified allegations.
+## dataset { title="FraudSignal" }
+import { fraud_trends, state_rates, population_rates, issuer_monitor, event_windows, enforcement_actions, fraud_taxonomy, taxonomy_rules, issuers, snapshot } from "fraudsignal.malloy"
+export { fraud_trends, state_rates, population_rates, issuer_monitor, event_windows, enforcement_actions, fraud_taxonomy, taxonomy_rules, issuers, snapshot }

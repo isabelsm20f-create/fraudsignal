@@ -1,0 +1,116 @@
+# FraudSignal — Alternative Data & Corporate Risk Intelligence
+
+An exploratory research dashboard that treats **fraud-related consumer complaints** filed with the
+Consumer Financial Protection Bureau (CFPB) as alternative data. It asks three questions:
+
+1. **Fraud intelligence:** how are fraud and scam complaints changing by fraud type and payment channel?
+2. **Corporate risk monitor:** which large banks and payment companies show *unusual* increases in
+   fraud-related complaints, measured against their own history and their peers?
+3. **Alternative data research:** is abnormal complaint activity related to *subsequent* stock returns?
+   This is tested as one pre-specified hypothesis, not assumed.
+
+> **Important:** a CFPB complaint is a consumer *allegation*, not verified fraud. Every indicator here is
+> descriptive and exploratory. Nothing on this site is investment advice.
+
+**Live site:** https://isabelsm20f-create.github.io/fraudsignal/
+
+> **Status of question 3:** the stock-return test is specified in advance but **pending**. It is waiting
+> for licensed price data, and no stock prices or returns are included anywhere in this repository or on the site.
+
+MSBA-604 final project (Gonzaga University), built with Python, DuckDB and Malloy, and hosted on GitHub Pages.
+
+## Status
+
+| Phase | Status |
+|---|---|
+| 1 · Data investigation | ✅ Done |
+| 2 · Data pipeline & validation | ✅ Done — see [DATA_SOURCES.md](DATA_SOURCES.md) and `validation/` |
+| 3 · Malloy semantic model + prototype dashboard | ✅ Done — 31 Malloy-vs-SQL tests in `tests/` |
+| 4 · Final dashboard and visual design | ✅ Done — live site above |
+| 5 · Market analysis (pre-registered test) | **Pending** licensed stock-price data — see [market/README.md](market/README.md) |
+
+## Repository layout
+
+```
+pipeline/     Python + DuckDB data preparation (numbered steps; run_all.sh runs them in order)
+reference/    hand-curated, reviewed lookup tables (fraud taxonomy, company crosswalk, events)
+docs/         published Parquet outputs (< 1 MB) + the bundled static site (GitHub Pages root)
+validation/   data validation report (25 checks) and model test report (25 tests)
+storage.malloy, fraudsignal.malloy, givens.malloy, index.malloy
+              Malloy semantic model: storage → model → filter controls → exported surface
+dashboards/   one .malloy file per dashboard page (+ an optional .jsx custom component)
+market/       interface contract for the future market-analysis module (no price data yet)
+tests/        model tests: every Malloy query checked against independent DuckDB SQL
+data_raw/     temporary downloads; gitignored and deleted after validation
+```
+
+## Reproduce the data
+
+Requirements: macOS or Linux, Python 3.9+, `curl` and `unzip`. About 0.5 GB of free disk is used temporarily.
+
+```bash
+bash pipeline/run_all.sh
+```
+
+The script:
+1. creates `.venv` with a single dependency (DuckDB);
+2. downloads the CFPB bulk file (~377 MB zip) and streams the 6 GB CSV inside it into DuckDB **without
+   extracting it**;
+3. classifies and aggregates every complaint, then downloads Census population estimates;
+4. builds the issuer panel and indicators, and runs the validation suite;
+5. deletes the raw downloads, but only if every validation check passed.
+
+Set `KEEP_RAW=1` to keep the raw files for exploration.
+
+## Website, model and tests
+
+```bash
+npm run deps                                  # install devDependencies (keeps node_modules out of iCloud)
+npx malloyyo lint                             # compile model + dashboards
+npm run build                                 # static site into docs/ (bundle + site/postbuild.mjs)
+npm run preview                               # serve docs/ at http://localhost:8765/fraudsignal/ (GitHub Pages subpath)
+npm test                                      # 31 Malloy-vs-SQL tests → validation/model_test_report.md
+node tests/browser_check.mjs                  # 140 headless-Chrome checks → validation/browser_test_report.md, screenshots in review/
+npm run og                                    # regenerate the 1200x630 social preview (docs/og-image.png) from the data
+```
+
+The DuckDB-WASM engine is **self-hosted** in `docs/duckdb/` (MIT licence, see `NOTICE.txt`), so the site
+does not depend on a CDN. Before publishing, set `publicUrl` in `site/site.config.json` to the GitHub Pages
+address and rebuild, so the Open Graph tags carry absolute URLs (LinkedIn needs them).
+
+Pages: `dashboards/<page>.malloy` (queries) + `dashboards/<page>.jsx` (layout); shared components, charts,
+styles and formatting in `dashboards/_lib/`. GitHub Pages should serve `main` → `/docs`.
+
+Re-running produces a **new snapshot**, because the CFPB database updates daily. The snapshot used is
+recorded in `docs/cfpb_snapshot.json`.
+
+## Data sources
+
+| Source | Use | License |
+|---|---|---|
+| [CFPB Consumer Complaint Database](https://www.consumerfinance.gov/data-research/consumer-complaints/) | Primary dataset | CC0 / public domain |
+| [U.S. Census Bureau population estimates](https://www.census.gov/programs-surveys/popest.html) | Per-capita rates | Public domain |
+| [FTC Consumer Sentinel Data Book](https://www.ftc.gov/enforcement/consumer-sentinel-network/reports) | National fraud context (planned) | Public domain (U.S. Government work) |
+| [CFPB enforcement actions](https://www.consumerfinance.gov/enforcement/actions/) | Regulatory event timeline | Public domain |
+| [SEC EDGAR](https://www.sec.gov/) | Ticker and CIK verification | Public |
+
+Full details, coverage and limitations: [DATA_SOURCES.md](DATA_SOURCES.md). Column definitions:
+[data_dictionary.md](data_dictionary.md).
+
+## Methodology (short version)
+
+- **Fraud taxonomy:** every CFPB (product, issue, sub-issue) combination is mapped by
+  [documented rules](reference/fraud_taxonomy_rules.csv) to one of these classes:
+  - *direct_fraud*: the consumer alleges fraud, a scam, unauthorized activity or identity theft;
+  - *security_related*: fraud alerts, freezes and identity-protection services, with no fraud loss alleged;
+  - *credit_report_identity*: credit-report disputes; heavily template-driven and never counted as fraud;
+  - *none*: everything else.
+- **Comparable window:** company analysis starts January 2018, after the CFPB's April 2017 taxonomy change.
+  The August 2023 label changes are bridged explicitly, and the validation suite checks the result.
+- **Three separate indicators, no composite score:** abnormal volume (a trailing 12-month z-score),
+  abnormal fraud share, and peer-relative growth. Baselines use only *earlier* months. Incomplete recent
+  months are excluded.
+- **Timing:** complaints received in month *t* are treated as public by the end of month *t+1*, so returns
+  are compared only from month *t+2* onward. This reduces look-ahead bias but does not remove it, because
+  the CFPB database is not a point-in-time archive. All market analysis is labeled retrospective and
+  exploratory.

@@ -1,0 +1,4 @@
+issuer_id,event_date,event_type,description,handling,source,verified
+COF,2026-04-01,complaint_series_break,"CFPB stops attributing complaints to DISCOVER BANK (last one 2026-03-25); Capital One's monthly non-credit-reporting complaints rise by a similar amount from April 2026","From 2026-04 the COF baseline uses pro-forma history (Capital One + Discover Bank)",Observed in CFPB data (pipeline/40_indicators.py),yes (data)
+COF,2025-05,merger_completed,Capital One completes its acquisition of Discover Financial Services,Documented; the complaint series is unaffected until the 2026-04 CFPB re-attribution,Not yet verified from a primary source,no
+XYZ,2025-01,ticker_change,Block Inc ticker changes from SQ to XYZ,Price history must be requested under the correct symbol per period,Not yet verified from a primary source,no

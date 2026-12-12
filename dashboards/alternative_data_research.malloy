@@ -1,0 +1,38 @@
+// Alternative Data Research: complaint activity around CFPB enforcement actions (descriptive),
+// plus the status of the pre-registered market test. Event selection is page view-state, not a given.
+import "../fraudsignal.malloy"
+
+#" CFPB enforcement actions naming a tracked company, with verified dates and later outcomes.
+# artifact { title="Alternative Data Research" }
+query: alternative_data_research is enforcement_actions -> {
+  group_by:
+    event_slug, event_date, title, action_type, subject, fraud_relevance, later_outcome, url,
+    issuer_id, issuer.issuer_label
+  order_by: event_date, event_slug, issuer_id
+}
+
+#" Each action and named company: the six months before to six months after.
+query: rs_windows is event_windows -> {
+  group_by:
+    event_slug, event_date, issuer_id, issuer.issuer_label, fraud_relevance, months_from_event, received_month,
+    direct_n, eligible_n, volume_z, share_z, flag_volume, reliability, event_month_is_mixed
+  order_by: event_date, event_slug, issuer_id, months_from_event
+}
+
+#" Volume-flag months before, during and after the actions, by how central fraud is to the action.
+query: rs_summary is event_windows -> {
+  group_by: fraud_relevance, window_phase
+  aggregate:
+    pairs is count(event_issuer_key)
+    months_with_z is count() { where: volume_z is not null }
+    volume_flag_months
+  order_by: fraud_relevance, window_phase
+}
+
+#" Signal side of the pre-registered market test: reliable issuer-months for the 11 market targets.
+query: rs_market_sample is issuer_monitor -> {
+  where: issuer.is_market_target, reliability = 'ok', received_month >= @2019-01, volume_z is not null
+  aggregate: issuer_months, companies is count(issuer_id), first_month is received_month.min(), last_month is received_month.max()
+}
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }

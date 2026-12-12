@@ -1,0 +1,30 @@
+rule_id,issue,sub_issue,fraud_class,fraud_type,confidence,era,rationale
+D01,Fraud or scam,*,direct_fraud,scam,high,2017-04+,Consumer explicitly selected 'Fraud or scam' (money transfer / digital payments)
+D02,Unauthorized transactions or other transaction problem,*,direct_fraud,unauthorized_transaction,medium,2017-04+,Label also includes 'other transaction problem' so some complaints are not fraud
+D03,*,Transaction was not authorized,direct_fraud,unauthorized_transaction,high,2017-04+,Bank account: consumer alleges an unauthorized debit
+D04,*,Card was charged for something you did not purchase with the card,direct_fraud,unauthorized_transaction,high,2017-04+,Card charge the consumer did not make
+D05,*,Charged for a purchase or transfer you did not make with the card,direct_fraud,unauthorized_transaction,high,2017-04+,Prepaid card charge the consumer did not make
+D06,Unauthorized withdrawals or charges,*,direct_fraud,unauthorized_transaction,high,2023-08+,Debt or credit management product
+D07,Unauthorized transactions/trans. issues,*,direct_fraud,unauthorized_transaction,medium,pre-2017-04,Legacy label; also includes other transaction issues
+D08,*,Card opened as result of identity theft or fraud,direct_fraud,new_account_fraud,high,2017-04 to 2023-08,New card opened by an impostor (label retired Aug 2023; see D16)
+D09,*,Account opened as a result of fraud,direct_fraud,new_account_fraud,high,2017-04 to 2023-08,New deposit account opened by an impostor (label retired Aug 2023; see D17)
+D10,*,Fraudulent loan,direct_fraud,new_account_fraud,high,2017-04 to 2023-08,Loan obtained fraudulently in consumer's name (label retired Aug 2023; see D18)
+D11,*,Debt was result of identity theft,direct_fraud,identity_theft,high,2017-04+,Debt collection on a debt created by identity theft
+D12,"Identity theft / Fraud / Embezzlement",*,direct_fraud,identity_theft,medium,pre-2017-04,Legacy bank-account label (retired April 2017)
+D13,*,"Impersonated attorney, law enforcement, or government official",direct_fraud,impersonation,medium,2017-04+,Alleged impersonation by a debt collector (conduct allegation rather than a third-party scam)
+D14,*,Debt resulted from identity theft,direct_fraud,identity_theft,high,pre-2017-04,Legacy debt-collection label (equivalent of D11)
+D15,*,Impersonated an attorney or official,direct_fraud,impersonation,medium,pre-2017-04,Legacy debt-collection label (equivalent of D13)
+D16,*,Card opened without my consent or knowledge,direct_fraud,new_account_fraud,medium,2023-08+,Replacement for D08; broader wording also covers accounts opened by the institution without consent (sales-practice misconduct)
+D17,*,Account opened without my consent or knowledge,direct_fraud,new_account_fraud,medium,2023-08+,Replacement for D09; same caveat as D16
+D18,*,Loan opened without my consent or knowledge,direct_fraud,new_account_fraud,medium,2023-08+,Replacement for D10; same caveat as D16
+S01,Problem with fraud alerts or security freezes,*,security_related,fraud_alerts_freezes,high,2017-04+,Protective-service problem; no fraud loss alleged
+S02,*,Problem with fraud alerts or security freezes,security_related,fraud_alerts_freezes,high,2017-04+,Same as S01 recorded as a sub-issue
+S03,Credit monitoring or identity theft protection services,*,security_related,id_protection_services,high,2017-04+,Complaint about an identity-protection product (billing / cancellation / service)
+S04,Identity theft protection or other monitoring services,*,security_related,id_protection_services,high,2023-08+,Renamed version of S03
+S05,Credit monitoring or identity protection,*,security_related,id_protection_services,high,pre-2017-04,Legacy version of S03
+S06,*,Credit monitoring or identity theft protection services,security_related,id_protection_services,high,2017-04+,Same as S03 recorded as a sub-issue
+S07,Lost or stolen money order,*,security_related,lost_or_stolen_instrument,medium,2017-04+,Loss or theft of a payment instrument; fraud not necessarily alleged
+S08,Lost or stolen check,*,security_related,lost_or_stolen_instrument,medium,2017-04+,As S07
+S09,Lost or stolen refund,*,security_related,lost_or_stolen_instrument,medium,2017-04+,As S07
+C01,*,Information belongs to someone else,credit_report_identity,report_info_not_mine,low,2017-04+,Credit-report dispute; heavily used by template/credit-repair filings; not counted as fraud
+C02,*,Credit inquiries on your report that you don't recognize,credit_report_identity,unrecognized_inquiry,low,2017-04+,Credit-report dispute; heavily template-driven; not counted as fraud

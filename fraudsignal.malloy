@@ -1,0 +1,345 @@
+// fraudsignal.malloy — the FraudSignal semantic model.
+//
+// Every count is a CFPB consumer complaint: an unverified ALLEGATION, not confirmed fraud.
+// "Direct fraud" = the consumer alleges fraud happened to them (scam, unauthorized transaction,
+// account/loan opened without consent, identity-theft debt, impersonation). Rules:
+// reference/fraud_taxonomy_rules.csv. Sources are given-free: dashboards apply filters.
+
+import "storage.malloy"
+
+// ---------------------------------------------------------------- shared lookups
+
+#" One row: the CFPB snapshot date and the last complete month used everywhere.
+source: snapshot is snapshot_t extend {
+  #" Day the CFPB bulk file was published.
+  dimension: snapshot_day is snapshot_date
+}
+
+#" One row per tracked issuer: name, ticker, peer group and the exact CFPB company names mapped to it.
+#(agent) issuer_id is the join key. Tickers are verified against SEC EDGAR; EWS (Zelle operator) is private.
+source: issuers is issuers_t extend {
+  primary_key: issuer_id
+  #" Display label, e.g. "JPMorgan Chase & Co. (JPM)".
+  dimension: issuer_label is concat(issuer_name, ' (', coalesce(ticker, 'private'), ')')
+}
+
+#" State population as person-years per month (population / 12), the denominator for per-capita rates.
+source: state_population is state_month_population_t extend {
+  primary_key: state_month_key
+}
+
+// ---------------------------------------------------------------- 1. national trends
+
+#" Monthly CFPB complaints nationally by product group, payment channel and fraud class/type, Dec 2011 to the snapshot.
+#(agent) Complaints are consumer allegations, not verified fraud. For trends use direct_fraud_complaints with is_complete_month = true and pre_2017_taxonomy = false.
+#(agent) By default exclude respondent_is_credit_bureau = true (template-heavy disputes against Equifax, TransUnion, Experian).
+source: fraud_trends is national_month_t extend {
+  join_cross: snap is snapshot
+
+  dimension:
+    #" Calendar year the complaint was received.
+    received_year is year(received_month)
+    #" Months between this month and the last complete month (0 = last complete month; negative = incomplete).
+    months_before_cutoff is months(received_month to snap.last_complete_month)
+    #" Last complete month of the snapshot (end of the "latest 12 months" window).
+    latest_complete_month is snap.last_complete_month
+    #" Human-readable fraud class.
+    fraud_class_label is
+      pick 'Direct fraud allegation' when fraud_class = 'direct_fraud'
+      pick 'Security-related (no loss alleged)' when fraud_class = 'security_related'
+      pick 'Credit-report identity dispute' when fraud_class = 'credit_report_identity'
+      else 'Not fraud-related'
+    #" Human-readable fraud type within direct fraud and security-related complaints.
+    fraud_type_label is
+      pick 'Scam' when fraud_type = 'scam'
+      pick 'Unauthorized transaction' when fraud_type = 'unauthorized_transaction'
+      pick 'Account or loan opened without consent' when fraud_type = 'new_account_fraud'
+      pick 'Debt from identity theft' when fraud_type = 'identity_theft'
+      pick 'Impersonation' when fraud_type = 'impersonation'
+      pick 'Fraud alerts & freezes' when fraud_type = 'fraud_alerts_freezes'
+      pick 'Identity-protection services' when fraud_type = 'id_protection_services'
+      pick 'Lost or stolen instrument' when fraud_type = 'lost_or_stolen_instrument'
+      pick 'Credit report: info not mine' when fraud_type = 'report_info_not_mine'
+      pick 'Credit report: unrecognized inquiry' when fraud_type = 'unrecognized_inquiry'
+      else 'Not fraud-related'
+
+  measure:
+    #" All complaints.
+    complaint_count is complaints.sum()
+    #" Complaints alleging fraud happened to the consumer (allegations, not verified).
+    direct_fraud_complaints is complaints.sum() { where: fraud_class = 'direct_fraud' }
+    #" Fraud-alert, freeze and identity-protection-service complaints (no fraud loss alleged).
+    security_related_complaints is complaints.sum() { where: fraud_class = 'security_related' }
+    #" Complaints outside credit reporting and credit-report disputes (denominator for shares).
+    eligible_complaints is complaints.sum() { where: is_eligible }
+    #" Direct-fraud complaints as a share of eligible complaints.
+    # percent
+    direct_fraud_share is direct_fraud_complaints / nullif(eligible_complaints, 0)
+    #" Direct-fraud complaints in the 12 months ending with the last complete month.
+    direct_fraud_last_12m is direct_fraud_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    #" Direct-fraud complaints in the 12 months before that.
+    direct_fraud_prior_12m is direct_fraud_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+    #" Change of the last 12 months over the prior 12 months.
+    # percent
+    direct_fraud_yoy_change is direct_fraud_last_12m / nullif(direct_fraud_prior_12m, 0) - 1
+    #" First month in the current selection.
+    first_month is received_month.min()
+    #" Last month in the current selection.
+    last_month is received_month.max()
+    #" Complaints tagged Older American.
+    older_american_total is older_american_complaints.sum()
+    #" Complaints tagged Servicemember.
+    servicemember_total is servicemember_complaints.sum()
+
+  #" Direct-fraud complaints per complete month (2017-05 onward; comparable taxonomy).
+  view: monthly_direct_fraud is {
+    where: is_complete_month and not pre_2017_taxonomy
+    group_by: received_month
+    aggregate: direct_fraud_complaints
+    order_by: received_month
+  }
+  #" Direct-fraud complaints by year and fraud type.
+  view: direct_fraud_by_type_year is {
+    where: fraud_class = 'direct_fraud' and is_complete_month and not pre_2017_taxonomy
+    group_by: received_year, fraud_type_label
+    aggregate: direct_fraud_complaints
+    order_by: received_year, fraud_type_label
+  }
+  #" Direct-fraud complaints by payment channel: last 12 complete months vs the prior 12.
+  view: channel_growth is {
+    where: fraud_class = 'direct_fraud'
+    group_by: channel
+    aggregate: direct_fraud_last_12m, direct_fraud_prior_12m, direct_fraud_yoy_change
+    order_by: direct_fraud_last_12m desc
+  }
+}
+
+// ---------------------------------------------------------------- 2. geography
+
+#" Monthly CFPB complaints by state (2018 onward) joined to Census population for rates per 100,000 residents.
+#(agent) direct_fraud_per_100k is an ANNUALIZED rate: complaints / person-years x 100,000, exact for any month range.
+#(agent) Territories, military addresses and blank states have no population; they are excluded from rates but counted in direct_fraud_complaints.
+source: state_rates is state_month_t extend {
+  join_one: pop is state_population on pop.state = state and pop.received_month = received_month
+
+  dimension:
+    #" Calendar year received.
+    received_year is year(received_month)
+    #" Full state name from Census (null for territories / military / unknown).
+    state_name is pop.state_name
+    #" True when the state has a Census population (50 states, DC, PR).
+    has_population is pop.state is not null
+    #" Human-readable fraud type (same labels as fraud_trends).
+    fraud_type_label is
+      pick 'Scam' when fraud_type = 'scam'
+      pick 'Unauthorized transaction' when fraud_type = 'unauthorized_transaction'
+      pick 'Account or loan opened without consent' when fraud_type = 'new_account_fraud'
+      pick 'Debt from identity theft' when fraud_type = 'identity_theft'
+      pick 'Impersonation' when fraud_type = 'impersonation'
+      else 'Other'
+
+  measure:
+    #" All complaints.
+    complaint_count is complaints.sum()
+    #" Direct-fraud complaints (allegations).
+    direct_fraud_complaints is complaints.sum() { where: fraud_class = 'direct_fraud' }
+    #" Person-years of population covered by the selected states and months.
+    person_years is pop.person_years.sum()
+    #" Direct-fraud complaints per 100,000 residents per year (states with population only).
+    direct_fraud_per_100k is
+      complaints.sum() { where: fraud_class = 'direct_fraud' and has_population }
+      / nullif(person_years, 0) * 100000
+
+  #" Annualized direct-fraud complaint rate by state, highest first.
+  view: state_ranking is {
+    where: has_population and is_complete_month
+    group_by: state_name
+    aggregate: direct_fraud_complaints, direct_fraud_per_100k
+    order_by: direct_fraud_per_100k desc
+  }
+}
+
+#" State population by month (person-years) with that state's complaints joined; the correct base for per-capita rates under any complaint filter.
+#(agent) Put complaint filters INSIDE the numerator measure (cases.complaints.sum() { where: ... }); filter only state/month at query level, or the denominator loses months with no matching complaints.
+source: population_rates is state_month_population_t extend {
+  primary_key: state_month_key
+  join_many: cases is state_month_t on cases.state = state and cases.received_month = received_month
+  join_cross: snap is snapshot
+
+  dimension:
+    #" Calendar year.
+    received_year is year(received_month)
+    #" Month is on or before the last complete month.
+    is_complete_month is received_month <= snap.last_complete_month
+
+  measure:
+    #" Person-years of population (sum of population / 12 over the selected state-months).
+    person_years_total is person_years.sum()
+    #" Direct-fraud complaints, all respondents (filters belong inside measure filters).
+    direct_fraud_all is cases.complaints.sum() { where: cases.fraud_class = 'direct_fraud' }
+}
+
+// ---------------------------------------------------------------- 3. corporate risk monitor
+
+#" Issuer-month fraud-complaint anomaly indicators (volume, fraud share, peer-relative growth) for 14 banks and payment companies, 2018 to the last complete month.
+#(agent) Three SEPARATE indicators; never combine them into one score. Baselines use only the 12 prior months.
+#(agent) Flags are display conventions (z >= 2; growth >= 2x the peer median), not significance tests. reliability <> 'ok' rows never flag.
+#(agent) A spike can follow public news (e.g. enforcement announcements); a flag is not evidence of misconduct or of a future event.
+source: issuer_monitor is issuer_indicators_t extend {
+  join_one: issuer is issuers with issuer_id
+  join_one: counts is issuer_month_t on counts.issuer_id = issuer_id and counts.received_month = received_month
+  join_cross: snap is snapshot
+
+  dimension:
+    #" Months between this month and the last complete month (0 = latest).
+    months_before_cutoff is months(received_month to snap.last_complete_month)
+    #" Peer group label.
+    peer_group_label is issuer.peer_group_label
+    #" Issuer display label, e.g. "JPMorgan Chase & Co. (JPM)".
+    issuer_label is issuer.issuer_label
+    #" Indicator 3 expressed as a percentage difference from the peer median growth.
+    # percent
+    peer_rel_growth_pct is exp(peer_rel_growth_log) - 1
+    #" Any of the three display flags raised this month.
+    any_flag is flag_volume or flag_share or flag_peer
+    #" Plain-language reliability.
+    reliability_label is
+      pick 'OK' when reliability = 'ok'
+      pick 'Low volume (baseline < 5 a month)' when reliability = 'low_volume'
+      else 'Insufficient history (< 12 prior months)'
+    #" Which flags were raised, as text.
+    flags_text is concat(
+      pick 'Volume ' when flag_volume else '',
+      pick 'Share ' when flag_share else '',
+      pick 'Peer' when flag_peer else '')
+
+  measure:
+    #" Issuer-months in the selection.
+    issuer_months is count()
+    #" Direct-fraud complaints (allegations).
+    direct_fraud_complaints is direct_n.sum()
+    #" Eligible complaints (denominator of the fraud share).
+    eligible_complaints is eligible_n.sum()
+    #" Months with the volume flag.
+    volume_flag_months is count() { where: flag_volume }
+    #" Months with the fraud-share flag.
+    share_flag_months is count() { where: flag_share }
+    #" Months with the peer-relative flag.
+    peer_flag_months is count() { where: flag_peer }
+    #" Highest volume z-score in the selection.
+    max_volume_z is volume_z.max()
+    #" Direct-fraud complaints by type (allegations), from the issuer-month counts.
+    scam_complaints is counts.scam_n.sum()
+    unauthorized_complaints is counts.unauthorized_n.sum()
+    new_account_complaints is counts.new_account_fraud_n.sum()
+    identity_theft_complaints is counts.identity_theft_n.sum()
+    impersonation_complaints is counts.impersonation_n.sum()
+    #" Security-related complaints (fraud alerts, freezes, ID protection; no loss alleged).
+    security_complaints is counts.security_n.sum()
+
+  #" Latest complete month: the three indicators side by side for every issuer.
+  view: latest_scorecard is {
+    where: months_before_cutoff = 0
+    group_by:
+      issuer.issuer_label, peer_group_label, direct_n, baseline_mean_direct_n,
+      volume_z, fraud_share, baseline_pooled_share, share_z, peer_rel_growth_pct, n_peers, reliability_label, flags_text
+    order_by: volume_z desc
+  }
+  #" One issuer's monthly series with its baseline and the three indicators.
+  view: issuer_history is {
+    group_by:
+      received_month, direct_n, baseline_mean_direct_n, volume_z, share_z, peer_rel_growth_log,
+      flag_volume, flag_share, flag_peer, reliability
+    order_by: received_month
+  }
+  #" Every flagged issuer-month with the indicator values that triggered it.
+  view: flagged_months is {
+    where: any_flag
+    group_by:
+      issuer.issuer_label, received_month, direct_n, baseline_mean_direct_n, volume_z, share_z,
+      peer_rel_growth_pct, flags_text
+    order_by: received_month desc, volume_z desc
+  }
+  #" Flag counts per issuer.
+  view: flag_summary is {
+    group_by: issuer.issuer_label, peer_group_label
+    aggregate: issuer_months, direct_fraud_complaints, volume_flag_months, share_flag_months, peer_flag_months, max_volume_z
+    order_by: volume_flag_months desc
+  }
+}
+
+// ---------------------------------------------------------------- 4. research: event timing
+
+#" Issuer indicators from 6 months before to 6 months after each CFPB enforcement action naming that issuer (descriptive, for investigating timing).
+#(agent) Event dates are the CFPB listing 'Date filed' (verification = 'listing date only'). Month 0 mixes days before and after the announcement when event_month_is_mixed.
+#(agent) This is a small set of events; patterns here are hypotheses for further investigation, not general conclusions.
+source: event_windows is event_windows_t extend {
+  join_one: issuer is issuers with issuer_id
+
+  dimension:
+    #" Before, at, or after the event month.
+    window_phase is
+      pick 'Before (months -6 to -1)' when months_from_event < 0
+      pick 'Event month (0)' when months_from_event = 0
+      else 'After (months +1 to +6)'
+    #" Event label.
+    event_label is concat(cast(event_date as string), ' — ', title)
+    #" How central fraud is to the action (classification of the CFPB summary).
+    relevance_label is
+      pick 'Fraud central to the action' when fraud_relevance = 'central'
+      pick 'Fraud part of the action' when fraud_relevance = 'partial'
+      else 'Not fraud-related'
+    #" One value per (enforcement action, issuer) pair.
+    event_issuer_key is concat(cast(event_id as string), '|', issuer_id)
+
+  measure:
+    #" Direct-fraud complaints (allegations).
+    direct_fraud_complaints is direct_n.sum()
+    #" Issuer-months with the volume flag.
+    volume_flag_months is count() { where: flag_volume }
+    #" Highest volume z-score.
+    max_volume_z is volume_z.max()
+    #" Issuer-months with data.
+    months_observed is count() { where: direct_n is not null }
+
+  #" For each event and issuer: flags and peak z before, during and after the announcement.
+  view: timing_summary is {
+    group_by: event_label, issuer.issuer_label, window_phase
+    aggregate: months_observed, direct_fraud_complaints, volume_flag_months, max_volume_z
+    order_by: event_label, issuer_label, window_phase
+  }
+}
+
+#" CFPB enforcement actions naming a tracked issuer, one row per (action, issuer); dates verified against the CFPB action pages.
+source: enforcement_actions is regulatory_event_issuers_t extend {
+  join_one: issuer is issuers with issuer_id
+  dimension:
+    #" Action label: date and title.
+    event_label is concat(cast(event_date as string), ' — ', title)
+  measure:
+    #" Distinct enforcement actions.
+    action_count is count(event_id)
+}
+
+// ---------------------------------------------------------------- methodology
+
+#" The 29 reviewed rules that assign CFPB issue / sub-issue labels to fraud classes, with the reason for each.
+source: taxonomy_rules is taxonomy_rules_t extend {
+  primary_key: rule_id
+}
+
+#" The fraud taxonomy: every CFPB product / issue / sub-issue combination with the class it was assigned and why.
+source: fraud_taxonomy is fraud_taxonomy_t extend {
+  measure:
+    #" Complaints (all years) carrying the label combination.
+    complaint_count is complaints.sum()
+    #" Label combinations.
+    label_combinations is count()
+
+  #" Classes with their complaint totals.
+  view: class_totals is {
+    group_by: fraud_class, fraud_type
+    aggregate: label_combinations, complaint_count
+    order_by: complaint_count desc
+  }
+}

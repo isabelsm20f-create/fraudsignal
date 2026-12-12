@@ -1,0 +1,31 @@
+// Methodology & sources: definitions, taxonomy, indicator rules, coverage.
+import "../fraudsignal.malloy"
+
+#" How complaints are classified, how the indicators are built, and where the data comes from.
+# artifact { title="Methodology and sources" }
+query: methodology is fraud_taxonomy -> {
+  group_by: fraud_class, fraud_type
+  aggregate: label_combinations, complaint_count
+  order_by: fraud_class, complaint_count desc
+}
+
+#" The reviewed taxonomy rules with their rationale.
+query: mt_rules is taxonomy_rules -> {
+  group_by: rule_id, issue, sub_issue, fraud_class, fraud_type, confidence, era, rationale
+  order_by: rule_id
+}
+
+#" Issuer-months by reliability status.
+query: mt_reliability is issuer_monitor -> {
+  group_by: reliability
+  aggregate: issuer_months, volume_flag_months, share_flag_months, peer_flag_months
+  order_by: issuer_months desc
+}
+
+#" Companies covered and the CFPB company names mapped to each.
+query: mt_issuers is issuers -> {
+  group_by: issuer_id, issuer_name, ticker, sec_cik, peer_group_label, is_market_target, cfpb_names
+  order_by: peer_group_label, issuer_name
+}
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, analysis_start }

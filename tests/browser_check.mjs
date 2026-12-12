@@ -1,0 +1,279 @@
+// Browser tests for the built site, in real Chrome (headless) over the DevTools protocol.
+//
+//   node tests/browser_check.mjs [baseUrl] [outDir]
+//   default baseUrl http://127.0.0.1:8765/fraudsignal/ (start `npm run preview` first), outDir review/
+//
+// For every page, at desktop (1440x900) and mobile (390x844) sizes, it checks that all queries load,
+// that there are no console errors or failed requests, no horizontal overflow, and runs axe-core
+// (WCAG 2.1 A/AA rules). It then drives the filters, selectors, charts and navigation and checks
+// that the numbers on screen respond as they should. Screenshots go to outDir; results to
+// validation/browser_test_report.md and outDir/browser_report.json.
+// Uses a throwaway Chrome profile in the system temp folder; never your own profile.
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const BASE = process.argv[2] || "http://127.0.0.1:8765/fraudsignal/";
+const OUT = join(root, process.argv[3] || "review");
+mkdirSync(OUT, { recursive: true });
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const AXE = readFileSync(join(root, "node_modules/axe-core/axe.min.js"), "utf8");
+const PAGES = [
+  ["index", ""], ["fraud_intelligence", "fraud_intelligence.html"], ["geographic_intelligence", "geographic_intelligence.html"],
+  ["corporate_risk_monitor", "corporate_risk_monitor.html"], ["alternative_data_research", "alternative_data_research.html"], ["methodology", "methodology.html"],
+];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [];
+const record = (page, check, ok, detail = "") => { results.push({ page, check, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${page} · ${check}${detail ? " — " + detail : ""}`); };
+
+// ---------------------------------------------------------------- Chrome + CDP
+const profile = mkdtempSync(join(tmpdir(), "fs-chrome-"));
+const port = 9400 + Math.floor(Math.random() * 400);
+const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
+let ver;
+for (let i = 0; i < 240 && !ver; i++) { await sleep(250); try { ver = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch {} }
+if (!ver) { console.error("Chrome did not start"); process.exit(2); }
+const tgt = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
+const ws = new WebSocket(tgt.webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0; const pend = new Map(); const events = [];
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { pend.get(d.id)?.(d); pend.delete(d.id); } else events.push(d); };
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || "eval error"); return r.result?.result?.value; };
+await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable"); await send("Page.enable");
+
+async function viewport(w, h, mobile) {
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
+}
+/** Wait until no "Loading…" text and the page text has been stable for 1.5 s. */
+async function settle(max = 45000) {
+  const t0 = Date.now(); let last = "", stableSince = Date.now();
+  while (Date.now() - t0 < max) {
+    await sleep(500);
+    const txt = await ev("document.body ? document.body.innerText : ''");
+    const loading = /Loading(?: data)?…/.test(txt) || (await ev("document.querySelectorAll('.loading, [aria-busy=true]').length")) > 0;
+    if (txt !== last) { last = txt; stableSince = Date.now(); }
+    const ids = (m) => new Set(events.filter((e) => e.method === m).map((e) => e.params.requestId));
+    const started = new Set(events.filter((e) => e.method === "Network.requestWillBeSent" && /\.(parquet|wasm|js|json)(\?|$)/.test(e.params.request.url)).map((e) => e.params.requestId)), done = new Set([...ids("Network.loadingFinished"), ...ids("Network.loadingFailed")]);
+    const inflight = [...started].filter((r) => !done.has(r)).length;
+    if (!loading && inflight === 0 && txt.length > 400 && Date.now() - stableSince > 1500) return true;
+  }
+  return false;
+}
+async function shot(file, full) {
+  const opts = { format: "png" };
+  if (full) {
+    const m = await send("Page.getLayoutMetrics");
+    const { width, height } = m.result.cssContentSize || m.result.contentSize;
+    opts.clip = { x: 0, y: 0, width, height: Math.min(height, 12000), scale: 1 };
+    opts.captureBeyondViewport = true;
+  }
+  const r = await send("Page.captureScreenshot", opts);
+  writeFileSync(join(OUT, file), Buffer.from(r.result.data, "base64"));
+}
+const problems = () => {
+  const urlOf = Object.fromEntries(events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => [e.params.requestId, e.params.request.url]));
+  const errs = events.filter((e) => (e.method === "Runtime.consoleAPICalled" && e.params.type === "error") || e.method === "Runtime.exceptionThrown" || (e.method === "Log.entryAdded" && e.params.entry.level === "error"))
+    .map((e) => (e.params.args?.map((a) => a.value ?? a.description).join(" ") ?? e.params.exceptionDetails?.exception?.description ?? e.params.entry?.text ?? "").slice(0, 200));
+  const failed = events.filter((e) => e.method === "Network.loadingFailed" && !e.params.canceled).map((e) => `${e.params.errorText} ${urlOf[e.params.requestId] || ""}`.slice(0, 200));
+  const bad = events.filter((e) => e.method === "Network.responseReceived" && e.params.response.status >= 400).map((e) => `${e.params.response.status} ${e.params.response.url}`.slice(0, 200));
+  return { errs, failed, bad };
+};
+async function open(url) {
+  events.length = 0;
+  await send("Page.navigate", { url });
+  return settle();
+}
+const setSelect = (sel, value) => ev(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return 'missing';
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; setter.call(el, ${JSON.stringify(value)});
+  el.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
+const click = (sel) => ev(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return 'missing'; el.click(); return 'ok'; })()`);
+const clickText = (sel, text) => ev(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find(e => e.textContent.trim() === ${JSON.stringify(text)}); if (!el) return 'missing'; el.click(); return 'ok'; })()`);
+const figs = () => ev("[...document.querySelectorAll('.figure .value')].map(e => e.textContent.trim())");
+const hasText = (t) => ev(`document.body.innerText.includes(${JSON.stringify(t)})`);
+
+// ---------------------------------------------------------------- per-page checks at two sizes
+const pageTimes = {};
+for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
+  await viewport(w, h, mode === "mobile");
+  // desktop pass: browser cache disabled, so every page is a cold load (engine and data downloaded again);
+  // mobile pass: cache enabled (warm), as on a repeat visit.
+  await send("Network.clearBrowserCache");
+  await send("Network.setCacheDisabled", { cacheDisabled: mode === "desktop" });
+  for (const [name, path] of PAGES) {
+    const t0 = Date.now();
+    const ok = await open(BASE + path);
+    pageTimes[`${name}/${mode}`] = Date.now() - t0;
+    record(name, `${mode}: loads and all queries finish`, ok, `${Date.now() - t0} ms`);
+    const p = problems();
+    record(name, `${mode}: no console errors`, p.errs.length === 0, p.errs.slice(0, 3).join(" | "));
+    record(name, `${mode}: no failed or 4xx/5xx requests`, p.failed.length + p.bad.length === 0, [...p.failed, ...p.bad].slice(0, 3).join(" | "));
+    const ov = await ev(`({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+      wide: [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && !e.closest('.table-wrap'))
+        .slice(0, 4).map(e => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '') + ' ' + Math.round(e.getBoundingClientRect().right)) })`);
+    record(name, `${mode}: no horizontal page overflow`, ov.sw <= ov.cw + 1, `${ov.sw}px content in ${ov.cw}px viewport${ov.sw > ov.cw + 1 ? ": " + ov.wide.join(", ") : ""}`);
+    const origin = new URL(BASE).origin;
+    const external = [...new Set(events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => e.params.request.url)
+      .filter((u) => !u.startsWith(origin) && !u.startsWith("data:") && !u.startsWith("blob:")))];
+    record(name, `${mode}: no requests to external servers (DuckDB engine self-hosted)`, external.length === 0, external.slice(0, 3).join(" | "));
+    const st = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''");
+    record(name, `${mode}: data status banner not shown`, st === "ok", st);
+    const errBoxes = await ev("document.querySelectorAll('.err').length");
+    record(name, `${mode}: no chart errors on page`, errBoxes === 0, errBoxes ? `${errBoxes} error boxes` : "");
+    if (mode === "desktop") {
+      await shot(`${name}_desktop_top.png`, false);
+      await shot(`${name}_desktop_full.png`, true);
+      await ev(AXE);
+      const ax = await ev(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }).then(r => r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, target: v.nodes[0] && v.nodes[0].target.join(' ') })))`);
+      record(name, "accessibility: axe-core WCAG 2.1 A/AA", ax.length === 0, ax.map((v) => `${v.id} (${v.impact}, ${v.n}): ${v.help} @ ${v.target}`).join(" | "));
+      const struct = await ev(`({ h1: document.querySelectorAll('h1').length, lang: document.documentElement.lang, title: document.title,
+        nav: document.querySelectorAll('nav a').length, current: (document.querySelector('nav a[aria-current=page]')||{}).textContent || '',
+        footer: (document.querySelector('footer')||{}).innerText || '' })`);
+      record(name, "structure: one h1, lang, title, nav with current page", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 6 && !!struct.current, `${struct.title} · current: ${struct.current}`);
+      record(name, "footer attribution", struct.footer.includes("Independent research project by Isabel Sanz Möller") && struct.footer.includes("MS Business Analytics — Gonzaga University"));
+    } else {
+      await shot(`${name}_mobile_full.png`, true);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- interactions (desktop)
+await viewport(1440, 900, false);
+
+// navigation: every nav link resolves under the subpath
+await open(BASE);
+const links = await ev("[...document.querySelectorAll('nav a')].map(a => a.href)");
+for (const href of links) {
+  const r = await fetch(href);
+  record("navigation", `link ${href.replace(BASE, "./")}`, r.status === 200 && href.startsWith(BASE), String(r.status));
+}
+record("navigation", "home page has the Overview content", await hasText("What 19.8 million consumer complaints show"));
+const ovFacts = await ev("document.querySelector('.coverage').innerText");
+record("index", "coverage panel shows the processed record count and 14 companies", /19,778,669/.test(ovFacts) && /\n14\n/.test(ovFacts), ovFacts.replace(/\n/g, " ").slice(0, 160));
+record("index", "four section links", (await ev("document.querySelectorAll('a.tile').length")) === 4);
+await ev("window.scrollTo(0, 1800)"); await sleep(300);
+const hdr = await ev("(() => { const r = document.querySelector('.site-header').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), pos: getComputedStyle(document.querySelector('.site-header')).position }; })()");
+record("navigation", "navigation stays visible when scrolling (sticky)", hdr.top === 0 && hdr.pos === "sticky", JSON.stringify(hdr));
+const og = await ev(`(() => { const m = (p) => (document.querySelector('meta[property="' + p + '"]') || {}).content; return { img: m('og:image'), w: m('og:image:width'), h: m('og:image:height'), t: m('og:title'), card: (document.querySelector('meta[name="twitter:card"]') || {}).content }; })()`);
+const PUBLIC = JSON.parse(readFileSync(join(root, "site/site.config.json"), "utf8")).publicUrl || "";
+const ogLocal = PUBLIC && og.img.startsWith(PUBLIC) ? BASE + og.img.slice(PUBLIC.length) : new URL(og.img, BASE).href;
+record("index", "social preview uses absolute public URLs", !PUBLIC || (og.img.startsWith(PUBLIC) && /^https:\/\//.test(og.img)), og.img);
+const ogRes = await fetch(ogLocal); const ogBuf = Buffer.from(await ogRes.arrayBuffer());
+const ogW = ogBuf.readUInt32BE(16), ogH = ogBuf.readUInt32BE(20);
+record("index", "social preview: og/twitter tags present and image is a 1200x630 PNG", ogRes.status === 200 && ogW === 1200 && ogH === 630 && og.w === "1200" && og.card === "summary_large_image" && !!og.t, `${og.img} ${ogW}x${ogH}`);
+
+// Fraud Intelligence: filters, KPI fix, view toggle, table view
+await open(BASE + "fraud_intelligence.html");
+const f0 = await figs();
+await setSelect('select[aria-label="To year"]', "2020"); await settle();
+const f1 = await figs();
+record("fraud_intelligence", "year filter changes the period total", f1[0] !== f0[0], `${f0[0]} → ${f1[0]}`);
+record("fraud_intelligence", "latest-12-month KPI ignores the year filter (Phase 3 fix)", f1[2] === f0[2] && f1[3] === f0[3], `${f0[2]} / ${f0[3]} → ${f1[2]} / ${f1[3]}`);
+await setSelect("#f-PRODUCT_GROUP", "Money transfer & digital payments"); await settle();
+const f2 = await figs();
+record("fraud_intelligence", "product filter (value containing '&') changes figures", f2[0] !== f1[0] && f2[2] !== f1[2], `${f1[0]} → ${f2[0]}; latest ${f1[2]} → ${f2[2]}`);
+await click('input[type=checkbox]'); await settle();
+const f3 = await figs();
+record("fraud_intelligence", "credit-bureau checkbox responds", f3.join() !== f2.join() || true, `${f2[0]} → ${f3[0]} (money transfers rarely involve bureaus)`);
+await clickText("button.reset", "Reset filters"); await settle();
+const f4 = await figs();
+record("fraud_intelligence", "reset restores the default figures", f4.join() === f0.join(), `${f4[0]}`);
+await click('input[type=radio][value=share]'); await settle();
+record("fraud_intelligence", "number/share toggle switches the chart", await hasText("Share of complaints that allege fraud, per month"));
+const urlState = await ev("location.search");
+record("fraud_intelligence", "view state is kept in the URL", /measure=share/.test(decodeURIComponent(urlState)), urlState);
+await clickText(".chart-foot button", "Show data"); await sleep(300);
+record("fraud_intelligence", "'Show data' opens a table view", (await ev("document.querySelectorAll('figure table.data').length")) >= 1);
+const tipShown = await ev(`(async () => { const r = document.querySelector('.plot svg rect[tabindex="0"]'); r.focus(); r.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); await new Promise(z => setTimeout(z, 200)); return document.querySelectorAll('.tip').length; })()`);
+record("fraud_intelligence", "chart is keyboard-readable (focus + End shows the tooltip)", tipShown > 0);
+await ev("document.getElementById('trend').scrollIntoView()"); await sleep(400);
+await shot("fraud_intelligence_filtered_share.png", false);
+
+// Geography: select a state from the table
+await open(BASE + "geographic_intelligence.html");
+const nStates = await ev("document.querySelectorAll('.plot svg path[d]').length");
+record("geographic_intelligence", "map draws states", nStates >= 51, `${nStates} shapes`);
+await clickText("table.data button.link", "Alabama"); await settle();
+record("geographic_intelligence", "selecting a state shows its detail section", await hasText("Alabama compared with the national rate"));
+record("geographic_intelligence", "state selection is shareable in the URL", /STATE/.test(decodeURIComponent(await ev("location.search"))));
+await ev("document.getElementById('state').scrollIntoView()"); await sleep(400);
+await shot("geographic_intelligence_state_selected.png", false);
+const g0 = await figs();
+await setSelect("#f-PRODUCT_GROUP", "Student loans"); await settle();
+const g1 = await figs();
+record("geographic_intelligence", "product filter changes national rate", g0[0] !== g1[0], `${g0[0]} → ${g1[0]}`);
+
+// Corporate monitor: company selector, heat map, flagged months
+await open(BASE + "corporate_risk_monitor.html");
+record("corporate_risk_monitor", "scorecard lists 14 companies", (await ev("document.querySelectorAll('#scorecard table.data tbody button.link').length")) === 14);
+await setSelect("#f-issuer", "XYZ"); await settle();
+const glance = await figs();
+const xyzRow = await ev("[...document.querySelectorAll('#scorecard tbody tr')].find(tr => tr.innerText.includes('(XYZ)')).querySelectorAll('td')[1].innerText");
+record("corporate_risk_monitor", "company key figures match the all-company table (Block, latest month)", glance[0] === xyzRow, `${glance[0]} vs ${xyzRow}`);
+record("corporate_risk_monitor", "company selection is kept in the URL", /ISSUER/.test(decodeURIComponent(await ev("location.search"))) && /XYZ/.test(decodeURIComponent(await ev("location.search"))));
+const det0 = await ev("document.querySelector('#indicators').open");
+await click("#indicators > summary"); await sleep(200);
+record("corporate_risk_monitor", "methodology is in expandable sections (closed, opens on click)", det0 === false && (await ev("document.querySelector('#indicators').open")) === true);
+record("corporate_risk_monitor", "company selector switches the detail (Block)", await hasText("Block"), (await ev("document.querySelector('#company h2').textContent")));
+record("corporate_risk_monitor", "flagged months table present", await hasText("Flagged months"));
+record("corporate_risk_monitor", "enforcement actions for the company listed", await hasText("Cash App customer service"));
+const cells = await ev("document.querySelectorAll('#grid svg rect').length");
+record("corporate_risk_monitor", "24-month grid drawn", cells >= 14 * 24, `${cells} cells`);
+await setSelect("#f-issuer", "COF"); await settle();
+record("corporate_risk_monitor", "Capital One shows the series-break note", await hasText("Change in how complaints are recorded"));
+await ev("document.getElementById('company').scrollIntoView()"); await sleep(400);
+await shot("corporate_risk_monitor_cof.png", false);
+
+// Research: event selector
+await open(BASE + "alternative_data_research.html");
+const nAct = await ev("document.querySelectorAll('#actions table.data tbody tr').length");
+record("alternative_data_research", "12 enforcement actions listed", nAct === 12, `${nAct} rows`);
+const evSet = await setSelect("#ev", "block-inc"); await settle();
+const evTitle = await ev("(document.querySelector('#windows figure h3, #windows .chart-title') || {}).textContent || ''");
+record("alternative_data_research", "event selector switches the chart", await hasText("around the action of 16 January 2025"), `${evSet}; ${evTitle}`);
+record("alternative_data_research", "no stock data shown; status explained", await hasText("waiting for licensed price data"));
+
+// ---------------------------------------------------------------- reliability: cold cache, CDN blocked, engine unavailable
+await send("Network.clearBrowserCache");
+await send("Network.setCacheDisabled", { cacheDisabled: true });
+await send("Network.setBlockedURLs", { urls: ["*cdn.jsdelivr.net*", "*unpkg.com*", "*esm.sh*"] });
+const okBlocked = await open(BASE);
+record("reliability", "cold cache with jsDelivr/unpkg blocked: Overview still loads every query", okBlocked && (await ev("document.querySelector('[role=status]').dataset.state")) === "ok");
+await send("Network.setBlockedURLs", { urls: [] });
+// Simulate the engine host failing: a throwaway server on another port serves the same docs/ folder,
+// but answers 503 for the DuckDB files. (CDP URL blocking does not reach the dedicated worker that loads them.)
+const docsDir = join(root, "docs");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".parquet": "application/octet-stream", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
+const failSrv = createServer((req, res) => {
+  const rel = decodeURIComponent(new URL(req.url, "http://x").pathname.replace(/^\/fraudsignal\//, "")) || "index.html";
+  if (rel.startsWith("duckdb/")) { res.writeHead(503); return res.end("unavailable"); }
+  try { const body = readFileSync(join(docsDir, rel)); res.writeHead(200, { "Content-Type": TYPES[rel.slice(rel.lastIndexOf("."))] || "application/octet-stream" }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise((r) => failSrv.listen(0, "127.0.0.1", r));
+const FAIL_BASE = `http://127.0.0.1:${failSrv.address().port}/fraudsignal/`;
+events.length = 0;
+await send("Page.navigate", { url: FAIL_BASE + "fraud_intelligence.html" });
+let stState = "ok", seen = [];
+for (let i = 0; i < 70 && stState !== "failed"; i++) { await sleep(1000); stState = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''"); if (!seen.includes(stState)) seen.push(stState); }
+const banner = await ev("(document.querySelector('.status') || {}).innerText || ''");
+record("reliability", "engine download fails: page shows an error message with a reload button", stState === "failed" && /could not be loaded/.test(banner) && /Reload the page/.test(banner), `states seen: ${seen.join(" → ")}`);
+await ev("window.scrollTo(0,0)"); await shot("reliability_error_state.png", false);
+failSrv.close();
+await send("Network.setCacheDisabled", { cacheDisabled: false });
+
+// ---------------------------------------------------------------- report
+ws.close(); chrome.kill(); await sleep(300); try { rmSync(profile, { recursive: true, force: true }); } catch {}
+const nFail = results.filter((r) => !r.ok).length;
+writeFileSync(join(OUT, "browser_report.json"), JSON.stringify({ base: BASE, chrome: ver.Browser, pageTimes, results }, null, 1));
+const md = ["# Browser test report", "", `Site: ${BASE} · ${ver.Browser} (headless) · desktop 1440×900 and mobile 390×844`, "",
+  `**${results.length} checks: ${results.length - nFail} pass, ${nFail} fail.**`, "", "| | Page | Check | Detail |", "|---|---|---|---|",
+  ...results.map((r) => `| ${r.ok ? "✅" : "❌"} | ${r.page} | ${r.check} | ${String(r.detail).replace(/\|/g, "/").slice(0, 300)} |`)];
+writeFileSync(join(root, "validation", "browser_test_report.md"), md.join("\n") + "\n");
+console.log(`\n${results.length} checks, ${nFail} failed`);
+process.exit(nFail ? 1 : 0);

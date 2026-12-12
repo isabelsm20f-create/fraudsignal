@@ -1,0 +1,104 @@
+// Overview (home page). No filters: headline figures for the latest 12 complete months.
+import "../fraudsignal.malloy"
+
+#" What CFPB complaints alleging fraud show about U.S. consumers, states and 14 banks and payment companies.
+# artifact { title="Overview" }
+query: overview is fraud_trends -> {
+  where: not respondent_is_credit_bureau
+  group_by: latest_complete_month
+  aggregate: direct_fraud_last_12m, direct_fraud_prior_12m, direct_fraud_yoy_change
+}
+
+#" Monthly direct-fraud complaints (credit bureaus excluded), complete months from 2018.
+query: ov_monthly is fraud_trends -> {
+  where: is_complete_month and received_month >= @2018-01 and not respondent_is_credit_bureau
+  group_by: received_month
+  aggregate: direct_fraud_complaints
+  order_by: received_month
+}
+
+#" Payment channels, latest 12 months vs the 12 before.
+query: ov_channels is fraud_trends -> channel_growth + {
+  where: not respondent_is_credit_bureau
+  having: direct_fraud_last_12m + direct_fraud_prior_12m > 0
+}
+
+#" Corporate monitor status in the latest complete month.
+query: ov_monitor is issuer_monitor -> {
+  where: months_before_cutoff = 0
+  group_by: received_month
+  aggregate: issuer_months, flagged_issuers is count() { where: any_flag }
+}
+
+#" State with the highest annualized rate over the latest 12 complete months.
+query: ov_states is population_rates -> {
+  extend: {
+    measure: n is cases.complaints.sum() { where: cases.fraud_class = 'direct_fraud' and not cases.respondent_is_credit_bureau }
+    measure: rate is n / nullif(person_years_total, 0) * 100000
+  }
+  where: is_complete_month and received_month > snap.last_complete_month - 12 months
+  group_by: state_name
+  aggregate: n, rate
+  order_by: rate desc
+}
+
+#" Snapshot metadata for the page footer.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }
+
+#" National annualized rate over the latest 12 complete months (50 states, DC, PR).
+query: ov_national is population_rates -> {
+  extend: {
+    measure: n is cases.complaints.sum() { where: cases.fraud_class = 'direct_fraud' and not cases.respondent_is_credit_bureau }
+  }
+  where: is_complete_month and received_month > snap.last_complete_month - 12 months
+  aggregate: n, rate is n / nullif(person_years_total, 0) * 100000
+}
+
+#" Volume-flag months before, during and after CFPB enforcement actions (all 15 action-company pairs).
+query: ov_events is event_windows -> {
+  group_by: window_phase
+  aggregate: pairs is count(event_issuer_key), volume_flag_months
+}
+
+#" Scope of the analysis: complaints alleging fraud from January 2018 to the latest complete month (credit bureaus excluded).
+query: ov_scope is fraud_trends -> {
+  where: is_complete_month and received_month >= @2018-01 and not respondent_is_credit_bureau
+  aggregate: direct_fraud_complaints, first_month, last_month
+}
+
+#" Counts of monitored companies and dated enforcement actions.
+query: ov_counts is enforcement_actions -> {
+  aggregate: actions is count(event_id), pairs is count()
+}
+query: ov_issuers is issuers -> {
+  aggregate: companies is count(), peer_groups is count(peer_group)
+}
+
+#" States with population (50 states, DC, PR).
+query: ov_state_count is population_rates -> {
+  aggregate: states is count(state)
+}
+
+#" Companies with at least one flag in the latest complete month.
+query: ov_flagged is issuer_monitor -> {
+  where: months_before_cutoff = 0 and any_flag
+  group_by: issuer_id, issuer_name is issuer.issuer_name
+  order_by: issuer_id
+}
+
+#" Share of each state's complaints alleging fraud that concern debts said to result from identity theft, latest 12 complete months.
+query: ov_state_idt is state_rates -> {
+  extend: { join_cross: snap is snapshot }
+  where: has_population and is_complete_month and not respondent_is_credit_bureau
+    and received_month > snap.last_complete_month - 12 months
+  group_by: state_name
+  aggregate:
+    direct_fraud_complaints
+    identity_theft_complaints is direct_fraud_complaints { where: fraud_type = 'identity_theft' }
+}
+
+#" The January 2025 peak: complaints alleging fraud at Block and Early Warning Services against their baselines.
+query: ov_jan2025 is issuer_monitor -> {
+  where: received_month = @2025-01 and issuer_id ? 'XYZ' | 'EWS'
+  group_by: issuer_id, direct_n, baseline_mean_direct_n
+}

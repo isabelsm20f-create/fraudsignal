@@ -1,0 +1,152 @@
+[
+  {
+    "section": "A",
+    "check": "row count vs live API",
+    "status": "PASS",
+    "detail": "bulk=19,778,669 api=19,778,669 diff=+0"
+  },
+  {
+    "section": "A",
+    "check": "duplicate complaint IDs",
+    "status": "PASS",
+    "detail": "0 duplicates"
+  },
+  {
+    "section": "A",
+    "check": "required fields non-null",
+    "status": "PASS",
+    "detail": "null id/date/company/product=(0, 0, 0, 0); null issue=6; missing state=64,371 (0.33%, kept as 'UNKNOWN')"
+  },
+  {
+    "section": "A",
+    "check": "date range",
+    "status": "PASS",
+    "detail": "2011-12-01 .. 2026-12-10; last complete month 2026-10-01"
+  },
+  {
+    "section": "B",
+    "check": "national table sums to raw",
+    "status": "PASS",
+    "detail": "19,778,669 vs 19,778,669"
+  },
+  {
+    "section": "B",
+    "check": "state table sums to raw (2018+)",
+    "status": "PASS",
+    "detail": "18,840,334 vs 18,840,334"
+  },
+  {
+    "section": "B",
+    "check": "company table sums to raw per company",
+    "status": "PASS",
+    "detail": "152 companies, 0 mismatches"
+  },
+  {
+    "section": "B",
+    "check": "issuer panel sums to raw per issuer",
+    "status": "PASS",
+    "detail": "mismatched issuers: none (COF excludes legacy DISCOVER BANK rows, which are used only in pro-forma baselines)"
+  },
+  {
+    "section": "B",
+    "check": "taxonomy covers every complaint exactly once",
+    "status": "PASS",
+    "detail": "19,778,669 vs 19,778,669"
+  },
+  {
+    "section": "C",
+    "check": "yearly 'Fraud or scam' counts vs API (2018-2025)",
+    "status": "PASS",
+    "detail": "mismatches: none"
+  },
+  {
+    "section": "C",
+    "check": "target company yearly totals vs API (39 checks)",
+    "status": "PASS",
+    "detail": "mismatches: none"
+  },
+  {
+    "section": "D",
+    "check": "HF 2020-2024 money-transfer file vs current snapshot",
+    "status": "PASS",
+    "detail": "HF=66,236, current=66,236, IDs in both=66,236; HF-only (since removed)=0, new/re-attributed=0."
+  },
+  {
+    "section": "E",
+    "check": "class totals (all years)",
+    "status": "PASS",
+    "detail": "none=12,412,274; credit_report_identity=6,879,576; direct_fraud=376,005; security_related=110,814"
+  },
+  {
+    "section": "E",
+    "check": "fraud-like labels left unclassified",
+    "status": "PASS",
+    "detail": "none"
+  },
+  {
+    "section": "E",
+    "check": "direct fraud continuity across Aug-2023 product change (cards + bank)",
+    "status": "PASS",
+    "detail": "2023-05: 1,290, 2023-06: 1,255, 2023-07: 1,503, 2023-08: 1,418, 2023-09: 1,268, 2023-10: 1,406, 2023-11: 1,334 (max/min=1.20)"
+  },
+  {
+    "section": "E",
+    "check": "direct-fraud complaints by year (all / eligible products)",
+    "status": "PASS",
+    "detail": "2018: 12,032/11,908, 2019: 14,970/14,788, 2020: 19,112/18,935, 2021: 28,384/28,124, 2022: 32,006/31,245, 2023: 36,723/36,071, 2024: 46,817/46,817, 2025: 81,774/81,773, 2026: 79,041/79,041"
+  },
+  {
+    "section": "F",
+    "check": "every crosswalk name exists in CFPB data",
+    "status": "PASS",
+    "detail": "missing: none"
+  },
+  {
+    "section": "F",
+    "check": "CFPB states joined to Census population (2018+)",
+    "status": "PASS",
+    "detail": "unmatched 66,708 (0.35%): UNKNOWN=54,936, VI=5,106, AE=2,468, UNITED STATES MINOR OUTLYING ISLANDS=1,682, AP=1,266, GU=515, AS=376, AA=152, MP=96, FM=68, PW=40, MH=3"
+  },
+  {
+    "section": "F",
+    "check": "population coverage",
+    "status": "PASS",
+    "detail": "years 2010-2026, 52 states/DC/PR"
+  },
+  {
+    "section": "F",
+    "check": "issuer panel has no missing months",
+    "status": "PASS",
+    "detail": "gaps: none"
+  },
+  {
+    "section": "F",
+    "check": "national series has every month",
+    "status": "PASS",
+    "detail": "181 of 181 months"
+  },
+  {
+    "section": "F",
+    "check": "is_complete_month flag matches cutoff in all tables",
+    "status": "PASS",
+    "detail": "0 mislabeled rows"
+  },
+  {
+    "section": "G",
+    "check": "volume_z recomputed from strictly earlier months (40 random issuer-months)",
+    "status": "PASS",
+    "detail": "max abs difference 0.00e+00"
+  },
+  {
+    "section": "G",
+    "check": "incomplete months excluded",
+    "status": "PASS",
+    "detail": "panel ends 2026-10-01; snapshot 2026-12-10"
+  },
+  {
+    "section": "G",
+    "check": "timing columns (available end of t+1, returns from t+2)",
+    "status": "PASS",
+    "detail": "0 violations"
+  }
+]

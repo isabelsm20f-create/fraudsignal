@@ -1,0 +1,64 @@
+##! experimental.givens
+// Corporate Risk Monitor: three separate indicators per company and month. Never combined into a score.
+import "../fraudsignal.malloy"
+import "../givens.malloy"
+
+#" Latest complete month: the three indicators for all 14 companies.
+# artifact { title="Corporate Risk Monitor" }
+query: corporate_risk_monitor is issuer_monitor -> {
+  where: months_before_cutoff = 0
+  group_by:
+    issuer_id, issuer_label, peer_group, peer_group_label, received_month,
+    direct_n, eligible_n, baseline_mean_direct_n, baseline_upper_direct_n, volume_z,
+    fraud_share, baseline_pooled_share, share_z, peer_rel_growth_log, n_peers,
+    reliability, flag_volume, flag_share, flag_peer
+  order_by: peer_group, issuer_id
+}
+
+#" The selected company's full monthly history with baselines and indicators.
+query: cm_series is issuer_monitor -> {
+  where: issuer_id ~ $ISSUER
+  group_by:
+    received_month, baseline_regime, direct_n, eligible_n,
+    baseline_mean_direct_n, baseline_upper_direct_n, baseline_lower_direct_n, volume_z,
+    fraud_share, baseline_pooled_share, share_z,
+    growth_log, peer_median_growth_log, peer_rel_growth_log, n_peers,
+    reliability, flag_volume, flag_share, flag_peer
+  order_by: received_month
+}
+
+#" The selected company: identifiers and the CFPB company names mapped to it.
+query: cm_issuer is issuers -> {
+  where: issuer_id ~ $ISSUER
+  group_by: issuer_id, issuer_name, ticker, sec_cik, peer_group_label, is_market_target, cfpb_names
+}
+
+#" What the selected company's direct-fraud complaints allege, latest 12 complete months.
+query: cm_mix is issuer_monitor -> {
+  where: issuer_id ~ $ISSUER, months_before_cutoff >= 0, months_before_cutoff <= 11
+  aggregate:
+    direct_fraud_complaints, scam_complaints, unauthorized_complaints, new_account_complaints,
+    identity_theft_complaints, impersonation_complaints, security_complaints
+}
+
+#" Volume z-scores for every company over the latest 24 complete months.
+query: cm_heatmap is issuer_monitor -> {
+  where: months_before_cutoff >= 0, months_before_cutoff <= 23
+  group_by: issuer_id, peer_group, received_month, volume_z, direct_n, reliability, flag_volume, flag_share, flag_peer
+  order_by: peer_group, issuer_id, received_month
+}
+
+#" Company list for the selector.
+query: cm_issuer_list is issuers -> {
+  group_by: issuer_id, issuer_name, ticker, peer_group, peer_group_label
+  order_by: peer_group, issuer_name
+}
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }
+
+#" CFPB enforcement actions naming the selected company (verified dates).
+query: cm_events is enforcement_actions -> {
+  where: issuer_id ~ $ISSUER
+  group_by: event_date, title, subject, fraud_relevance, later_outcome, url
+  order_by: event_date
+}

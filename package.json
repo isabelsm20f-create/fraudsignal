@@ -1,0 +1,19 @@
+{
+  "name": "fraudsignal",
+  "version": "0.4.0",
+  "private": true,
+  "description": "FraudSignal — Alternative Data & Corporate Risk Intelligence (MSBA-604)",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@malloydata/malloyyo": "^0.2.87",
+    "axe-core": "^4.14.1"
+  },
+  "scripts": {
+    "build": "malloyyo dashboard bundle --out docs --title FraudSignal --duckdb bundled --no-serve && node site/postbuild.mjs",
+    "lint": "malloyyo lint",
+    "test": ".venv/bin/python tests/test_model.py",
+    "preview": "node site/serve.mjs 8765",
+    "og": ".venv/bin/python site/og/make_og.py && node site/og/render_og.mjs",
+    "deps": "npm ci --cache ./.npm-cache.nosync --no-audit --no-fund; [ -L node_modules ] || { rm -rf node_modules.nosync && mv node_modules node_modules.nosync && ln -s node_modules.nosync node_modules; }; rm -rf .npm-cache.nosync"
+  }
+}

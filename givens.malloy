@@ -1,0 +1,20 @@
+// givens.malloy — dashboard filter controls (model-level parameters).
+// Declared here, APPLIED in each dashboard query's `where:` (or inside a measure filter) with
+// `field ~ $GIVEN`. f'' means "no filter". The site draws its own controls for these
+// (dashboards/_lib/controls.jsx) and writes values with the runtime's `filters` helpers.
+##! experimental.givens
+import "fraudsignal.malloy"
+
+given:
+  # label="Years" range_min=2018 range_max=2026
+  YEAR_RANGE :: filter<number> is f'[2018 to 2026]'
+  # label="Product group"
+  PRODUCT_GROUP :: filter<string> is f''
+  # label="Payment channel"
+  CHANNEL :: filter<string> is f''
+  # label="State"
+  STATE :: filter<string> is f''
+  # label="Company"
+  ISSUER :: filter<string> is f'JPM'
+  # label="Include complaints against the three credit bureaus"
+  INCLUDE_BUREAUS :: boolean is false

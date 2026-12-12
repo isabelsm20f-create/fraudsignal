@@ -1,0 +1,41 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+
+# --- Raw downloads (large, re-downloadable by pipeline) ---
+data_raw/
+
+# --- Licensed market data: kept local until redistribution rights are confirmed ---
+data_private/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- Node / malloyyo ---
+node_modules/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- npm cache (project-local) ---
+.npm-cache/
+
+# --- iCloud: folders excluded from sync (symlinked from their normal names) ---
+*.nosync
+# symlinks to the *.nosync folders (a trailing-slash pattern does not match a symlink)
+/.venv
+/node_modules
+/data_raw
+
+# --- Local test output (screenshots regenerate with tests/browser_check.mjs) ---
+/review/
+
+# --- Private working notes (kept local) ---
+/PHASE*_SUMMARY.md
+/PROJECT_PLAN.md
+/FINAL_REFINEMENT_SUMMARY.md

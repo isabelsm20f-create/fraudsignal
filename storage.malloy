@@ -1,0 +1,32 @@
+// storage.malloy — one raw source per published Parquet file (docs-local hosting).
+// Paths are project-relative so the same spelling works in `malloyyo dashboard dev`
+// and on the bundled GitHub Pages site. To move the data to an external URL later,
+// copy this file with https URLs and keep the source names identical.
+// Rename `month` -> received_month everywhere: it is the month the CFPB RECEIVED the complaint.
+
+source: national_month_t is duckdb.table('docs/cfpb_national_month.parquet') extend {
+  rename: received_month is `month`
+}
+source: state_month_t is duckdb.table('docs/cfpb_state_month.parquet') extend {
+  rename: received_month is `month`
+}
+source: company_month_t is duckdb.table('docs/cfpb_company_month.parquet') extend {
+  rename: received_month is `month`
+}
+source: issuer_month_t is duckdb.table('docs/issuer_month.parquet') extend {
+  rename: received_month is `month`
+}
+source: issuer_indicators_t is duckdb.table('docs/issuer_indicators.parquet') extend {
+  rename: received_month is `month`
+}
+source: issuers_t is duckdb.table('docs/issuers.parquet')
+source: state_month_population_t is duckdb.table('docs/state_month_population.parquet') extend {
+  rename: received_month is `month`
+}
+source: snapshot_t is duckdb.table('docs/snapshot.parquet')
+source: fraud_taxonomy_t is duckdb.table('docs/fraud_taxonomy.parquet')
+source: regulatory_event_issuers_t is duckdb.table('docs/regulatory_event_issuers.parquet')
+source: event_windows_t is duckdb.table('docs/event_windows.parquet') extend {
+  rename: received_month is `month`
+}
+source: taxonomy_rules_t is duckdb.table('docs/taxonomy_rules.parquet')
