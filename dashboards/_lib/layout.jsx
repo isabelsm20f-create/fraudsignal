@@ -85,7 +85,7 @@ function StyleTag() {
   return <style>{css}</style>;
 }
 
-export function Page({ slug, kicker, title, standfirst, filterBar, hero, children }) {
+export function Page({ slug, kicker, title, standfirst, filterBar, hero, pageNav, children }) {
   const meta = useQ("site_meta").first;
   return (
     <>
@@ -109,6 +109,14 @@ export function Page({ slug, kicker, title, standfirst, filterBar, hero, childre
             <h1>{title}</h1>
             {standfirst && <p className="standfirst">{standfirst}</p>}
           </div>
+        )}
+        {pageNav && (
+          <nav className="pagenav" aria-label="On this page">
+            <div className="wrap">
+              <span className="pn-label">On this page</span>
+              {pageNav.map((l) => <a key={l.href} href={l.href} className={l.strong ? "strong" : undefined}>{l.label}</a>)}
+            </div>
+          </nav>
         )}
         {filterBar && (
           <section className="filters" aria-label="Filters">
@@ -143,6 +151,13 @@ export function Footer({ meta }) {
             <a href="https://www.census.gov/programs-surveys/popest.html">U.S. Census Bureau population estimates</a>;{" "}
             <a href="https://www.consumerfinance.gov/enforcement/actions/">CFPB enforcement actions</a>.
           </p>
+          {meta && meta.last_updated ? (
+            <p className="data-status">
+              Last successful update: {fmtDate(meta.last_updated)} (UTC). Coverage: complaints received {fmtDate(meta.date_received_min)} to{" "}
+              {fmtDate(meta.date_received_max)}; analysis months January 2018 to {fmtMonthLong(meta.last_complete_month)}.{" "}
+              <a href="./update_history.json">Update history (JSON)</a>
+            </p>
+          ) : null}
           <p><a href="./methodology.html">Methodology and sources</a></p>
         </div>
       </div>
@@ -263,27 +278,46 @@ export function Note({ kind = "", title, children }) {
 
 // ---------------------------------------------------------------- controls bound to Malloy givens
 
-export function YearRange({ min = 2018, max = 2026, label = "Years" }) {
+/** The year filter's default: every year from 2018 on, open-ended so that a new year appears automatically. */
+export const YEARS_ALL = ">= 2018";
+
+/** Year range bound to YEAR_RANGE. The list of years runs from `min` to the year of the latest complete month
+    in the published snapshot, so a new year is offered as soon as its first month is complete. Choosing the
+    latest year stores an open-ended filter (">= lo") that keeps including later years after future updates. */
+export function YearRange({ min = 2018, label = "Years" }) {
   const g = useGiven("YEAR_RANGE");
-  const r = (g.value && filters.numberRange(g.value)) || { lo: min, hi: max };
+  const meta = useQ("site_meta").first;
+  const lc = meta && toYM(meta.last_complete_month);
+  const max = lc ? lc.y : new Date().getUTCFullYear();
+  const partial = lc && lc.m < 12;                       // the latest year is not complete yet
+  const v = g.value || YEARS_ALL;
+  const t = filters.threshold(v);
+  const r = filters.numberRange(v) || (t && (t.op === ">=" || t.op === ">") ? { lo: t.op === ">" ? t.n + 1 : t.n, hi: max } : { lo: min, hi: max });
+  const lo = Math.max(min, Math.min(r.lo, max)), hi = Math.max(min, Math.min(r.hi, max));
   const years = [];
   for (let y = min; y <= max; y++) years.push(y);
-  const set = (lo, hi) => g.set(filters.between(Math.min(lo, hi), Math.max(lo, hi)));
+  const set = (a, b) => {
+    const [x, y] = [Math.min(a, b), Math.max(a, b)];
+    g.set(y >= max ? `>= ${x}` : filters.between(x, y));
+  };
   return (
     <div className="field" role="group" aria-labelledby="yr-l">
       <span className="label" id="yr-l">{label}</span>
       <div className="range-pair">
-        <select aria-label="From year" value={r.lo} onChange={(e) => set(+e.target.value, r.hi)}>
+        <select aria-label="From year" value={lo} onChange={(e) => set(+e.target.value, hi)}>
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
         <span className="muted small">to</span>
-        <select aria-label="To year" value={r.hi} onChange={(e) => set(r.lo, +e.target.value)}>
-          {years.map((y) => <option key={y} value={y}>{y === 2026 ? "2026 (to date)" : y}</option>)}
+        <select aria-label="To year" value={hi} onChange={(e) => set(lo, +e.target.value)}>
+          {years.map((y) => <option key={y} value={y}>{y === max && partial ? `${y} (to ${MONTHS_SHORT[lc.m - 1]})` : y}</option>)}
         </select>
       </div>
     </div>
   );
 }
+
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const toYM = (v) => { const s = String(v); return /^\d{4}-\d{2}/.test(s) ? { y: +s.slice(0, 4), m: +s.slice(5, 7) } : null; };
 
 /** Single-value select for a filter<string> given; '' = no filter. options: [{ value, text }] */
 export function GivenSelect({ name, label, options, allLabel = "All", id }) {

@@ -43,7 +43,7 @@ query: ov_states is population_rates -> {
 }
 
 #" Snapshot metadata for the page footer.
-query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }
 
 #" National annualized rate over the latest 12 complete months (50 states, DC, PR).
 query: ov_national is population_rates -> {

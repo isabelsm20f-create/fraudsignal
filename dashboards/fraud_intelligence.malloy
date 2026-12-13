@@ -72,4 +72,18 @@ query: fi_product_options is fraud_trends -> { where: product_group != 'Credit r
 #" Options for the payment-channel control.
 query: fi_channel_options is fraud_trends -> { where: fraud_class = 'direct_fraud' group_by: channel order_by: channel }
 #" Snapshot metadata.
-query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }
+
+#" Monthly direct-fraud complaints (credit bureaus excluded), complete months from 2018, unfiltered: for the January 2025 note.
+query: fi_national_months is fraud_trends -> {
+  where: is_complete_month and received_month >= @2018-01 and not respondent_is_credit_bureau
+  group_by: received_month
+  aggregate: direct_fraud_complaints
+  order_by: received_month
+}
+
+#" Block (Cash App) and Early Warning Services (Zelle) in January 2025 against their 12-month baselines.
+query: fi_jan2025 is issuer_monitor -> {
+  where: received_month = @2025-01 and issuer_id ? 'XYZ' | 'EWS'
+  group_by: issuer_id, direct_n, baseline_mean_direct_n
+}

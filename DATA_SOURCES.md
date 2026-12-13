@@ -94,4 +94,4 @@ this is **not** a blocker.
 
 ## 6. Stock prices: not yet acquired (licensing unresolved)
 
-See [market/README.md](market/README.md) for the pre-registered test and the data contract. No price data has been downloaded or published.
+See [market/README.md](market/README.md) for the stock-return test (specified in advance) and the data contract. No price data has been downloaded or published.

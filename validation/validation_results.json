@@ -3,7 +3,7 @@
     "section": "A",
     "check": "row count vs live API",
     "status": "PASS",
-    "detail": "bulk=19,778,669 api=19,778,669 diff=+0"
+    "detail": "bulk=19,836,189 api=19,836,189 diff=+0"
   },
   {
     "section": "A",
@@ -15,25 +15,25 @@
     "section": "A",
     "check": "required fields non-null",
     "status": "PASS",
-    "detail": "null id/date/company/product=(0, 0, 0, 0); null issue=6; missing state=64,371 (0.33%, kept as 'UNKNOWN')"
+    "detail": "null id/date/company/product=(0, 0, 0, 0); null issue=6; missing state=64,427 (0.32%, kept as 'UNKNOWN')"
   },
   {
     "section": "A",
     "check": "date range",
     "status": "PASS",
-    "detail": "2011-12-01 .. 2026-12-10; last complete month 2026-10-01"
+    "detail": "2011-12-01 .. 2026-12-12; last complete month 2026-10-01"
   },
   {
     "section": "B",
     "check": "national table sums to raw",
     "status": "PASS",
-    "detail": "19,778,669 vs 19,778,669"
+    "detail": "19,836,189 vs 19,836,189"
   },
   {
     "section": "B",
     "check": "state table sums to raw (2018+)",
     "status": "PASS",
-    "detail": "18,840,334 vs 18,840,334"
+    "detail": "18,897,854 vs 18,897,854"
   },
   {
     "section": "B",
@@ -51,7 +51,7 @@
     "section": "B",
     "check": "taxonomy covers every complaint exactly once",
     "status": "PASS",
-    "detail": "19,778,669 vs 19,778,669"
+    "detail": "19,836,189 vs 19,836,189"
   },
   {
     "section": "C",
@@ -75,7 +75,7 @@
     "section": "E",
     "check": "class totals (all years)",
     "status": "PASS",
-    "detail": "none=12,412,274; credit_report_identity=6,879,576; direct_fraud=376,005; security_related=110,814"
+    "detail": "none=12,446,879; credit_report_identity=6,901,697; direct_fraud=376,555; security_related=111,058"
   },
   {
     "section": "E",
@@ -93,7 +93,7 @@
     "section": "E",
     "check": "direct-fraud complaints by year (all / eligible products)",
     "status": "PASS",
-    "detail": "2018: 12,032/11,908, 2019: 14,970/14,788, 2020: 19,112/18,935, 2021: 28,384/28,124, 2022: 32,006/31,245, 2023: 36,723/36,071, 2024: 46,817/46,817, 2025: 81,774/81,773, 2026: 79,041/79,041"
+    "detail": "2018: 12,032/11,908, 2019: 14,970/14,788, 2020: 19,112/18,935, 2021: 28,384/28,124, 2022: 32,006/31,245, 2023: 36,723/36,071, 2024: 46,817/46,817, 2025: 81,774/81,773, 2026: 79,591/79,591"
   },
   {
     "section": "F",
@@ -105,7 +105,7 @@
     "section": "F",
     "check": "CFPB states joined to Census population (2018+)",
     "status": "PASS",
-    "detail": "unmatched 66,708 (0.35%): UNKNOWN=54,936, VI=5,106, AE=2,468, UNITED STATES MINOR OUTLYING ISLANDS=1,682, AP=1,266, GU=515, AS=376, AA=152, MP=96, FM=68, PW=40, MH=3"
+    "detail": "unmatched 66,785 (0.35%): UNKNOWN=54,992, VI=5,119, AE=2,473, UNITED STATES MINOR OUTLYING ISLANDS=1,683, AP=1,267, GU=515, AS=377, AA=152, MP=96, FM=68, PW=40, MH=3"
   },
   {
     "section": "F",
@@ -141,7 +141,7 @@
     "section": "G",
     "check": "incomplete months excluded",
     "status": "PASS",
-    "detail": "panel ends 2026-10-01; snapshot 2026-12-10"
+    "detail": "panel ends 2026-10-01; snapshot 2026-12-12"
   },
   {
     "section": "G",

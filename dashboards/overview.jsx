@@ -30,6 +30,12 @@ export default function Dashboard() {
   const peak = monthly.rows.reduce((a, r) => (!a || r.direct_fraud_complaints > a.direct_fraud_complaints ? r : a), null);
   const jan25 = monthOf(monthly.rows, "2025-01"), dec24 = monthOf(monthly.rows, "2024-12");
   const janIsPeak = peak && jan25 && peak === jan25;
+  // largest month-on-month rise, so the January 2025 headline only claims what the current data show
+  const jumps = monthly.rows.slice(1).map((r, i) => ({ r, d: r.direct_fraud_complaints - monthly.rows[i].direct_fraud_complaints }));
+  const bigJump = jumps.reduce((a, j) => (!a || j.d > a.d ? j : a), null);
+  const janIsJump = bigJump && jan25 && bigJump.r === jan25;
+  const janRatio = jan25 && dec24 && dec24.direct_fraud_complaints ? jan25.direct_fraud_complaints / dec24.direct_fraud_complaints : null;
+  const yoy = head ? head.direct_fraud_yoy_change : null;
   const janSum = jan.rows.reduce((a, r) => a + r.direct_n, 0);
   const janBase = jan.rows.reduce((a, r) => a + r.baseline_mean_direct_n, 0);
   const evBy = Object.fromEntries(ev.rows.map((r) => [r.window_phase, r]));
@@ -42,7 +48,7 @@ export default function Dashboard() {
     <div className="wrap hero">
       <div>
         <p className="kicker">Independent research · Consumer complaints and U.S. financial companies</p>
-        <h1>What 19.8 million consumer complaints show about fraud allegations at U.S. banks and payment companies</h1>
+        <h1>What {meta ? (meta.total_complaints / 1e6).toFixed(1) : "19.8"} million consumer complaints show about fraud allegations at U.S. banks and payment companies</h1>
         <p className="standfirst">
           FraudSignal tracks complaints alleging fraud filed with the Consumer Financial Protection Bureau: how they are changing
           nationally and by state, which companies show unusual activity against their own history and their peers, and whether
@@ -65,12 +71,16 @@ export default function Dashboard() {
   const findings = [
     {
       tone: "blue", href: "./fraud_intelligence.html", go: "Fraud Intelligence",
-      h: head ? `Complaints alleging fraud rose ${fmtChange(head.direct_fraud_yoy_change, 0).replace("+", "")} in a year` : dots,
+      h: head ? (Math.abs(yoy) < 0.005 ? "Complaints alleging fraud were unchanged over a year"
+        : `Complaints alleging fraud ${yoy > 0 ? "rose" : "fell"} ${fmtChange(Math.abs(yoy), 0).replace("+", "")} in a year`) : dots,
       b: head && last ? `${fmtInt(head.direct_fraud_last_12m)} complaints in ${window12(last)}, against ${fmtInt(head.direct_fraud_prior_12m)} in the previous 12 months.` : dots,
     },
     {
       tone: "sand", href: "./alternative_data_research.html", go: "Research",
-      h: jan25 ? (janIsPeak ? "January 2025 is the largest month since 2018" : "January 2025: the sharpest one-month jump") : dots,
+      h: jan25 ? (janIsPeak ? "January 2025 is the largest month since 2018"
+        : janIsJump ? "January 2025: the sharpest one-month jump since 2018"
+        : janRatio >= 2 ? "January 2025: complaints more than doubled in a month"
+        : "January 2025: a sharp one-month rise") : dots,
       b: jan25 && dec24 && janSum ? `${fmtInt(jan25.direct_fraud_complaints)} complaints, against ${fmtInt(dec24.direct_fraud_complaints)} in December 2024. Block (Cash App) and Early Warning Services (Zelle) received ${fmtInt(janSum)} of them, against a usual ${fmtInt(janBase)} a month, after the CFPB sued over Zelle (20 December 2024) and around its Cash App order (16 January 2025).` : dots,
     },
     {
@@ -81,7 +91,9 @@ export default function Dashboard() {
     {
       tone: "lavender", href: "./corporate_risk_monitor.html", go: "Corporate Risk Monitor",
       h: mon ? `${mon.flagged_issuers} of ${mon.issuer_months} companies flagged in ${fmtMonthLong(mon.received_month)}` : dots,
-      b: flagged.rows.length ? `${list(flaggedNames)} had unusual complaint activity against their own history or their peers. A flag is not a finding of misconduct.` : dots,
+      b: flagged.loading || !mon ? dots : flagged.rows.length
+        ? `${list(flaggedNames)} had unusual complaint activity against their own history or their peers. A flag is not a finding of misconduct.`
+        : "No company had unusual complaint activity against its own history or its peers in the latest complete month.",
     },
   ];
 
@@ -90,9 +102,9 @@ export default function Dashboard() {
       k: head ? fmtInt(head.direct_fraud_last_12m) : dots, kt: "complaints in the latest 12 months" },
     { no: "02", tone: "sage", href: "./geographic_intelligence.html", t: "Geographic Intelligence", d: "An interactive map of complaints per 100,000 residents, state rankings, and each state against the national rate.",
       k: nat ? fmt1(nat.rate) : dots, kt: "per 100,000 residents nationally, latest 12 months" },
-    { no: "03", tone: "lavender", href: "./corporate_risk_monitor.html", t: "Corporate Risk Monitor", d: "Fourteen banks and payment companies, each measured against its own history and its peers on three separate indicators.",
+    { no: "03", tone: "lavender", href: "./corporate_risk_monitor.html", t: "Corporate Risk Monitor", d: `${iss ? iss.companies : "The tracked"} banks and payment companies, each measured against its own history and its peers on three separate indicators.`,
       k: mon ? `${mon.flagged_issuers} of ${mon.issuer_months}` : dots, kt: mon ? `companies flagged, ${fmtMonthLong(mon.received_month)}` : "" },
-    { no: "04", tone: "sand", href: "./alternative_data_research.html", t: "Alternative Data Research", d: "Complaint activity before and after CFPB enforcement actions, four case studies, and the planned stock-return test.",
+    { no: "04", tone: "sand", href: "./alternative_data_research.html", t: "Alternative Data Research", d: "Complaint activity before and after CFPB enforcement actions, four case studies, and the stock-return test (results pending licence review).",
       k: counts ? `${counts.actions}` : dots, kt: counts ? `enforcement actions, ${counts.pairs} company pairs` : "" },
   ];
 

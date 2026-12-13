@@ -41,7 +41,8 @@ def check(section, name, passed, detail):
 def api_count(**params):
     q = [("size", "0"), ("no_aggs", "true")] + [(k, v) for k, v in params.items()]
     url = CFPB_API + "?" + urllib.parse.urlencode(q)
-    out = subprocess.run(["curl", "-sS", "--fail", "-A", USER_AGENT, url], capture_output=True, text=True, check=True)
+    out = subprocess.run(["curl", "-sS", "--fail", "--max-time", "180", "--retry", "3", "--retry-delay", "15",
+                          "--retry-all-errors", "-A", USER_AGENT, url], capture_output=True, text=True, check=True)
     return json.loads(out.stdout)["hits"]["total"]["value"]
 
 

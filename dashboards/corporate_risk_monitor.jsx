@@ -111,7 +111,7 @@ export default function Dashboard({ givens }) {
     <Page
       slug="corporate_risk_monitor"
       kicker="Corporate Risk Monitor"
-      title="Unusual fraud-complaint activity at 14 banks and payment companies"
+      title={`Unusual fraud-complaint activity at ${list.rows.length ? list.rows.length + " " : ""}banks and payment companies`}
       standfirst="Each company is compared with its own previous 12 months and with its peers on three separate indicators. A flag marks unusual complaint activity; it is not evidence of misconduct."
       filterBar={<>
         <CompanySelect list={list.rows} />
@@ -341,7 +341,7 @@ export default function Dashboard({ givens }) {
           <div className="grid-2 prose">
             <div>
               <p>A flag says that complaints alleging fraud were unusually high for that company in that month, judged against its own recent history or its peers. It does not show that fraud happened, that the company did anything wrong, or that the company handled complaints poorly.</p>
-              <p>Thresholds of two standard deviations, and twice the peer median, are display conventions chosen in advance. They are not significance tests, and with 14 companies checked every month some flags are expected by chance.</p>
+              <p>Thresholds of two standard deviations, and twice the peer median, are display conventions chosen in advance. They are not significance tests, and with {list.rows.length || "several"} companies checked every month some flags are expected by chance.</p>
             </div>
             <div>
               <p>Complaint counts follow customer numbers, news coverage, product launches, and changes in how the CFPB records company names. Mergers are handled explicitly (Capital One and Discover); other reporting changes may not be.</p>

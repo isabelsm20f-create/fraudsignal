@@ -1,11 +1,14 @@
 """Shared paths and constants for the FraudSignal pipeline."""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data_raw"            # gitignored, temporary
-DATA = ROOT / "docs"               # published, compact Parquet (served by GitHub Pages with the site)
+# Published, compact Parquet (served by GitHub Pages with the site). The automatic update (pipeline/update.py)
+# points FRAUDSIGNAL_DATA_DIR / FRAUDSIGNAL_VALID_DIR at a staging folder so a failed run never touches docs/.
+DATA = Path(os.environ.get("FRAUDSIGNAL_DATA_DIR") or ROOT / "docs")
 REF = ROOT / "reference"           # hand-curated CSVs (reviewed)
-VALID = ROOT / "validation"        # validation reports
+VALID = Path(os.environ.get("FRAUDSIGNAL_VALID_DIR") or ROOT / "validation")   # validation reports
 
 CFPB_ZIP_URL = "https://files.consumerfinance.gov/ccdb/complaints.csv.zip"
 CFPB_API = "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/"

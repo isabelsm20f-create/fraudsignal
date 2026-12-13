@@ -72,4 +72,4 @@ query: geo_state_monthly is state_rates -> {
 #" Options for the product-group control.
 query: geo_product_options is state_rates -> { where: product_group != 'Credit reporting' group_by: product_group order_by: product_group }
 #" Snapshot metadata.
-query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }

@@ -6,8 +6,12 @@ Sources (public domain, U.S. Census Bureau Population Estimates Program):
 Output: docs/state_population.parquet  (state x year, 50 states + DC + PR where available)
 
 Note: two vintages are stitched at 2020 (each year comes from the newest vintage that covers it).
-2026 has no estimate yet, so 2026 per-capita rates reuse the 2025 population (flagged in the output).
+Years after 2025 have no estimate yet, so their per-capita rates reuse the 2025 population (flagged in
+the output as is_carried_forward). The carry-forward runs to the latest year in the CFPB snapshot, so the
+weekly update keeps working after a new calendar year starts. A newer Census vintage is not adopted
+automatically (it revises earlier years): pipeline/update.py reports when one is published.
 """
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +20,8 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import DATA, RAW, USER_AGENT, ensure_dirs  # noqa: E402
+
+LATEST_ESTIMATE_YEAR = 2025
 
 FILES = {
     "nst-est2020-alldata.csv": ("https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/state/totals/nst-est2020-alldata.csv", range(2010, 2020)),
@@ -61,10 +67,12 @@ def main():
       SELECT f.state, p.state_name, p.year, p.population, p.source_file, false AS is_carried_forward
       FROM ({' UNION ALL '.join(parts)}) p JOIN fips f USING (fips)
     """)
-    # carry 2025 forward to 2026 (flagged) so 2026 rates can be shown
-    con.execute("""
-      INSERT INTO pop SELECT state, state_name, 2026, population, source_file, true FROM pop WHERE year = 2025
-    """)
+    # carry the latest estimate forward (flagged) to every later year in the CFPB snapshot
+    meta = json.loads((DATA / "cfpb_snapshot.json").read_text())
+    last_year = max(int(meta["date_received_max"][:4]), LATEST_ESTIMATE_YEAR + 1)
+    for y in range(LATEST_ESTIMATE_YEAR + 1, last_year + 1):
+        con.execute(f"""INSERT INTO pop SELECT state, state_name, {y}, population, source_file, true
+                        FROM pop WHERE year = {LATEST_ESTIMATE_YEAR}""")
     con.execute(f"COPY (SELECT * FROM pop ORDER BY state, year) TO '{DATA / 'state_population.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
     print(con.sql("SELECT year, count(*) states, sum(population) total_pop FROM pop GROUP BY 1 ORDER BY 1"))
     print("Missing FIPS:", con.sql("SELECT state FROM fips EXCEPT SELECT DISTINCT state FROM pop").fetchall())

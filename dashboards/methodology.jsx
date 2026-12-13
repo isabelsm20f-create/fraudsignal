@@ -16,6 +16,9 @@ export default function Dashboard() {
   const rel = useQ("mt_reliability");
   const cos = useQ("mt_issuers");
   const meta = useQ("site_meta").first;
+  const act = useQ("mt_actions").first;
+  const yr = (v) => String(v).slice(0, 4);
+  const nCos = cos.rows.length, nListed = cos.rows.filter((r) => r.ticker && r.ticker !== "Private").length;
   const [showRules, setShowRules] = useState(false);
   const total = classes.rows.reduce((a, r) => a + r.complaint_count, 0);
 
@@ -39,9 +42,11 @@ export default function Dashboard() {
           columns={[{ key: "s", label: "Source" }, { key: "u", label: "Used for" }, { key: "c", label: "Coverage" }, { key: "l", label: "Terms" }]}
           rows={[
             { s: <a href="https://www.consumerfinance.gov/data-research/consumer-complaints/">CFPB Consumer Complaint Database</a>, u: "All complaint counts", c: meta ? `${fmtInt(meta.total_complaints)} complaints in the snapshot of ${fmtDate(meta.snapshot_date)}; analysis uses complete months to ${fmtMonthLong(meta.last_complete_month)}` : "", l: "Public domain (CC0)" },
-            { s: <a href="https://www.census.gov/programs-surveys/popest.html">U.S. Census Bureau population estimates</a>, u: "Rates per 100,000 residents", c: "States, DC and Puerto Rico, 2018–2025; 2026 uses the 2025 estimate", l: "Public domain" },
-            { s: <a href="https://www.consumerfinance.gov/enforcement/actions/">CFPB enforcement actions</a>, u: "Regulatory event dates", c: "12 actions naming a tracked company, 2018–2025; dates checked on each action page", l: "Public domain" },
-            { s: <a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a>, u: "Ticker and company identifier (CIK) checks", c: "The 13 listed companies", l: "Public" },
+            { s: <a href="https://www.census.gov/programs-surveys/popest.html">U.S. Census Bureau population estimates</a>, u: "Rates per 100,000 residents", c: "States, DC and Puerto Rico, 2018–2025; later years use the 2025 estimate", l: "Public domain" },
+            { s: <a href="https://www.consumerfinance.gov/enforcement/actions/">CFPB enforcement actions</a>, u: "Regulatory event dates", c: act ? `${act.actions} actions naming a tracked company, ${yr(act.first_date)}–${yr(act.last_date)}; dates checked on each action page` : "…", l: "Public domain" },
+            { s: <a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a>, u: "Ticker and company identifier (CIK) checks", c: nListed ? `The ${nListed} listed companies` : "The listed companies", l: "Public" },
+            { s: "FactSet (via Gonzaga University)", u: "Monthly total returns for the stock-return test", c: "11 listed companies, SPY and XLF, January 2018 to November 2026", l: "Academic licence; analysed locally, not redistributed; results pending licence review" },
+            { s: <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Kenneth French data library</a>, u: "U.S. market return (Mkt-RF + RF) for the stock-return test", c: "Monthly, to October 2026", l: "Freely available; cited" },
           ]}
         />
         <p className="small muted" style={{ marginTop: 10 }}>Only aggregated tables (under 1 MB in total) are published with the site. The raw CFPB file is processed locally and not redistributed.</p>
@@ -141,12 +146,12 @@ export default function Dashboard() {
         <div className="prose">
           <ul>
             <li>Complaints are unverified, self-selected and shaped by publicity. They measure what consumers report, not the incidence of fraud.</li>
-            <li>The CFPB database is updated continuously and is not a point-in-time archive. Re-running the pipeline gives a new snapshot, and older months can change slightly.</li>
+            <li>The CFPB database is updated continuously and is not a point-in-time archive. The site is rebuilt from a new snapshot each week, after validation, so older months and past indicator values can change slightly. Every update is logged in <a href="./update_history.json">update_history.json</a>.</li>
             <li>A complaint's state is the one the consumer gave. Territories other than Puerto Rico, military addresses and blank states are excluded from rates.</li>
             <li>Classification depends on the labels consumers choose. Some labels mix fraud with other problems; these rules are marked medium confidence.</li>
-            <li>Company indicators use 14 companies and a fixed threshold, so some flags will occur by chance. They are descriptive.</li>
-            <li>The enforcement-timing analysis covers 12 actions and 15 action–company pairs, with overlapping windows. It is not a statistical test.</li>
-            <li>No stock-return analysis has been run. Nothing here is investment advice.</li>
+            <li>Company indicators use {nCos || "a small number of"} companies and a fixed threshold, so some flags will occur by chance. They are descriptive.</li>
+            <li>The enforcement-timing analysis covers {act ? act.actions : "…"} actions and {act ? act.pairs : "…"} action–company pairs, with overlapping windows. It is not a statistical test.</li>
+            <li>The stock-return test, specified in advance, has been run locally on licensed FactSet data; its results are not shown here until the licence terms are confirmed. Nothing here is investment advice.</li>
           </ul>
         </div>
       </Section>

@@ -13,6 +13,8 @@ import "storage.malloy"
 source: snapshot is snapshot_t extend {
   #" Day the CFPB bulk file was published.
   dimension: snapshot_day is snapshot_date
+  // last_updated: UTC date of the last successful update (data are published only after validation passes).
+  // date_received_min / date_received_max: the snapshot's coverage, by date the CFPB received the complaint.
 }
 
 #" One row per tracked issuer: name, ticker, peer group and the exact CFPB company names mapped to it.

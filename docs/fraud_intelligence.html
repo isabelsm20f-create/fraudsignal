@@ -112,6 +112,13 @@ p { margin: 0 0 14px; }
 .check { display: flex; gap: 9px; align-items: center; font-size: 14.5px; padding: 8px 0; cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: #263543; margin: 0; }
 .reset { font: inherit; font-size: 14px; background: none; border: 0; color: #263543; text-decoration: underline; text-decoration-color: #98A2B3; text-underline-offset: 3px; cursor: pointer; padding: 8px 0; }
+.pagenav { background: #F5F5F2; border-bottom: 1px solid #E2E6EA; }
+.pagenav .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding-top: 12px; padding-bottom: 12px; font-size: 15px; }
+.pagenav .pn-label { font-size: 12.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #4F5B6B; margin-right: 4px; }
+.pagenav a { color: #263543; text-decoration: none; border-bottom: 1px solid transparent; }
+.pagenav a:hover, .pagenav a:focus-visible { border-bottom-color: #263543; }
+.pagenav a.strong { font-weight: 600; background: #F5E9E6; padding: 2px 8px; border-bottom: 2px solid #DDB4AD; }
+.findings .go { margin: 10px 0 0; font-size: 15px; }
 .filter-note { font-size: 13px; color: #4F5B6B; flex-basis: 100%; margin: -2px 0 0; }
 
 /* key figures: tinted cells with a pastel rule */
@@ -263,7 +270,7 @@ window.__DASHBOARD__ = {"name":"fraud_intelligence","query":"fraud_intelligence"
 // given: declarations at BUILD time — the runtime reads them from here to draw
 // controls and seed initial values. Without them there are no controls and
 // every given starts empty.
-window.__GIVENS__ = [{"name":"YEAR_RANGE","type":"filter\u003cnumber\u003e","filterType":"number","default":"[2018 to 2026]","tags":{"label":"Years","range_min":2018,"range_max":2026}},{"name":"PRODUCT_GROUP","type":"filter\u003cstring\u003e","filterType":"string","default":"","tags":{"label":"Product group"}},{"name":"CHANNEL","type":"filter\u003cstring\u003e","filterType":"string","default":"","tags":{"label":"Payment channel"}},{"name":"INCLUDE_BUREAUS","type":"boolean","default":false,"tags":{"label":"Include complaints against the three credit bureaus"}}];
+window.__GIVENS__ = [{"name":"YEAR_RANGE","type":"filter\u003cnumber\u003e","filterType":"number","default":"\u003e= 2018","tags":{"label":"Years","range_min":2018}},{"name":"PRODUCT_GROUP","type":"filter\u003cstring\u003e","filterType":"string","default":"","tags":{"label":"Product group"}},{"name":"CHANNEL","type":"filter\u003cstring\u003e","filterType":"string","default":"","tags":{"label":"Payment channel"}},{"name":"INCLUDE_BUREAUS","type":"boolean","default":false,"tags":{"label":"Include complaints against the three credit bureaus"}}];
 // __INITIAL_GIVENS__ is NOT set here on purpose: the entry bundle sets it from
 // location.search using shared/givens-url, the same encoder the dev server uses.
 // An inline copy is what drifted last time (it stripped the dollar-sign prefix

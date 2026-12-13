@@ -1,0 +1,52 @@
+# Deploys docs/ to GitHub Pages (Phase 6). Needed because commits pushed by a workflow with GITHUB_TOKEN
+# do not trigger the "deploy from branch" Pages build, so the weekly update deploys the site itself.
+#
+# Activation (only after approval): Settings → Pages → Build and deployment → Source: "GitHub Actions",
+# and set the repository variable FRAUDSIGNAL_AUTOMATION = on. Until then this workflow does nothing and
+# the site keeps being served from main /docs as before.
+#
+# Only docs/ is uploaded. A public-safety check runs first and blocks the deployment if any private
+# preview marker, market-results payload or price/return column is found in docs/.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.FRAUDSIGNAL_AUTOMATION == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main                 # includes the data commit made earlier in the same update run
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Public-safety check
+        run: |
+          python -m pip install -q duckdb==1.4.5
+          python tests/check_public_safety.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

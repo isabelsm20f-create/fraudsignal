@@ -2,7 +2,7 @@
 import React from "react";
 import { useUrlState } from "@malloyyo/dashboard";
 import {
-  Page, Section, Figures, ChartFrame, Note, useQ, YearRange, GivenSelect, GivenCheck, ResetButton,
+  Page, Section, Figures, ChartFrame, Note, useQ, YearRange, YEARS_ALL, GivenSelect, GivenCheck, ResetButton,
 } from "./_lib/layout.jsx";
 import { LineChart, BarChart, Dumbbell, SmallMultiples } from "./_lib/charts.jsx";
 import { C } from "./_lib/styles.js";
@@ -30,6 +30,16 @@ export default function Dashboard({ givens }) {
 
   const p = period.first, l = latest.first;
   const last = l && l.latest_complete_month;
+  // January 2025 note: every figure and the "largest month" wording come from the published tables
+  const natM = useQ("fi_national_months").rows;
+  const jan = useQ("fi_jan2025").rows;
+  const byM = (k) => natM.find((r) => String(r.received_month).slice(0, 7) === k);
+  const j25 = byM("2025-01"), d24 = byM("2024-12");
+  const janPeak = j25 && natM.every((r) => r.direct_fraud_complaints <= j25.direct_fraud_complaints);
+  const janN = jan.reduce((a, r) => a + r.direct_n, 0), janB = jan.reduce((a, r) => a + r.baseline_mean_direct_n, 0);
+  const janText = j25 && d24 && jan.length === 2
+    ? `${janPeak ? "The single largest month since 2018" : "January 2025"} coincided with the CFPB's actions over Zelle (20 December 2024) and Cash App (16 January 2025). Block (Cash App) and Early Warning Services (Zelle) together received ${fmtInt(janN)} complaints alleging fraud in January 2025, compared with a combined monthly average of about ${fmtInt(Math.round(janB / 10) * 10)} over the previous year. National complaints went from ${fmtInt(d24.direct_fraud_complaints)} in December 2024 to ${fmtInt(j25.direct_fraud_complaints)} in January 2025.`
+    : "…";
   const range = p && p.first_month ? `${fmtMonth(p.first_month)} – ${fmtMonth(p.last_month)}` : "selected period";
   const typeTotal = types.rows.reduce((a, r) => a + (r.direct_fraud_complaints || 0), 0);
 
@@ -39,7 +49,7 @@ export default function Dashboard({ givens }) {
       <GivenSelect name="PRODUCT_GROUP" label="Product group" allLabel="All product groups" options={products.rows.map((r) => ({ value: r.product_group }))} />
       <GivenSelect name="CHANNEL" label="Payment channel" allLabel="All channels" options={chans.rows.map((r) => ({ value: r.channel }))} />
       <GivenCheck name="INCLUDE_BUREAUS" label="Include complaints against credit bureaus" />
-      <ResetButton values={{ YEAR_RANGE: "[2018 to 2026]", PRODUCT_GROUP: "", CHANNEL: "", INCLUDE_BUREAUS: false }} />
+      <ResetButton values={{ YEAR_RANGE: YEARS_ALL, PRODUCT_GROUP: "", CHANNEL: "", INCLUDE_BUREAUS: false }} />
       <p className="filter-note">Filters apply to the whole page. The latest-12-month figures use a fixed window{last ? ` (${window12(last)})` : ""} and ignore the year filter.</p>
     </>
   );
@@ -104,7 +114,7 @@ export default function Dashboard({ givens }) {
           />
         </ChartFrame>
         <Note title="January 2025">
-          <p>The single largest month coincided with the CFPB's actions over Zelle (20 December 2024) and Cash App (16 January 2025). Block (Cash App) and Early Warning Services (Zelle) together received 2,754 complaints alleging fraud in January 2025, compared with a combined monthly average of about 150 over the previous year. National complaints went from 3,466 in December 2024 to 7,689 in January 2025. See the <a href="./alternative_data_research.html">research page</a>.</p>
+          <p>{janText} See the <a href="./alternative_data_research.html">research page</a>.</p>
         </Note>
       </Section>
 

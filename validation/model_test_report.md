@@ -24,12 +24,12 @@ Malloy queries (run through the local malloyyo engine) compared with independent
 | ✅ | IM6 | issuer join: every indicator row matches one issuer (labels non-null) | `index.malloy` | 1 rows |
 | ✅ | EW1 | timing_summary per event, issuer and phase | `index.malloy` | 45 keys vs 45 |
 | ✅ | TX1 | taxonomy class totals | `index.malloy` | 11 keys vs 11 |
-| ✅ | DB1 | Fraud Intelligence, default filters (2018-2026, bureaus excluded): period total | `dashboards/fraud_intelligence.malloy` | 291594 vs 291594 |
+| ✅ | DB1 | Fraud Intelligence, default filters (2018-2026, bureaus excluded): period total | `dashboards/fraud_intelligence.malloy` | 291604 vs 291604 |
 | ✅ | DB2 | Fraud Intelligence, 2025 only, bureaus INCLUDED | `dashboards/fraud_intelligence.malloy` | 81774 vs 81774 |
-| ✅ | DB3 | Fraud Intelligence, product group filter with '&' in the value | `dashboards/fraud_intelligence.malloy` | 67428 vs 67428 |
-| ✅ | DB4 | Phase 3 fix: latest-12-month KPI is unchanged by a 2019-2020 year filter | `dashboards/fraud_intelligence.malloy` | 73683 vs 73683 |
+| ✅ | DB3 | Fraud Intelligence, product group filter with '&' in the value | `dashboards/fraud_intelligence.malloy` | 67431 vs 67431 |
+| ✅ | DB4 | Phase 3 fix: latest-12-month KPI is unchanged by a 2019-2020 year filter | `dashboards/fraud_intelligence.malloy` | 73693 vs 73693 |
 | ✅ | DB5 | Latest-12-month KPI: previous 12 months, with a channel filter | `dashboards/fraud_intelligence.malloy` | 9261 vs 9261 |
-| ✅ | DB6 | Geography, default filters: national rate per 100,000 a year | `dashboards/geographic_intelligence.malloy` | 9.638733636193322 vs 9.638733636193349 |
+| ✅ | DB6 | Geography, default filters: national rate per 100,000 a year | `dashboards/geographic_intelligence.malloy` | 9.639068689052323 vs 9.639068689052316 |
 | ✅ | DB7 | Geography, Student loans in 2024: denominator is ALL person-years, not only state-months with complaints | `dashboards/geographic_intelligence.malloy` | 0.016608085868629004 vs 0.01660808586862899 |
 | ✅ | DB8 | Geography, Alabama vs national by year (state complaints, state person-years, national rate) | `dashboards/geographic_intelligence.malloy` | 9 rows |
 | ✅ | DB9 | Corporate monitor scorecard: latest month, all 14 companies | `dashboards/corporate_risk_monitor.malloy` | 14 keys vs 14 |

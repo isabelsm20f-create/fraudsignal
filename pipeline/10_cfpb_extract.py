@@ -41,10 +41,23 @@ COLUMNS = {
 def download():
     print(f"Downloading {CFPB_ZIP_URL} ...")
     subprocess.run(
-        ["curl", "-sS", "-L", "--fail", "-A", USER_AGENT, "-o", str(CFPB_ZIP),
+        ["curl", "-sS", "-L", "--fail", "--retry", "4", "--retry-delay", "30", "--retry-all-errors",
+         "-A", USER_AGENT, "-o", str(CFPB_ZIP),
          "-D", str(RAW / "complaints.headers.txt"), CFPB_ZIP_URL],
         check=True,
     )
+
+
+def check_header():
+    """The CSV is read by position (auto_detect off), so a renamed, added or reordered column would silently
+    shift values into the wrong fields. Stop instead: the column list below must match the file exactly."""
+    out = subprocess.run(f"unzip -p '{CFPB_ZIP}' complaints.csv | head -1", shell=True,
+                         capture_output=True, text=True)
+    header = next(iter(__import__("csv").reader([out.stdout.strip().lstrip("\ufeff")])), [])
+    if header != list(COLUMNS):
+        raise SystemExit("CFPB schema changed: the bulk file's columns no longer match the expected list.\n"
+                         f"  expected: {list(COLUMNS)}\n  found:    {header}")
+    print(f"Header check: {len(header)} columns as expected")
 
 
 def main():
@@ -52,6 +65,7 @@ def main():
     if "--skip-download" not in sys.argv or not CFPB_ZIP.exists():
         download()
     print(f"Zip size: {CFPB_ZIP.stat().st_size/1e6:.1f} MB")
+    check_header()
 
     cols_sql = "{" + ", ".join(f"'{k}': '{v}'" for k, v in COLUMNS.items()) + "}"
     with tempfile.TemporaryDirectory() as tmp:

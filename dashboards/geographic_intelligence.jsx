@@ -2,11 +2,11 @@
 import React from "react";
 import { filters, useGiven } from "@malloyyo/dashboard";
 import {
-  Page, Section, Figures, ChartFrame, Note, DataTable, useQ, YearRange, GivenSelect, GivenCheck, ResetButton, selectedValue,
+  Page, Section, Figures, ChartFrame, Note, DataTable, useQ, YearRange, YEARS_ALL, GivenSelect, GivenCheck, ResetButton, selectedValue,
 } from "./_lib/layout.jsx";
 import { Choropleth, ClassLegend, LineChart, TipRows } from "./_lib/charts.jsx";
 import { C } from "./_lib/styles.js";
-import { fmtInt, fmt1, fmtPct, fmtMonth } from "./_lib/format.js";
+import { fmtInt, fmt1, fmtPct, fmtMonth, fmtMonthLong } from "./_lib/format.js";
 
 /** Quintile class breaks, rounded to a readable precision. */
 function quintiles(values) {
@@ -31,6 +31,10 @@ export default function Dashboard({ givens }) {
   const mix = useQ("geo_state_mix", givens);
   const monthly = useQ("geo_state_monthly", givens);
   const products = useQ("geo_product_options");
+  const meta = useQ("site_meta").first;
+  const lcm = meta ? String(meta.last_complete_month).slice(0, 7) : null;     // e.g. "2026-10"
+  const partialYear = lcm && lcm.slice(5) !== "12"
+    ? ` (${lcm.slice(0, 4)}: January to ${fmtMonthLong(meta.last_complete_month)}, annualised)` : "";
 
   const n = nat.first;
   const range = n && n.first_month ? `${fmtMonth(n.first_month)} – ${fmtMonth(n.last_month)}` : "selected period";
@@ -48,7 +52,7 @@ export default function Dashboard({ givens }) {
       <GivenSelect name="PRODUCT_GROUP" label="Product group" allLabel="All product groups" options={products.rows.map((r) => ({ value: r.product_group }))} />
       <GivenSelect name="STATE" label="State" allLabel="None selected" options={rows.slice().sort((a, b) => a.state_name.localeCompare(b.state_name)).map((r) => ({ value: r.state_name }))} />
       <GivenCheck name="INCLUDE_BUREAUS" label="Include complaints against credit bureaus" />
-      <ResetButton values={{ YEAR_RANGE: "[2018 to 2026]", PRODUCT_GROUP: "", STATE: "", INCLUDE_BUREAUS: false }} />
+      <ResetButton values={{ YEAR_RANGE: YEARS_ALL, PRODUCT_GROUP: "", STATE: "", INCLUDE_BUREAUS: false }} />
     </>
   );
 
@@ -82,7 +86,7 @@ export default function Dashboard({ givens }) {
           <ChartFrame
             title={`Complaints alleging fraud per 100,000 residents a year, ${range}`}
             sub="States in five groups of roughly equal size (quintiles). Click a state for its trend."
-            source="Sources: CFPB Consumer Complaint Database; U.S. Census Bureau population estimates (2026 uses the 2025 estimate). Puerto Rico is in the table but not on the map."
+            source="Sources: CFPB Consumer Complaint Database; U.S. Census Bureau population estimates (years after 2025 use the 2025 estimate). Puerto Rico is in the table but not on the map."
             error={states.error}
           >
             <Choropleth
@@ -117,7 +121,7 @@ export default function Dashboard({ givens }) {
             <div className="grid-2">
               <ChartFrame
                 title={`${selected} compared with the national rate`}
-                sub="Complaints alleging fraud per 100,000 residents a year, by year (2026: January to the latest complete month, annualised)"
+                sub={`Complaints alleging fraud per 100,000 residents a year, by year${partialYear}`}
                 legend={[{ color: C.blue, label: selected }, { color: C.sand, label: "United States" }]}
                 error={yearly.error}
                 table={{

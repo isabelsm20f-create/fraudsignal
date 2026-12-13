@@ -54,7 +54,7 @@ query: cm_issuer_list is issuers -> {
   order_by: peer_group, issuer_name
 }
 #" Snapshot metadata.
-query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }
 
 #" CFPB enforcement actions naming the selected company (verified dates).
 query: cm_events is enforcement_actions -> {

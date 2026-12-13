@@ -12,21 +12,47 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const docs = join(root, "docs");
+// --out <dir> (default docs) and --private (local preview with the aggregate market results; never docs/)
+const argv = process.argv.slice(2);
+const outArg = argv.includes("--out") ? argv[argv.indexOf("--out") + 1] : "docs";
+const PRIVATE = argv.includes("--private");
+const docs = join(root, outArg);
+if (PRIVATE && !/^data_private\//.test(outArg)) throw new Error("postbuild: a --private build must be written under data_private/ (gitignored)");
+if (!PRIVATE && outArg !== "docs") throw new Error("postbuild: public builds go to docs/");
+let marketScript = "";
+if (PRIVATE) {
+  const resPath = join(root, "data_private/market/results.json");
+  if (!existsSync(resPath)) throw new Error("postbuild: run market/analysis.py first (data_private/market/results.json missing)");
+  const R = JSON.parse(readFileSync(resPath, "utf8"));
+  // aggregate statistics only; the panel and return files are never read here
+  const keep = { generated: R.generated, sources: R.sources, publication_status: R.publication_status, primary: R.primary,
+    effect: R.effect, robustness: R.robustness, leave_one_out: R.leave_one_out, exploratory: R.exploratory };
+  marketScript = `<script>window.__FS_MARKET__ = ${JSON.stringify(keep).replace(/</g, "\\u003c")};</script>`;
+}
 const src = readFileSync(join(root, "dashboards/_lib/styles.js"), "utf8");
 const { css } = await import("data:text/javascript," + encodeURIComponent(src));
 
+// Figures in page descriptions and the social-image alt text come from the published data, so they stay right
+// after each weekly data update: the number of monitored companies and the last complete month.
+const xwalk = readFileSync(join(root, "reference/company_xwalk.csv"), "utf8").trim().split("\n");
+const csvRow = (l) => [...l.matchAll(/("([^"]|"")*"|[^,]*)(,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replace(/""/g, '"')).slice(0, -1);
+const xcol = csvRow(xwalk[0]).indexOf("issuer_id");
+const N_COS = new Set(xwalk.slice(1).map((l) => csvRow(l)[xcol])).size;
+const SNAP = JSON.parse(readFileSync(join(root, "docs/cfpb_snapshot.json"), "utf8"));
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const LAST_MONTH = `${MONTHS_LONG[+SNAP.last_complete_month.slice(5, 7) - 1]} ${SNAP.last_complete_month.slice(0, 4)}`;
 const PAGES = {
-  overview: { title: "FraudSignal — consumer fraud complaints and U.S. financial companies", desc: "Independent research on CFPB consumer complaints alleging fraud: national trends, state rates and unusual complaint activity at 14 U.S. banks and payment companies." },
+  overview: { title: "FraudSignal — consumer fraud complaints and U.S. financial companies", desc: `Independent research on CFPB consumer complaints alleging fraud: national trends, state rates and unusual complaint activity at ${N_COS} U.S. banks and payment companies.` },
   fraud_intelligence: { title: "Fraud Intelligence · FraudSignal", desc: "National trends in CFPB complaints alleging fraud, by fraud type and payment channel." },
   geographic_intelligence: { title: "Geographic Intelligence · FraudSignal", desc: "CFPB complaints alleging fraud per 100,000 residents, by state." },
-  corporate_risk_monitor: { title: "Corporate Risk Monitor · FraudSignal", desc: "Three separate indicators of unusual fraud-complaint activity for 14 U.S. banks and payment companies." },
-  alternative_data_research: { title: "Alternative Data Research · FraudSignal", desc: "Complaint activity around CFPB enforcement actions, case studies and the planned stock-return test." },
+  corporate_risk_monitor: { title: "Corporate Risk Monitor · FraudSignal", desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies.` },
+  alternative_data_research: { title: "Alternative Data Research · FraudSignal", desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
   methodology: { title: "Methodology and sources · FraudSignal", desc: "How FraudSignal classifies CFPB complaints, builds its indicators and handles the limits of the data." },
 };
 const cfg = JSON.parse(readFileSync(join(root, "site/site.config.json"), "utf8"));
 const pub = (cfg.publicUrl || "").replace(/\/?$/, cfg.publicUrl ? "/" : "");
 if (!pub) console.warn("postbuild: site/site.config.json has no publicUrl yet; og:image and og:url are relative (fine locally, set it before publishing).");
+const OG_ALT = `FraudSignal: monthly CFPB complaints alleging fraud, January 2018 to ${LAST_MONTH}, with key figures.`;
 const absUrl = (path) => (pub ? pub + path : "./" + path);
 
 // ---- self-hosted DuckDB-WASM
@@ -71,14 +97,16 @@ for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "in
     `<meta property="og:image" content="${esc(absUrl(cfg.ogImage))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
-    `<meta property="og:image:alt" content="${esc(cfg.ogImageAlt)}">`,
+    `<meta property="og:image:alt" content="${esc(OG_ALT)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     ...(pub ? [`<link rel="canonical" href="${esc(absUrl(slug === "overview" ? "" : f))}">`] : []),
     `<meta name="theme-color" content="#FFFFFF">`,
     `<link rel="icon" href="./favicon.svg" type="image/svg+xml">`,
     `<style id="fs-css">${css}</style>`,
   ].join("\n");
-  html = html.replace("</head>", head + "\n</head>");
+  const priv = PRIVATE ? [`<meta name="robots" content="noindex, nofollow">`, ...(slug === "alternative_data_research" ? [marketScript] : [])].join("\n") + "\n" : "";
+  html = html.replace("</head>", head + "\n" + priv + "</head>");
+  if (PRIVATE) html = html.replace(/<title>/, "<title>PRIVATE PREVIEW · ");
   html = html.replace('<div id="root"></div>',
     '<div id="root"></div>\n<noscript><p style="max-width:640px;margin:48px auto;padding:0 20px;font:16px/1.5 Georgia,serif;color:#263543">FraudSignal runs its queries in your browser and needs JavaScript. The underlying data and code are described on the methodology page.</p></noscript>');
   if (html.includes('class="dash-nav"')) throw new Error(`postbuild: navigation shell not removed from ${f}`);
@@ -87,4 +115,5 @@ for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "in
   console.log(`postbuild: ${f} (${before} → ${html.length} bytes)`);
 }
 copyFileSync(join(docs, "overview.html"), join(docs, "index.html"));
+if (PRIVATE && existsSync(join(root, "docs", cfg.ogImage))) copyFileSync(join(root, "docs", cfg.ogImage), join(docs, cfg.ogImage));
 console.log(`postbuild: ${n} pages processed; overview.html copied to index.html`);

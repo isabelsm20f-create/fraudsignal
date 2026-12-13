@@ -18,9 +18,13 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.argv[2] || "http://127.0.0.1:8765/fraudsignal/";
-const OUT = join(root, process.argv[3] || "review");
+// A run against the private preview (port 8766 / data_private) keeps every output inside data_private/.
+const PRIVATE_RUN = /:8766\//.test(process.argv[2] || "");
+const OUT = join(root, process.argv[3] || (PRIVATE_RUN ? "data_private/review" : "review"));
 mkdirSync(OUT, { recursive: true });
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+import { existsSync } from "node:fs";
+const CHROME = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium-browser", "/usr/bin/chromium"].find((p) => p && existsSync(p));
 const AXE = readFileSync(join(root, "node_modules/axe-core/axe.min.js"), "utf8");
 const PAGES = [
   ["index", ""], ["fraud_intelligence", "fraud_intelligence.html"], ["geographic_intelligence", "geographic_intelligence.html"],
@@ -33,7 +37,7 @@ const record = (page, check, ok, detail = "") => { results.push({ page, check, o
 // ---------------------------------------------------------------- Chrome + CDP
 const profile = mkdtempSync(join(tmpdir(), "fs-chrome-"));
 const port = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(CHROME, [...(process.env.CI ? ["--no-sandbox"] : []), "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
 let ver;
 for (let i = 0; i < 240 && !ver; i++) { await sleep(250); try { ver = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch {} }
 if (!ver) { console.error("Chrome did not start"); process.exit(2); }
@@ -132,9 +136,11 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
       const ax = await ev(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }).then(r => r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, target: v.nodes[0] && v.nodes[0].target.join(' ') })))`);
       record(name, "accessibility: axe-core WCAG 2.1 A/AA", ax.length === 0, ax.map((v) => `${v.id} (${v.impact}, ${v.n}): ${v.help} @ ${v.target}`).join(" | "));
       const struct = await ev(`({ h1: document.querySelectorAll('h1').length, lang: document.documentElement.lang, title: document.title,
-        nav: document.querySelectorAll('nav a').length, current: (document.querySelector('nav a[aria-current=page]')||{}).textContent || '',
+        nav: document.querySelectorAll('header nav a').length, current: (document.querySelector('header nav a[aria-current=page]')||{}).textContent || '',
         footer: (document.querySelector('footer')||{}).innerText || '' })`);
       record(name, "structure: one h1, lang, title, nav with current page", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 6 && !!struct.current, `${struct.title} · current: ${struct.current}`);
+      record(name, "footer shows last successful update and coverage",
+        /Last successful update: \d{1,2} [A-Z][a-z]+ \d{4} \(UTC\)\. Coverage: complaints received 1 December 2011 to \d{1,2} [A-Z][a-z]+ \d{4}; analysis months January 2018 to [A-Z][a-z]+ \d{4}\./.test(struct.footer) && struct.footer.includes("Update history (JSON)"));
       record(name, "footer attribution", struct.footer.includes("Independent research project by Isabel Sanz Möller") && struct.footer.includes("MS Business Analytics — Gonzaga University"));
     } else {
       await shot(`${name}_mobile_full.png`, true);
@@ -152,9 +158,10 @@ for (const href of links) {
   const r = await fetch(href);
   record("navigation", `link ${href.replace(BASE, "./")}`, r.status === 200 && href.startsWith(BASE), String(r.status));
 }
-record("navigation", "home page has the Overview content", await hasText("What 19.8 million consumer complaints show"));
+const SNAP = JSON.parse(readFileSync(join(root, "docs/cfpb_snapshot.json"), "utf8"));   // the published snapshot
+record("navigation", "home page has the Overview content", await hasText(`What ${(SNAP.total_complaints / 1e6).toFixed(1)} million consumer complaints show`));
 const ovFacts = await ev("document.querySelector('.coverage').innerText");
-record("index", "coverage panel shows the processed record count and 14 companies", /19,778,669/.test(ovFacts) && /\n14\n/.test(ovFacts), ovFacts.replace(/\n/g, " ").slice(0, 160));
+record("index", "coverage panel shows the processed record count and 14 companies", ovFacts.includes(SNAP.total_complaints.toLocaleString("en-US")) && /\n14\n/.test(ovFacts), ovFacts.replace(/\n/g, " ").slice(0, 160));
 record("index", "four section links", (await ev("document.querySelectorAll('a.tile').length")) === 4);
 await ev("window.scrollTo(0, 1800)"); await sleep(300);
 const hdr = await ev("(() => { const r = document.querySelector('.site-header').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), pos: getComputedStyle(document.querySelector('.site-header')).position }; })()");
@@ -236,7 +243,27 @@ record("alternative_data_research", "12 enforcement actions listed", nAct === 12
 const evSet = await setSelect("#ev", "block-inc"); await settle();
 const evTitle = await ev("(document.querySelector('#windows figure h3, #windows .chart-title') || {}).textContent || ''");
 record("alternative_data_research", "event selector switches the chart", await hasText("around the action of 16 January 2025"), `${evSet}; ${evTitle}`);
-record("alternative_data_research", "no stock data shown; status explained", await hasText("waiting for licensed price data"));
+const isPrivate = await ev("!!window.__FS_MARKET__");
+const pn = await ev("[...document.querySelectorAll('nav.pagenav a')].map(a => a.getAttribute('href'))");
+const allTargets = await ev("[...document.querySelectorAll('nav.pagenav a')].every(a => !!document.querySelector(a.getAttribute('href')))");
+await click('nav.pagenav a[href="#market"]'); await sleep(600);
+const mTop = await ev("Math.round(document.getElementById('market').getBoundingClientRect().top)");
+record("alternative_data_research", "on-page navigation links to every section, incl. stock returns, and lands below the sticky header", pn.includes("#market") && allTargets && mTop >= 0 && mTop < 160, `${pn.length} links; #market top at ${mTop}px`);
+record("alternative_data_research", "key finding 04 links to the stock-return section", await ev("!!document.querySelector('.findings a[href=\"#market\"]')"));
+record("alternative_data_research", "wording: 'specified in advance', no claim of formal pre-registration", (await hasText("specified in advance")) && !(await ev("/pre-?regist/i.test(document.body.innerText)")));
+if (!isPrivate) {
+  record("alternative_data_research", "public build: no market results; publication status explained", (await hasText("publication pending licence review")) && (await ev("!document.getElementById('market-results')")));
+} else {
+  record("alternative_data_research", "private build: results section labelled as a private preview", (await hasText("Private preview: results derived from licensed FactSet data")) && (await ev("!!document.querySelector('meta[name=robots][content*=noindex]')")));
+  const nPlots = await ev("document.querySelectorAll('#market-results .plot svg circle').length");
+  record("alternative_data_research", "private build: interval charts drawn (primary + 7 robustness, and 3 group estimates)", nPlots === 11, `${nPlots} points`);
+  const fig = await ev("[...document.querySelectorAll('#market-results .figure .value')].map(e => e.textContent.trim())");
+  const R = await ev("window.__FS_MARKET__.primary");
+  record("alternative_data_research", "private build: headline figures match results.json", fig[1] === R.n_obs.toLocaleString("en-US") && fig[0].replace("−", "-") === (R.estimate > 0 ? "+" : "") + R.estimate.toFixed(3), `${fig.slice(0, 2).join(" / ")} vs ${R.estimate.toFixed(3)} / ${R.n_obs}`);
+  record("alternative_data_research", "private build: introduction reports the completed test", await ev("/reports the stock-return test specified in advance/.test(document.querySelector('.standfirst').textContent)"));
+  record("alternative_data_research", "private build: explains no detectable association vs proof of no relationship", await hasText("is not proof that there is no relationship"));
+  record("alternative_data_research", "private build: no individual returns in the page data", await ev("!JSON.stringify(window.__FS_MARKET__).match(/total_return|excess_kf|returns_monthly/)"));
+}
 
 // ---------------------------------------------------------------- reliability: cold cache, CDN blocked, engine unavailable
 await send("Network.clearBrowserCache");
@@ -274,6 +301,6 @@ writeFileSync(join(OUT, "browser_report.json"), JSON.stringify({ base: BASE, chr
 const md = ["# Browser test report", "", `Site: ${BASE} · ${ver.Browser} (headless) · desktop 1440×900 and mobile 390×844`, "",
   `**${results.length} checks: ${results.length - nFail} pass, ${nFail} fail.**`, "", "| | Page | Check | Detail |", "|---|---|---|---|",
   ...results.map((r) => `| ${r.ok ? "✅" : "❌"} | ${r.page} | ${r.check} | ${String(r.detail).replace(/\|/g, "/").slice(0, 300)} |`)];
-writeFileSync(join(root, "validation", "browser_test_report.md"), md.join("\n") + "\n");
+writeFileSync(PRIVATE_RUN ? join(OUT, "browser_test_report.md") : join(root, "validation", "browser_test_report.md"), md.join("\n") + "\n");
 console.log(`\n${results.length} checks, ${nFail} failed`);
 process.exit(nFail ? 1 : 0);

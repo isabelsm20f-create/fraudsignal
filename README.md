@@ -14,8 +14,9 @@ Consumer Financial Protection Bureau (CFPB) as alternative data. It asks three q
 
 **Live site:** https://isabelsm20f-create.github.io/fraudsignal/
 
-> **Status of question 3:** the stock-return test is specified in advance but **pending**. It is waiting
-> for licensed price data, and no stock prices or returns are included anywhere in this repository or on the site.
+> **Status of question 3:** the stock-return test, specified in advance, has been run locally on licensed
+> FactSet data. Its results are **pending licence review**; no stock prices, returns or results derived from
+> them are included anywhere in this repository or on the site.
 
 MSBA-604 final project (Gonzaga University), built with Python, DuckDB and Malloy, and hosted on GitHub Pages.
 
@@ -27,7 +28,8 @@ MSBA-604 final project (Gonzaga University), built with Python, DuckDB and Mallo
 | 2 · Data pipeline & validation | ✅ Done — see [DATA_SOURCES.md](DATA_SOURCES.md) and `validation/` |
 | 3 · Malloy semantic model + prototype dashboard | ✅ Done — 31 Malloy-vs-SQL tests in `tests/` |
 | 4 · Final dashboard and visual design | ✅ Done — live site above |
-| 5 · Market analysis (pre-registered test) | **Pending** licensed stock-price data — see [market/README.md](market/README.md) |
+| 5 · Market analysis (hypothesis specified in advance) | Test run locally on licensed data; results pending licence review — see [market/README.md](market/README.md) |
+| 6 · Automated data updates | Weekly GitHub Actions update with validation and rollback — see [Automatic updates](#automatic-updates) |
 
 ## Repository layout
 
@@ -39,7 +41,8 @@ validation/   data validation report (25 checks) and model test report (25 tests
 storage.malloy, fraudsignal.malloy, givens.malloy, index.malloy
               Malloy semantic model: storage → model → filter controls → exported surface
 dashboards/   one .malloy file per dashboard page (+ an optional .jsx custom component)
-market/       interface contract for the future market-analysis module (no price data yet)
+market/       market-analysis code (runs locally only; licensed inputs and results are never committed)
+.github/      weekly data-update and Pages deployment workflows (Phase 6)
 tests/        model tests: every Malloy query checked against independent DuckDB SQL
 data_raw/     temporary downloads; gitignored and deleted after validation
 ```
@@ -61,6 +64,35 @@ The script:
 5. deletes the raw downloads, but only if every validation check passed.
 
 Set `KEEP_RAW=1` to keep the raw files for exploration.
+
+## Automatic updates
+
+`.github/workflows/update-data.yml` refreshes the data every Tuesday (and on demand from the Actions tab) on
+GitHub's servers, so no personal computer needs to be online. Each run calls `pipeline/update.py`, which:
+
+1. checks the CFPB bulk file's `Last-Modified` date and stops if it has not changed since the published snapshot;
+2. rebuilds **every** table from the full bulk file into `build/staging/` with the unchanged pipeline — a full
+   rebuild, because the CFPB revises, removes and re-attributes past complaints;
+3. runs the validation suite (`90_validate.py`) plus snapshot-to-snapshot checks (`pipeline/update_checks.py`):
+   no going backwards, limits on revisions to already-published months, every tracked company still present, and
+   **CFPB taxonomy-change detection** (new product names, new unclassified fraud-like issues, a large share of
+   complaints under never-seen labels, labels that disappear);
+4. publishes to `docs/` only if nothing failed, then runs the Malloy model tests, regenerates the social preview
+   image, rebuilds the site, runs the browser test suite and the public-safety checks, and restores the whole
+   previous `docs/` folder if any of these fail;
+5. appends a record to [`docs/update_history.json`](docs/update_history.json) (machine-readable, public).
+
+Dates, counts and findings on the site are computed from the published tables when a page loads, and the year
+filters extend automatically to the latest complete year. The footer shows the last successful update and the
+coverage period. If a run fails, nothing is deployed, the previous site stays online, the failure is recorded
+in the history, and an issue labelled `data-update` is opened (GitHub emails the repository owner); the issue is
+closed automatically by the next clean run.
+
+Run it locally with `npm run update` (publishes to `docs/`) or `npm run update:dry` (checks only).
+
+Manual runs from the Actions tab are practice runs by default: the whole update runs on GitHub's machine, but
+nothing is committed or deployed. Automation is **off until switched on**: scheduled runs and deployment require the repository variable
+`FRAUDSIGNAL_AUTOMATION=on` and GitHub Pages set to deploy from GitHub Actions (`deploy-pages.yml`).
 
 ## Website, model and tests
 

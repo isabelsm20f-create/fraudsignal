@@ -3,6 +3,8 @@
 Run: .venv/bin/python site/og/make_og.py && node site/og/render_og.mjs   (or: npm run og)
 Figures match the Overview page: complaints alleging fraud, credit bureaus excluded, complete months from 2018.
 """
+import math
+import os
 from pathlib import Path
 import duckdb
 
@@ -24,8 +26,7 @@ yoy = last12 / prior12 - 1
 # chart geometry
 W, H, L, R, T, B = 1080, 210, 46, 10, 10, 26
 xs = [i for i in range(len(rows))]
-ymax = 8000
-assert max(n for _, n in rows) <= ymax
+ymax = max(8000, math.ceil(max(n for _, n in rows) / 2000) * 2000)   # grows with the data, gridlines every 2,000
 px = lambda i: L + (W - L - R) * i / (len(rows) - 1)
 py = lambda v: T + (H - T - B) * (1 - v / ymax)
 path = "M" + " L".join(f"{px(i):.1f},{py(n):.1f}" for i, (_, n) in enumerate(rows))
@@ -35,17 +36,29 @@ grid = "".join(f'<line x1="{L}" x2="{W - R}" y1="{py(v):.1f}" y2="{py(v):.1f}" s
 years = "".join(f'<text x="{px(i):.1f}" y="{H - 6}" text-anchor="middle">{m.year}</text>'
                 for i, (m, _) in enumerate(rows) if m.month == 1)
 fmt = lambda n: f"{n:,}"
+millions = f"{TOTAL / 1e6:.1f}"
+yoy_txt = f"{'+' if yoy >= 0 else '−'}{abs(yoy) * 100:.1f}%"
+# Fonts: the Mac fonts when present (unchanged look locally); otherwise the bundled open-licence fonts
+# (Gelasio is metric-compatible with Georgia; Inter stands in for the system sans), so the image renders
+# the same way on GitHub's Linux runners. OG_FONTS=bundled forces the bundled fonts (used in CI).
+bundled = os.environ.get("OG_FONTS") == "bundled"
+SERIF = '"OG Serif",serif' if bundled else 'Georgia,"OG Serif",serif'
+SANS = ('"OG Sans",sans-serif' if bundled else
+        '-apple-system,BlinkMacSystemFont,"OG Sans","Segoe UI","Helvetica Neue",Arial,sans-serif')
+FACES = ('@font-face{font-family:"OG Serif";src:url(fonts/Gelasio.ttf)}'
+         '@font-face{font-family:"OG Sans";src:url(fonts/Inter.ttf);font-weight:100 900}')
 month = LC.strftime("%B %Y")
 
 html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
+{FACES}
 *{{box-sizing:border-box}} html,body{{margin:0;width:1200px;height:630px;background:#fff;color:#263543;
-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
+font-family:{SANS};-webkit-font-smoothing:antialiased}}
 .page{{position:relative;width:1200px;height:630px;padding:40px 60px 0;border-top:8px solid #263543}}
 .top{{display:flex;justify-content:space-between;align-items:baseline}}
-.wm{{font-family:Georgia,serif;font-size:34px;letter-spacing:-.01em}} .wm i{{color:#4F5B6B}}
+.wm{{font-family:{SERIF};font-size:34px;letter-spacing:-.01em}} .wm i{{color:#4F5B6B}}
 .kick{{font-size:15px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#4F5B6B}}
 .row{{display:grid;grid-template-columns:1.32fr 1fr;gap:34px;margin-top:22px}}
-h1{{font-family:Georgia,serif;font-weight:400;font-size:41px;line-height:1.12;letter-spacing:-.015em;margin:0}}
+h1{{font-family:{SERIF};font-weight:400;font-size:41px;line-height:1.12;letter-spacing:-.015em;margin:0}}
 .figs{{display:grid;grid-template-columns:1fr 1fr;gap:3px}}
 .f{{padding:11px 14px 12px;border-top:3px solid}} .f b{{display:block;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}}
 .f span{{font-size:13.5px;color:#4F5B6B;line-height:1.3;display:block;margin-top:2px}}
@@ -55,12 +68,12 @@ svg text{{font-size:13px;fill:#5A6577;font-variant-numeric:tabular-nums}}
 </style></head><body><div class="page">
 <div class="top"><div class="wm">Fraud<i>Signal</i></div><div class="kick">Independent consumer-complaint research</div></div>
 <div class="row">
- <h1>What 19.8 million consumer complaints show about fraud allegations at U.S. banks and payment companies</h1>
+ <h1>What {millions} million consumer complaints show about fraud allegations at U.S. banks and payment companies</h1>
  <div class="figs">
   <div class="f" style="background:#E5ECF2;border-color:#A9BED5"><b>{fmt(TOTAL)}</b><span>CFPB complaint records processed</span></div>
   <div class="f" style="background:#EAEFE9;border-color:#B8C9B5"><b>{n_issuers}</b><span>banks and payment companies monitored monthly</span></div>
   <div class="f" style="background:#F0EDF5;border-color:#CEC4DF"><b>{fmt(last12)}</b><span>complaints alleging fraud, 12 months to {month}</span></div>
-  <div class="f" style="background:#F8F3E7;border-color:#E9D6AE"><b>+{yoy * 100:.1f}%</b><span>on the previous 12 months</span></div>
+  <div class="f" style="background:#F8F3E7;border-color:#E9D6AE"><b>{yoy_txt}</b><span>on the previous 12 months</span></div>
  </div>
 </div>
 <div class="chart"><p class="cap">Complaints alleging fraud per month, January 2018 to {month}</p>

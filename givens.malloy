@@ -6,8 +6,9 @@
 import "fraudsignal.malloy"
 
 given:
-  # label="Years" range_min=2018 range_max=2026
-  YEAR_RANGE :: filter<number> is f'[2018 to 2026]'
+  # label="Years" range_min=2018
+  // Open-ended default: every year from 2018 on, so years added by the weekly data update appear automatically.
+  YEAR_RANGE :: filter<number> is f'>= 2018'
   # label="Product group"
   PRODUCT_GROUP :: filter<string> is f''
   # label="Payment channel"

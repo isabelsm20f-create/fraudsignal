@@ -2,7 +2,8 @@
 
 Outputs (docs/):
   snapshot.parquet                one row: snapshot date, last complete month (lets Malloy compute
-                                  "months before cutoff" without hard-coding dates)
+                                  "months before cutoff" without hard-coding dates), last successful
+                                  update and the coverage period shown in the site footer
   issuers.parquet                 one row per issuer (crosswalk collapsed to issuer grain)
   state_month_population.parquet  state x month person-years (population / 12): the denominator for
                                   annualized rates per 100k that stays exact for any month range
@@ -35,7 +36,12 @@ def main():
                    DATE '{meta['last_complete_month']}' AS last_complete_month,
                    DATE '{meta['analysis_start']}' AS analysis_start,
                    {meta['total_complaints']}::BIGINT AS total_complaints,
-                   '{meta['file_last_modified']}' AS source_file_last_modified)
+                   '{meta['file_last_modified']}' AS source_file_last_modified,
+                   -- shown in the site footer: data are only published after every validation check passes,
+                   -- so the processing date of the published snapshot is the last successful update
+                   CAST(TIMESTAMPTZ '{meta['processed_at_utc']}' AT TIME ZONE 'UTC' AS DATE) AS last_updated,
+                   DATE '{meta['date_received_min']}' AS date_received_min,
+                   DATE '{meta['date_received_max']}' AS date_received_max)
       TO '{D/'snapshot.parquet'}' (FORMAT parquet, COMPRESSION zstd)""")
 
     con.execute(f"""

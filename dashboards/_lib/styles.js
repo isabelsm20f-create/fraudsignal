@@ -134,6 +134,13 @@ p { margin: 0 0 14px; }
 .check { display: flex; gap: 9px; align-items: center; font-size: 14.5px; padding: 8px 0; cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: ${C.ink}; margin: 0; }
 .reset { font: inherit; font-size: 14px; background: none; border: 0; color: ${C.ink}; text-decoration: underline; text-decoration-color: ${C.axis}; text-underline-offset: 3px; cursor: pointer; padding: 8px 0; }
+.pagenav { background: ${C.bg2}; border-bottom: 1px solid ${C.line}; }
+.pagenav .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding-top: 12px; padding-bottom: 12px; font-size: 15px; }
+.pagenav .pn-label { font-size: 12.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: ${C.inkSoft}; margin-right: 4px; }
+.pagenav a { color: ${C.ink}; text-decoration: none; border-bottom: 1px solid transparent; }
+.pagenav a:hover, .pagenav a:focus-visible { border-bottom-color: ${C.ink}; }
+.pagenav a.strong { font-weight: 600; background: ${C.tint.rose}; padding: 2px 8px; border-bottom: 2px solid ${C.pastel.rose}; }
+.findings .go { margin: 10px 0 0; font-size: 15px; }
 .filter-note { font-size: 13px; color: ${C.inkSoft}; flex-basis: 100%; margin: -2px 0 0; }
 
 /* key figures: tinted cells with a pastel rule */

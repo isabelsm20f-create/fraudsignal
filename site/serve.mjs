@@ -5,7 +5,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join, extname, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const docs = join(dirname(fileURLToPath(import.meta.url)), "..", "docs");
+const docs = join(dirname(fileURLToPath(import.meta.url)), "..", process.argv[3] || "docs"); // optional 2nd arg: folder to serve
 const port = Number(process.argv[2] || 8765);
 const BASE = "/fraudsignal/";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",

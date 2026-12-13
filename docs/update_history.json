@@ -1,0 +1,278 @@
+{
+ "schema_version": 1,
+ "description": "One entry per automatic or manual data update of FraudSignal. status: success (new data published), failed (previous data kept), skipped_unchanged (CFPB file not modified since the published snapshot).",
+ "entries": [
+  {
+   "run_id": "initial-build-2026-12-10",
+   "trigger": "manual (Phases 1-4, before automation)",
+   "dry_run": false,
+   "started_at": "2026-12-10T20:10:52+00:00",
+   "finished_at": "2026-12-10T20:10:52+00:00",
+   "status": "success",
+   "reason": null,
+   "backfilled": true,
+   "note": "Recorded retrospectively when the update history was introduced (Phase 6).",
+   "git_commit": "135b087",
+   "snapshot_published_before": null,
+   "source": {
+    "url": "https://files.consumerfinance.gov/ccdb/complaints.csv.zip",
+    "last_modified": "Thu, 10 Dec 2026 10:15:05 GMT",
+    "etag": null,
+    "content_length": null
+   },
+   "snapshot_new": {
+    "snapshot_date": "2026-12-10",
+    "file_last_modified": "Thu, 10 Dec 2026 10:15:05 GMT",
+    "total_complaints": 19778669,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-10",
+    "last_complete_month": "2026-10-01"
+   },
+   "snapshot_published_after": {
+    "snapshot_date": "2026-12-10",
+    "file_last_modified": "Thu, 10 Dec 2026 10:15:05 GMT",
+    "total_complaints": 19778669,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-10",
+    "last_complete_month": "2026-10-01"
+   },
+   "counts": {
+    "PASS": 25,
+    "WARN": 0,
+    "FAIL": 0
+   }
+  },
+  {
+   "run_id": "local-20261213T005033Z",
+   "trigger": "local-test",
+   "dry_run": false,
+   "started_at": "2026-12-13T00:50:33+00:00",
+   "status": "success",
+   "git_commit": "135b087",
+   "snapshot_published_before": {
+    "snapshot_date": "2026-12-10",
+    "file_last_modified": "Thu, 10 Dec 2026 10:15:05 GMT",
+    "total_complaints": 19778669,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-10",
+    "last_complete_month": "2026-10-01"
+   },
+   "source": {
+    "url": "https://files.consumerfinance.gov/ccdb/complaints.csv.zip",
+    "last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "etag": "\"0f64b9f90446905c551c3faa28d0ed23-46\"",
+    "content_length": 378130369
+   },
+   "snapshot_new": {
+    "snapshot_date": "2026-12-12",
+    "file_last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "total_complaints": 19836189,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-12",
+    "last_complete_month": "2026-10-01"
+   },
+   "reason": null,
+   "finished_at": "2026-12-13T00:51:33+00:00",
+   "snapshot_published_after": {
+    "snapshot_date": "2026-12-12",
+    "file_last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "total_complaints": 19836189,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-12",
+    "last_complete_month": "2026-10-01"
+   },
+   "steps": [
+    {
+     "step": "10_cfpb_extract.py",
+     "seconds": 32.5,
+     "exit_code": 0
+    },
+    {
+     "step": "20_cfpb_aggregate.py",
+     "seconds": 3.1,
+     "exit_code": 0
+    },
+    {
+     "step": "30_census.py",
+     "seconds": 0.1,
+     "exit_code": 0
+    },
+    {
+     "step": "40_indicators.py",
+     "seconds": 7.1,
+     "exit_code": 0
+    },
+    {
+     "step": "50_model_tables.py",
+     "seconds": 0.1,
+     "exit_code": 0
+    },
+    {
+     "step": "90_validate.py",
+     "seconds": 12.1,
+     "exit_code": 0
+    },
+    {
+     "step": "Malloy model tests",
+     "seconds": 4.1,
+     "exit_code": 0
+    },
+    {
+     "step": "public-safety checks",
+     "seconds": 0.3,
+     "exit_code": 0
+    }
+   ],
+   "checks": [
+    {
+     "check": "validation suite (90_validate.py)",
+     "status": "PASS",
+     "detail": "25 checks: 25 pass, 0 need review, 0 fail"
+    },
+    {
+     "check": "snapshot is not older than the published one",
+     "status": "PASS",
+     "detail": "published 2026-12-10 (complete to 2026-10), new 2026-12-12 (complete to 2026-10)"
+    },
+    {
+     "check": "total complaints did not shrink by more than 2%",
+     "status": "PASS",
+     "detail": "19,778,669 -> 19,836,189 (+57,520)",
+     "data": {
+      "total_old": 19778669,
+      "total_new": 19836189
+     }
+    },
+    {
+     "check": "revisions to published months (all complaints)",
+     "status": "PASS",
+     "detail": "7 of 179 months changed, net -1,402; largest change in a settled month (to 2026-07): 2026-07 670,127 -> 670,135 (+0.00%)",
+     "data": {
+      "months_compared": 179,
+      "months_revised": 7,
+      "net_change": -1402,
+      "settled_months_revised": 4,
+      "largest_settled_revision": {
+       "month": "2026-07",
+       "old": 670127,
+       "new": 670135,
+       "pct": 0.001
+      }
+     }
+    },
+    {
+     "check": "revisions to published months (direct fraud, eligible products)",
+     "status": "PASS",
+     "detail": "2 of 179 months changed, net +10; largest change in a settled month (to 2026-07): none",
+     "data": {
+      "months_compared": 179,
+      "months_revised": 2,
+      "net_change": 10,
+      "settled_months_revised": 0,
+      "largest_settled_revision": null
+     }
+    },
+    {
+     "check": "every tracked company is still in the panel",
+     "status": "PASS",
+     "detail": "14 companies"
+    },
+    {
+     "check": "published indicator flags changed by revisions (recorded, not an error)",
+     "status": "PASS",
+     "detail": "0 of 1466 published issuer-months changed at least one flag",
+     "data": {
+      "issuer_months_compared": 1466,
+      "issuer_months_flag_changed": 0
+     }
+    },
+    {
+     "check": "no new CFPB product names outside the product-group mapping",
+     "status": "PASS",
+     "detail": "none"
+    },
+    {
+     "check": "no new fraud-like labels left unclassified",
+     "status": "PASS",
+     "detail": "none"
+    },
+    {
+     "check": "new product/issue/sub-issue combinations (recorded)",
+     "status": "PASS",
+     "detail": "0 new combinations, 0 complaints"
+    },
+    {
+     "check": "latest complete month mostly uses known labels (taxonomy overhaul guard)",
+     "status": "PASS",
+     "detail": "0 complaints under new labels = at most 0.00% of 2026-10 (732,255 complaints)",
+     "data": {
+      "new_label_share_upper_bound": 0.0
+     }
+    },
+    {
+     "check": "no recently used labels disappeared",
+     "status": "PASS",
+     "detail": "none"
+    },
+    {
+     "check": "site year filters cover the data",
+     "status": "PASS",
+     "detail": "filters end at 2026, data at 2026"
+    },
+    {
+     "check": "Census population vintage",
+     "status": "PASS",
+     "detail": "Vintage 2025 is the newest published"
+    },
+    {
+     "check": "Malloy model tests on the new data",
+     "status": "PASS",
+     "detail": "31 tests, 0 failed"
+    },
+    {
+     "check": "public-safety checks on the new data",
+     "status": "PASS",
+     "detail": "18 checks, 0 failed"
+    }
+   ],
+   "counts": {
+    "PASS": 16,
+    "WARN": 0,
+    "FAIL": 0
+   }
+  },
+  {
+   "run_id": "local-20261213T005140Z",
+   "trigger": "local-test",
+   "dry_run": false,
+   "started_at": "2026-12-13T00:51:40+00:00",
+   "status": "skipped_unchanged",
+   "git_commit": "135b087",
+   "snapshot_published_before": {
+    "snapshot_date": "2026-12-12",
+    "file_last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "total_complaints": 19836189,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-12",
+    "last_complete_month": "2026-10-01"
+   },
+   "source": {
+    "url": "https://files.consumerfinance.gov/ccdb/complaints.csv.zip",
+    "last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "etag": "\"0f64b9f90446905c551c3faa28d0ed23-46\"",
+    "content_length": 378130369
+   },
+   "reason": "CFPB file not modified since the published snapshot (Sat, 12 Dec 2026 10:15:19 GMT)",
+   "finished_at": "2026-12-13T00:51:41+00:00",
+   "snapshot_published_after": {
+    "snapshot_date": "2026-12-12",
+    "file_last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "total_complaints": 19836189,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-12",
+    "last_complete_month": "2026-10-01"
+   }
+  }
+ ],
+ "last_successful_update": "2026-12-13T00:51:33+00:00"
+}

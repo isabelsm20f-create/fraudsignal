@@ -28,4 +28,9 @@ query: mt_issuers is issuers -> {
   order_by: peer_group_label, issuer_name
 }
 #" Snapshot metadata.
-query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, analysis_start }
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max, analysis_start }
+
+#" Enforcement actions and action-company pairs, with their date span (for the sources table and limitations).
+query: mt_actions is enforcement_actions -> {
+  aggregate: actions is count(event_id), pairs is count(), first_date is min(event_date), last_date is max(event_date)
+}

@@ -39,3 +39,8 @@ node_modules/
 /PHASE*_SUMMARY.md
 /PROJECT_PLAN.md
 /FINAL_REFINEMENT_SUMMARY.md
+# contains restricted (FactSet-derived) aggregate results until the licence is confirmed
+/FINAL_ANALYTICAL_REVIEW.md
+
+# --- Automatic update working folders (staging, backup, run summary) ---
+/build/
