@@ -1,18 +1,18 @@
-cfpb_company,issuer_id,ticker,issuer_name,sec_cik,peer_group,is_market_target,valid_from,valid_to,notes,verification
-JPMORGAN CHASE & CO.,JPM,JPM,JPMorgan Chase & Co.,0000019617,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10)
-"BANK OF AMERICA, NATIONAL ASSOCIATION",BAC,BAC,Bank of America Corp,0000070858,banks_card_issuers,true,,,CFPB entity is the bank subsidiary; mapped to parent holding company,SEC company_tickers.json (2026-12-10)
-WELLS FARGO & COMPANY,WFC,WFC,Wells Fargo & Company,0000072971,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10)
-CAPITAL ONE FINANCIAL CORPORATION,COF,COF,Capital One Financial Corp,0000927628,banks_card_issuers,true,,,Absorbs Discover complaints from 2026-04 (see corporate_events.csv),SEC company_tickers.json (2026-12-10)
-DISCOVER BANK,COF,COF,Capital One Financial Corp (Discover legacy),0001393612,banks_card_issuers,true,,2026-03-31,"Discover Financial Services (DFS, now delisted). Counted in COF pro-forma baseline only; last CFPB complaint 2026-03-25",SEC submissions CIK0001393612 (no active ticker)
-"CITIBANK, N.A.",C,C,Citigroup Inc,0000831001,banks_card_issuers,true,,,CFPB entity is the bank subsidiary; mapped to parent holding company,SEC company_tickers.json (2026-12-10)
-U.S. BANCORP,USB,USB,U.S. Bancorp,0000036104,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10)
-U.S. BANK NATIONAL ASSOCIATION - SAN FRANCISCO MAIN BRANCH,USB,USB,U.S. Bancorp,0000036104,banks_card_issuers,true,,2020-02-29,Legacy branch-level entity (289 complaints since 2018; none after Feb 2020),Name match; SEC company_tickers.json (2026-12-10)
-SYNCHRONY FINANCIAL,SYF,SYF,Synchrony Financial,0001601712,banks_card_issuers,true,,,,SEC submissions CIK0001601712 (NYSE)
-AMERICAN EXPRESS COMPANY,AXP,AXP,American Express Co,0000004962,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10)
-ALLY FINANCIAL INC.,ALLY,ALLY,Ally Financial Inc.,0000040729,banks_card_issuers,true,,,,SEC submissions CIK0000040729 (NYSE)
-"Paypal Holdings, Inc",PYPL,PYPL,PayPal Holdings Inc,0001633917,payments_fintech,true,,,Includes Venmo (no separate CFPB entity found),SEC company_tickers.json (2026-12-10)
-"Block, Inc.",XYZ,XYZ,Block Inc,0001512673,payments_fintech,true,,,Ticker formerly SQ (change date not yet verified from a primary source); CFPB complaints start 2019-01,SEC company_tickers.json (2026-12-10)
-"Coinbase, Inc.",COIN,COIN,Coinbase Global Inc,0001679788,payments_fintech,false,,,Peer only (listed 2021: too short for the market test),SEC company_tickers.json (2026-12-10)
-Chime Financial Inc,CHYM,CHYM,"Chime Financial, Inc.",0001795586,payments_fintech,false,,,Peer only (IPO 2025),SEC submissions CIK0001795586 (Nasdaq)
-Chime Inc.,CHYM,CHYM,"Chime Financial, Inc.",0001795586,payments_fintech,false,,,Second CFPB name for Chime (260 complaints),Name match
-"Early Warning Services, LLC",EWS,,Early Warning Services (Zelle),,payments_fintech,false,,,Private bank-owned network operator; peer only,n/a (not publicly traded)
+cfpb_company,issuer_id,ticker,issuer_name,sec_cik,peer_group,is_market_target,valid_from,valid_to,notes,verification,display_name
+JPMORGAN CHASE & CO.,JPM,JPM,JPMorgan Chase & Co.,0000019617,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10),JPMorgan Chase
+"BANK OF AMERICA, NATIONAL ASSOCIATION",BAC,BAC,Bank of America Corp,0000070858,banks_card_issuers,true,,,CFPB entity is the bank subsidiary; mapped to parent holding company,SEC company_tickers.json (2026-12-10),Bank of America
+WELLS FARGO & COMPANY,WFC,WFC,Wells Fargo & Company,0000072971,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10),Wells Fargo
+CAPITAL ONE FINANCIAL CORPORATION,COF,COF,Capital One Financial Corp,0000927628,banks_card_issuers,true,,,Absorbs Discover complaints from 2026-04 (see corporate_events.csv),SEC company_tickers.json (2026-12-10),Capital One
+DISCOVER BANK,COF,COF,Capital One Financial Corp (Discover legacy),0001393612,banks_card_issuers,true,,2026-03-31,"Discover Financial Services (DFS, now delisted). Counted in COF pro-forma baseline only; last CFPB complaint 2026-03-25",SEC submissions CIK0001393612 (no active ticker),Capital One
+"CITIBANK, N.A.",C,C,Citigroup Inc,0000831001,banks_card_issuers,true,,,CFPB entity is the bank subsidiary; mapped to parent holding company,SEC company_tickers.json (2026-12-10),Citi
+U.S. BANCORP,USB,USB,U.S. Bancorp,0000036104,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10),U.S. Bank
+U.S. BANK NATIONAL ASSOCIATION - SAN FRANCISCO MAIN BRANCH,USB,USB,U.S. Bancorp,0000036104,banks_card_issuers,true,,2020-02-29,Legacy branch-level entity (289 complaints since 2018; none after Feb 2020),Name match; SEC company_tickers.json (2026-12-10),U.S. Bank
+SYNCHRONY FINANCIAL,SYF,SYF,Synchrony Financial,0001601712,banks_card_issuers,true,,,,SEC submissions CIK0001601712 (NYSE),Synchrony
+AMERICAN EXPRESS COMPANY,AXP,AXP,American Express Co,0000004962,banks_card_issuers,true,,,,SEC company_tickers.json (2026-12-10),American Express
+ALLY FINANCIAL INC.,ALLY,ALLY,Ally Financial Inc.,0000040729,banks_card_issuers,true,,,,SEC submissions CIK0000040729 (NYSE),Ally
+"Paypal Holdings, Inc",PYPL,PYPL,PayPal Holdings Inc,0001633917,payments_fintech,true,,,Includes Venmo (no separate CFPB entity found),SEC company_tickers.json (2026-12-10),PayPal
+"Block, Inc.",XYZ,XYZ,Block Inc,0001512673,payments_fintech,true,,,Ticker formerly SQ (change date not yet verified from a primary source); CFPB complaints start 2019-01,SEC company_tickers.json (2026-12-10),Block (Cash App)
+"Coinbase, Inc.",COIN,COIN,Coinbase Global Inc,0001679788,payments_fintech,false,,,Peer only (listed 2021: too short for the market test),SEC company_tickers.json (2026-12-10),Coinbase
+Chime Financial Inc,CHYM,CHYM,"Chime Financial, Inc.",0001795586,payments_fintech,false,,,Peer only (IPO 2025),SEC submissions CIK0001795586 (Nasdaq),Chime
+Chime Inc.,CHYM,CHYM,"Chime Financial, Inc.",0001795586,payments_fintech,false,,,Second CFPB name for Chime (260 complaints),Name match,Chime
+"Early Warning Services, LLC",EWS,,Early Warning Services (Zelle),,payments_fintech,false,,,Private bank-owned network operator; peer only,n/a (not publicly traded),Zelle (Early Warning)

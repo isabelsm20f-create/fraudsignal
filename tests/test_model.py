@@ -152,20 +152,63 @@ def geo_rate(year_lo, year_hi, product=None):
                              AND (s.state, s.month) IN (SELECT state, month FROM {POPM}))
                          / (SELECT sum(person_years) FROM {POPM} WHERE month <= DATE '{LC}' AND year(month) BETWEEN {year_lo} AND {year_hi})
                          * 100000""")
-case("DB6", "Geography, default filters: national rate per 100,000 a year",
-     "run: geographic_intelligence", geo_rate(2018, 2026), model_ref=GEO, compare="kpi", path="rate")
-case("DB7", "Geography, Student loans in 2024: denominator is ALL person-years, not only state-months with complaints",
-     "run: geographic_intelligence", geo_rate(2024, 2024, "Student loans"),
-     model_ref=GEO, givens={"YEAR_RANGE": "[2024 to 2024]", "PRODUCT_GROUP": "Student loans"}, compare="kpi", path="rate")
-case("DB8", "Geography, Alabama vs national by year (state complaints, state person-years, national rate)",
-     "run: geo_state_year -> { select: received_year, state_n, state_person_years, national_rate; order_by: received_year }",
-     sql(f"""WITH n AS (SELECT year(month) y, sum(complaints) FILTER (WHERE state='AL') al, sum(complaints) us
-                        FROM {ST} WHERE fraud_class='direct_fraud' AND NOT respondent_is_credit_bureau AND month <= DATE '{LC}'
-                          AND (state, month) IN (SELECT state, month FROM {POPM}) GROUP BY 1),
-                  p AS (SELECT year(month) y, sum(person_years) FILTER (WHERE state='AL') al, sum(person_years) us
-                        FROM {POPM} WHERE month <= DATE '{LC}' GROUP BY 1)
-             SELECT p.y, n.al, p.al, n.us / p.us * 100000 FROM p JOIN n USING (y) ORDER BY 1"""),
-     model_ref=GEO, givens={"STATE": "Alabama"})
+L12 = f"month > DATE '{LC}' - INTERVAL 12 MONTH AND month <= DATE '{LC}'"
+GEOW = f"fraud_class='direct_fraud' AND NOT respondent_is_credit_bureau"
+case("DB6", "Fraud by state, latest 12 months: national rate per 100,000 a year (population denominator)",
+     "run: geographic_intelligence -> { aggregate: rate is n.sum() / person_years_total.sum() * 100000 }",
+     sql(f"""SELECT (SELECT sum(complaints) FROM {ST} WHERE {GEOW} AND {L12} AND (state, month) IN (SELECT state, month FROM {POPM}))
+                  / (SELECT sum(person_years) FROM {POPM} WHERE {L12}) * 100000"""), model_ref=GEO, compare="kpi", path="rate")
+case("DB7", "Fraud by state, latest 12 months: every state's complaints and person-years",
+     "run: geographic_intelligence -> { select: state, n, person_years_total }",
+     sql(f"""SELECT p.state, coalesce(n.n, 0), p.py FROM (SELECT state, sum(person_years) py FROM {POPM} WHERE {L12} GROUP BY 1) p
+             LEFT JOIN (SELECT state, sum(complaints) n FROM {ST} WHERE {GEOW} AND {L12} GROUP BY 1) n USING (state)"""),
+     model_ref=GEO, compare="keyed")
+case("DB8", "Fraud by state: Alabama by calendar year (complaints, person-years, months)",
+     "run: geo_years -> { where: state = 'AL'; select: received_year, n, person_years_total, month_count; order_by: received_year }",
+     sql(f"""SELECT year(p.month), sum(coalesce(n.n, 0)), sum(p.person_years), count(*) FROM {POPM} p
+             LEFT JOIN (SELECT month, sum(complaints) n FROM {ST} WHERE {GEOW} AND state='AL' GROUP BY 1) n USING (month)
+             WHERE p.state='AL' AND p.month <= DATE '{LC}' AND year(p.month) >= 2018 GROUP BY 1 ORDER BY 1"""), model_ref=GEO)
+case("P1", "Fraud by state: what Florida's complaints allege (type of fraud, latest 12 months)",
+     "run: geo_types -> { where: state = 'FL'; select: fraud_type, n }",
+     sql(f"SELECT fraud_type, sum(complaints) FROM {ST} WHERE {GEOW} AND state='FL' AND {L12} GROUP BY 1"), model_ref=GEO, compare="keyed")
+case("P2", "Fraud by state: products in Texas (latest 12 months)",
+     "run: geo_products -> { where: state = 'TX'; select: product_group, n }",
+     sql(f"SELECT product_group, sum(complaints) FROM {ST} WHERE {GEOW} AND state='TX' AND {L12} GROUP BY 1"), model_ref=GEO, compare="keyed")
+case("P3", "Home: national rate, latest 12 months",
+     "run: ov_national", sql(f"""SELECT (SELECT sum(complaints) FROM {ST} WHERE {GEOW} AND {L12} AND (state, month) IN (SELECT state, month FROM {POPM}))
+                  / (SELECT sum(person_years) FROM {POPM} WHERE {L12}) * 100000"""), model_ref="dashboards/overview.malloy", compare="kpi", path="rate")
+CMP = "dashboards/compare.malloy"
+P12 = f"month > DATE '{LC}' - INTERVAL 24 MONTH AND month <= DATE '{LC}' - INTERVAL 12 MONTH"
+case("P4", "Compare: latest-12 and prior-12 counts per institution, by type",
+     "run: cmp_types -> { select: issuer_id, direct_12, direct_p12, eligible_12, unauthorized_12, scam_p12, identity_theft_12 }",
+     sql(f"""SELECT issuer_id, sum(direct_n) FILTER (WHERE {L12}), sum(direct_n) FILTER (WHERE {P12}), sum(eligible_n) FILTER (WHERE {L12}),
+                    sum(unauthorized_n) FILTER (WHERE {L12}), sum(scam_n) FILTER (WHERE {P12}), sum(identity_theft_n) FILTER (WHERE {L12})
+             FROM {IM} GROUP BY 1"""), model_ref=CMP, compare="keyed")
+case("P5", "Compare: products add up to each institution's complaints alleging fraud (latest and prior 12 months)",
+     "run: cmp_products -> { group_by: issuer_id; aggregate: l is direct_fraud_last_12m.sum(), p is direct_fraud_prior_12m.sum() }",
+     sql(f"SELECT issuer_id, sum(direct_n) FILTER (WHERE {L12}), sum(direct_n) FILTER (WHERE {P12}) FROM {IM} GROUP BY 1"), model_ref=CMP, compare="keyed")
+case("P6", "Compare: monthly series per institution (month count and totals)",
+     "run: cmp_monthly -> { group_by: issuer_id; aggregate: n_months is count(), d is direct_n.sum(), e is eligible_n.sum() }",
+     sql(f"SELECT issuer_id, count(*), sum(direct_n), sum(eligible_n) FROM {IM} GROUP BY 1"), model_ref=CMP, compare="keyed")
+case("P7", "Compare: institution display names come from the crosswalk",
+     "run: compare -> { select: issuer_id, display_name }",
+     sql(f"SELECT issuer_id, any_value(display_name) FILTER (WHERE valid_to IS NULL) FROM read_csv('reference/company_xwalk.csv', all_varchar=true) GROUP BY 1"),
+     model_ref=CMP, compare="keyed")
+TRQ = "dashboards/trends.malloy"
+L36 = f"month > DATE '{LC}' - INTERVAL 36 MONTH AND month <= DATE '{LC}'"
+case("P8", "Trends: complaints alleging fraud by type, latest 36 months",
+     "run: tr_types -> { group_by: key; aggregate: t is n.sum(), n_months is count() }",
+     sql(f"SELECT fraud_type, sum(complaints), count(DISTINCT month) FROM {NAT} WHERE {GEOW} AND {L36} GROUP BY 1"), model_ref=TRQ, compare="keyed")
+case("P9", "Trends: by payment method or product, latest 36 months",
+     "run: tr_channels -> { group_by: key; aggregate: t is n.sum() }",
+     sql(f"SELECT channel, sum(complaints) FROM {NAT} WHERE {GEOW} AND {L36} GROUP BY 1 HAVING sum(complaints) > 0"), model_ref=TRQ, compare="keyed")
+case("P10", "Trends: by state (with population), latest 36 months",
+     "run: tr_states -> { group_by: key; aggregate: t is n.sum() }",
+     sql(f"""SELECT state, sum(complaints) FROM {ST} WHERE {GEOW} AND {L36} AND state IN (SELECT DISTINCT state FROM {POPM})
+             GROUP BY 1"""), model_ref=TRQ, compare="keyed")
+case("P11", "Trends: by institution, latest 36 months, with recording regime",
+     "run: tr_issuers -> { group_by: key, regime; aggregate: t is n.sum() }",
+     sql(f"SELECT issuer_id, baseline_regime, sum(direct_n) FROM {IM} WHERE {L36} GROUP BY 1, 2"), model_ref=TRQ, compare="keyed2")
 case("DB9", "Corporate monitor scorecard: latest month, all 14 companies",
      "run: corporate_risk_monitor -> { select: issuer_id, direct_n, volume_z, share_z }",
      sql(f"SELECT issuer_id, direct_n, volume_z, share_z FROM {IND} WHERE month = DATE '{LC}'"), model_ref=CRM, compare="keyed")

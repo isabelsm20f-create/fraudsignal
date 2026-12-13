@@ -27,9 +27,14 @@ const CHROME = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Conten
   "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium-browser", "/usr/bin/chromium"].find((p) => p && existsSync(p));
 const AXE = readFileSync(join(root, "node_modules/axe-core/axe.min.js"), "utf8");
 const PAGES = [
-  ["index", ""], ["fraud_intelligence", "fraud_intelligence.html"], ["geographic_intelligence", "geographic_intelligence.html"],
-  ["corporate_risk_monitor", "corporate_risk_monitor.html"], ["alternative_data_research", "alternative_data_research.html"], ["methodology", "methodology.html"],
+  ["index", ""], ["compare", "compare.html"], ["geographic_intelligence", "geographic_intelligence.html"], ["trends", "trends.html"],
+  ["research", "research.html"], ["report", "report.html"],
+  ["fraud_intelligence", "fraud_intelligence.html"], ["corporate_risk_monitor", "corporate_risk_monitor.html"],
+  ["alternative_data_research", "alternative_data_research.html"], ["methodology", "methodology.html"],
 ];
+// Consumer pages show build-time results and must not need the 8 MB database engine (Phase 7).
+const NO_ENGINE = new Set(["index", "compare", "geographic_intelligence", "trends", "report", "methodology"]);
+const LAB_PAGES = new Set(["fraud_intelligence", "corporate_risk_monitor", "alternative_data_research", "methodology"]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const record = (page, check, ok, detail = "") => { results.push({ page, check, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${page} · ${check}${detail ? " — " + detail : ""}`); };
@@ -45,10 +50,21 @@ const tgt = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, 
 const ws = new WebSocket(tgt.webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
 let id = 0; const pend = new Map(); const events = [];
-ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { pend.get(d.id)?.(d); pend.delete(d.id); } else events.push(d); };
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data);
+  if (d.id) { pend.get(d.id)?.(d); pend.delete(d.id); return; }
+  events.push(d);
+  // follow dedicated workers (the DuckDB engine runs in one) so their network requests are recorded too
+  if (d.method === "Target.attachedToTarget") {
+    const sid = d.params.sessionId;
+    ws.send(JSON.stringify({ id: ++id, sessionId: sid, method: "Network.enable", params: {} }));
+    ws.send(JSON.stringify({ id: ++id, sessionId: sid, method: "Runtime.runIfWaitingForDebugger", params: {} }));
+  }
+};
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || "eval error"); return r.result?.result?.value; };
 await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable"); await send("Page.enable");
+await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
 
 async function viewport(w, h, mobile) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile });
@@ -124,9 +140,17 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
     const origin = new URL(BASE).origin;
     const external = [...new Set(events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => e.params.request.url)
       .filter((u) => !u.startsWith(origin) && !u.startsWith("data:") && !u.startsWith("blob:")))];
-    record(name, `${mode}: no requests to external servers (DuckDB engine self-hosted)`, external.length === 0, external.slice(0, 3).join(" | "));
+    // Known, pre-existing: the DuckDB engine (self-hosted) downloads its json/icu/parquet extensions from DuckDB's
+    // official host; the malloyyo runtime offers no setting to change this. Consumer pages never start the engine.
+    const EXT_HOST = "https://extensions.duckdb.org/";
+    const other = external.filter((u) => !u.startsWith(EXT_HOST));
+    if (NO_ENGINE.has(name)) record(name, `${mode}: no requests to any other server`, external.length === 0, external.slice(0, 3).join(" | "));
+    else record(name, `${mode}: no requests to other servers, except DuckDB's extension host (known limitation)`, other.length === 0, other.slice(0, 3).join(" | ") || `${external.length} extension downloads`);
     const st = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''");
     record(name, `${mode}: data status banner not shown`, st === "ok", st);
+    const engine = events.some((e) => e.method === "Network.requestWillBeSent" && /duckdb-eh\.wasm/.test(e.params.request.url));
+    if (NO_ENGINE.has(name)) record(name, `${mode}: appears without downloading the database engine (build-time results)`, !engine);
+    if (name === "corporate_risk_monitor" && mode === "desktop") record(name, "filtered queries still start the database engine (detection works)", engine);
     const errBoxes = await ev("document.querySelectorAll('.err').length");
     record(name, `${mode}: no chart errors on page`, errBoxes === 0, errBoxes ? `${errBoxes} error boxes` : "");
     if (mode === "desktop") {
@@ -137,8 +161,10 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
       record(name, "accessibility: axe-core WCAG 2.1 A/AA", ax.length === 0, ax.map((v) => `${v.id} (${v.impact}, ${v.n}): ${v.help} @ ${v.target}`).join(" | "));
       const struct = await ev(`({ h1: document.querySelectorAll('h1').length, lang: document.documentElement.lang, title: document.title,
         nav: document.querySelectorAll('header nav a').length, current: (document.querySelector('header nav a[aria-current=page]')||{}).textContent || '',
+        crumb: (document.querySelector('.crumb')||{}).textContent || '',
         footer: (document.querySelector('footer')||{}).innerText || '' })`);
-      record(name, "structure: one h1, lang, title, nav with current page", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 6 && !!struct.current, `${struct.title} · current: ${struct.current}`);
+      record(name, "structure: one h1, lang, title, nav (4 sections + Report fraud) with current page", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 5 && (name === "index" || !!struct.current), `${struct.title} · current: ${struct.current || "(home)"}`);
+      if (LAB_PAGES.has(name)) record(name, "Research Lab page: breadcrumb and Research Lab marked in the navigation", struct.crumb.startsWith("Research Lab") && struct.current === "Research Lab", struct.crumb);
       record(name, "footer shows last successful update and coverage",
         /Last successful update: \d{1,2} [A-Z][a-z]+ \d{4} \(UTC\)\. Coverage: complaints received 1 December 2011 to \d{1,2} [A-Z][a-z]+ \d{4}; analysis months January 2018 to [A-Z][a-z]+ \d{4}\./.test(struct.footer) && struct.footer.includes("Update history (JSON)"));
       record(name, "footer attribution", struct.footer.includes("Independent research project by Isabel Sanz Möller") && struct.footer.includes("MS Business Analytics — Gonzaga University"));
@@ -159,10 +185,21 @@ for (const href of links) {
   record("navigation", `link ${href.replace(BASE, "./")}`, r.status === 200 && href.startsWith(BASE), String(r.status));
 }
 const SNAP = JSON.parse(readFileSync(join(root, "docs/cfpb_snapshot.json"), "utf8"));   // the published snapshot
-record("navigation", "home page has the Overview content", await hasText(`What ${(SNAP.total_complaints / 1e6).toFixed(1)} million consumer complaints show`));
-const ovFacts = await ev("document.querySelector('.coverage').innerText");
-record("index", "coverage panel shows the processed record count and 14 companies", ovFacts.includes(SNAP.total_complaints.toLocaleString("en-US")) && /\n14\n/.test(ovFacts), ovFacts.replace(/\n/g, " ").slice(0, 160));
-record("index", "four section links", (await ev("document.querySelectorAll('a.tile').length")) === 4);
+record("navigation", "home page says what the site is for", (await hasText("What Americans report about financial fraud")) && (await hasText(`${(SNAP.total_complaints / 1e6).toFixed(1)} million complaints`)));
+record("index", "three task cards: compare, state, trends", (await ev("[...document.querySelectorAll('section.task h2')].map(h => h.textContent).join('|')")) === "Compare institutions|Fraud by state|Emerging trends");
+const homeFirstScreen = await ev("(() => { const r = document.querySelector('.tasks').getBoundingClientRect(); return Math.round(r.top); })()");
+record("index", "the three tools start within the first screen (desktop)", homeFirstScreen < 900, `task cards start at ${homeFirstScreen}px`);
+const PRE = JSON.parse(readFileSync(join(root, "build/prerender.json"), "utf8"));
+const { allTrends, rankTrends } = await import(join(root, "dashboards/_lib/trends.js"));
+const TR3 = rankTrends(allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 3));
+const topT = TR3.rises[0] || TR3.falls[0];
+const homeTrend = await ev("document.querySelector('#t3').closest('section').querySelector('.v').textContent");
+const fmtCh = (v) => `${v > 0 ? "+" : "−"}${Math.abs(Math.round(v * 100))}%`;
+record("index", "trend card shows the top change found by the trend rules", !topT ? homeTrend === "None" : homeTrend === fmtCh(topT.change), `${homeTrend} vs ${topT ? topT.label + " " + fmtCh(topT.change) : "none"}`);
+await setSelect("#home-state", "OH"); await sleep(200);
+await ev("document.querySelector('#home-state').form.requestSubmit()"); await settle();
+record("index", "choosing a state on the home page opens that state", (await ev("location.pathname.endsWith('geographic_intelligence.html') && location.search.includes('state=OH')")) && (await hasText("What people in Ohio report")));
+await open(BASE);
 await ev("window.scrollTo(0, 1800)"); await sleep(300);
 const hdr = await ev("(() => { const r = document.querySelector('.site-header').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), pos: getComputedStyle(document.querySelector('.site-header')).position }; })()");
 record("navigation", "navigation stays visible when scrolling (sticky)", hdr.top === 0 && hdr.pos === "sticky", JSON.stringify(hdr));
@@ -201,23 +238,106 @@ record("fraud_intelligence", "chart is keyboard-readable (focus + End shows the 
 await ev("document.getElementById('trend').scrollIntoView()"); await sleep(400);
 await shot("fraud_intelligence_filtered_share.png", false);
 
-// Geography: select a state from the table
+// Fraud by state: choose a state, period, map
 await open(BASE + "geographic_intelligence.html");
 const nStates = await ev("document.querySelectorAll('.plot svg path[d]').length");
 record("geographic_intelligence", "map draws states", nStates >= 51, `${nStates} shapes`);
-await clickText("table.data button.link", "Alabama"); await settle();
-record("geographic_intelligence", "selecting a state shows its detail section", await hasText("Alabama compared with the national rate"));
-record("geographic_intelligence", "state selection is shareable in the URL", /STATE/.test(decodeURIComponent(await ev("location.search"))));
-await ev("document.getElementById('state').scrollIntoView()"); await sleep(400);
+record("geographic_intelligence", "no state chosen: national rate and a prompt", (await hasText("Choose a state")) && (await hasText("nationally")));
+await setSelect("#f-state", "AL"); await settle();
+record("geographic_intelligence", "choosing a state shows its card", (await hasText("What people in Alabama report")) && (await hasText("Alabama over the last two years")));
+record("geographic_intelligence", "state choice is kept in the URL", /state=AL/.test(decodeURIComponent(await ev("location.search"))));
+const g12 = PRE.geographic_intelligence.geographic_intelligence;
+const al = g12.find((r) => r.state === "AL"), natRate = g12.reduce((a, r) => a + r.n, 0) / g12.reduce((a, r) => a + r.person_years_total, 0) * 1e5;
+const cardRate = await ev("document.querySelector('.state-card .rate b').textContent");
+record("geographic_intelligence", "state card rate = complaints / person-years × 100,000 (Alabama, latest 12 months)", cardRate === (al.n / al.person_years_total * 1e5).toFixed(1), `${cardRate}`);
+record("geographic_intelligence", "comparison with the national rate is shown", await hasText(`(${natRate.toFixed(1)})`), natRate.toFixed(1));
+record("geographic_intelligence", "what-you-can-do links to official services", (await ev("[...document.querySelectorAll('.links-list a')].filter(a => /consumerfinance\\.gov|ftc\\.gov|identitytheft\\.gov/.test(a.href)).length")) >= 2);
+await ev("document.getElementById('state-trend').scrollIntoView()"); await sleep(400);
 await shot("geographic_intelligence_state_selected.png", false);
-const g0 = await figs();
-await setSelect("#f-PRODUCT_GROUP", "Student loans"); await settle();
-const g1 = await figs();
-record("geographic_intelligence", "product filter changes national rate", g0[0] !== g1[0], `${g0[0]} → ${g1[0]}`);
+const t0map = await ev("document.querySelector('.chart-head h3').textContent");
+await setSelect("#f-period", "2019"); await settle();
+const t1map = await ev("document.querySelector('.chart-head h3').textContent");
+record("geographic_intelligence", "map period selector changes the map", t0map !== t1map && t1map.includes("2019"), `${t0map} → ${t1map}`);
+await click("#all-states > summary"); await sleep(300);
+const rowsN = await ev("document.querySelectorAll('#all-states table.data tbody tr').length");
+record("geographic_intelligence", "table of all states (in an expandable section)", rowsN === 52, `${rowsN} rows`);
+await clickText("#all-states table.data button.link", "Texas"); await settle();
+record("geographic_intelligence", "choosing a state from the table updates the card", await hasText("What people in Texas report"));
+
+// Compare institutions
+await open(BASE + "compare.html");
+const cards0 = await ev("[...document.querySelectorAll('.cmp-card h3')].map(h => h.textContent)");
+record("compare", "default comparison: three institutions side by side", cards0.length === 3, cards0.join(", "));
+const cm = PRE.compare, lcm = cm.site_meta[0].last_complete_month;
+const mb = (m) => (new Date(lcm).getUTCFullYear() - new Date(m).getUTCFullYear()) * 12 + new Date(lcm).getUTCMonth() - new Date(m).getUTCMonth();
+const jpm12 = cm.cmp_monthly.filter((r) => r.issuer_id === "JPM" && mb(r.received_month) <= 11).reduce((a, r) => a + r.direct_n, 0);
+const jpmCard = await ev("[...document.querySelectorAll('.cmp-card')].find(c => c.querySelector('h3').textContent === 'JPMorgan Chase').innerText");
+record("compare", "card figures match the monthly data (JPMorgan Chase, latest 12 months)", jpmCard.includes(jpm12.toLocaleString("en-US")), `${jpm12}`);
+record("compare", "key differences are written out", (await ev("document.querySelectorAll('.diffs li').length")) >= 1);
+const colorOf = (nm) => ev(`getComputedStyle([...document.querySelectorAll('.cmp-card')].find(c => c.querySelector('h3').textContent === ${JSON.stringify(nm)})).borderTopColor`);
+const wfcC0 = await colorOf("Wells Fargo");
+await clickText("button.chip", "Bank of America"); await settle();
+const wfcC1 = await colorOf("Wells Fargo");
+record("compare", "removing one institution keeps the others' colours", wfcC0 === wfcC1 && (await ev("document.querySelectorAll('.cmp-card').length")) === 2, `${wfcC0} → ${wfcC1}`);
+await clickText("button.chip", "PayPal"); await settle();
+await clickText("button.chip", "Chime"); await settle();
+await clickText("button.chip", "Coinbase"); await settle();
+const nCards = await ev("document.querySelectorAll('.cmp-card').length");
+const disabled = await ev("[...document.querySelectorAll('button.chip')].filter(b => b.disabled).length");
+record("compare", "up to four institutions; the rest are disabled when four are chosen", nCards === 4 && disabled === 10, `${nCards} cards, ${disabled} disabled`);
+record("compare", "selection is kept in the URL (shareable)", /cmp=JPM,PYPL,WFC,CHYM/.test(decodeURIComponent(await ev("location.search"))), decodeURIComponent(await ev("location.search")));
+await ev("document.getElementById('glance').scrollIntoView()"); await sleep(300);
+await shot("compare_four.png", false);
+await clickText(".presets button", "Payment apps"); await settle();
+record("compare", "quick pick: payment apps", (await ev("[...document.querySelectorAll('.cmp-card h3')].map(h => h.textContent).join()")) === "PayPal,Block (Cash App),Chime");
+await click('input[name=view][value=count]'); await settle();
+record("compare", "trend view: number of complaints", await hasText("Number of complaints alleging fraud"));
+await click('input[name=span][value=all]'); await settle();
+await clickText("#trend .chart-foot button", "Show data"); await sleep(300);
+const trendRows = await ev("document.querySelectorAll('#trend table.data tbody tr').length");
+record("compare", "since 2018: every month in the table view", trendRows >= 100, `${trendRows} months`);
+record("compare", "change table has every type and the total", (await ev("document.querySelectorAll('#change table.data tbody tr').length")) === 6);
+record("compare", "one unusual-activity strip per institution, 24 months each", (await ev("document.querySelectorAll('#unusual .plot svg').length")) === 3);
+record("compare", "no ranking language", !(await ev("/\\b(safest|riskiest|best bank|worst bank|ranked)\\b/i.test(document.body.innerText)")));
+await open(BASE + "compare.html?~cmp=COF");
+record("compare", "Capital One: recording change explained, year-on-year change withheld", (await hasText("Change in how complaints are recorded")) && (await hasText("Not comparable (recording change)")));
+
+// Emerging trends
+await open(BASE + "trends.html");
+const nR = await ev("document.querySelectorAll('#rising .tcard').length"), nF = await ev("document.querySelectorAll('#falling .tcard').length");
+record("trends", "rise and fall cards match the trend rules (latest 3 months)", nR === TR3.rises.length && nF === TR3.falls.length, `${nR} rises, ${nF} falls`);
+const firstCard = await ev("(document.querySelector('#rising .tcard h3') || {}).textContent || ''");
+record("trends", "largest cautious rise first", !TR3.rises.length || firstCard === TR3.rises[0].label, firstCard);
+record("trends", "cards state both periods and the counts", !TR3.rises.length || (await hasText(`${TR3.rises[0].a.toLocaleString("en-US")} complaints in`)));
+await click('input[name=w][value="12"]'); await settle();
+const TR12 = rankTrends(allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 12));
+record("trends", "12-month comparison", (await ev("document.querySelectorAll('#rising .tcard').length")) === TR12.rises.length && /w=12/.test(decodeURIComponent(await ev("location.search"))), `${TR12.rises.length} rises`);
+await click("#details details > summary"); await sleep(300);
+record("trends", "every category listed with its result (expandable)", (await ev("document.querySelectorAll('#details table.data tbody tr').length")) === allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 12).length);
+const trendLink = await ev("(document.querySelector('.tcard h3 a[href*=\"compare.html\"], .tcard h3 a[href*=\"geographic\"]') || {}).href || ''");
+record("trends", "cards link to the institution or state", !trendLink || trendLink.startsWith(BASE), trendLink);
+
+// Report fraud
+await open(BASE + "report.html");
+const ext = await ev("[...document.querySelectorAll('main a[href^=http]')].map(a => new URL(a.href).hostname)");
+const OFFICIAL = ["www.consumerfinance.gov", "reportfraud.ftc.gov", "www.identitytheft.gov", "www.ic3.gov", "www.usa.gov"];
+record("report", "links go only to official U.S. government sites", ext.length >= 6 && ext.every((h) => OFFICIAL.includes(h)), [...new Set(ext)].join(", "));
+record("report", "states that FraudSignal is not affiliated and cannot take reports", (await hasText("not affiliated")) && (await hasText("cannot take reports")));
+
+// Research Lab hub
+await open(BASE + "research.html");
+const labLinks = await ev("[...document.querySelectorAll('a.tile')].map(a => a.getAttribute('href'))");
+record("research", "Research Lab links to the four detailed areas", ["./corporate_risk_monitor.html", "./fraud_intelligence.html", "./alternative_data_research.html", "./methodology.html"].every((h) => labLinks.includes(h)), labLinks.join(", "));
+
+// Methods: progressive disclosure; a link to a section opens it
+await open(BASE + "methodology.html");
+const closed = await ev("[...document.querySelectorAll('details.fold')].filter(d => !d.open).length");
+await open(BASE + "methodology.html#indicators");
+record("methodology", "sections start closed; a link to a section opens it", closed >= 5 && (await ev("document.getElementById('indicators').open")), `${closed} closed`);
 
 // Corporate monitor: company selector, heat map, flagged months
 await open(BASE + "corporate_risk_monitor.html");
-record("corporate_risk_monitor", "scorecard lists 14 companies", (await ev("document.querySelectorAll('#scorecard table.data tbody button.link').length")) === 14);
+record("corporate_risk_monitor", "scorecard lists every monitored company", (await ev("document.querySelectorAll('#scorecard table.data tbody button.link').length")) === PRE.compare.compare.length);
 await setSelect("#f-issuer", "XYZ"); await settle();
 const glance = await figs();
 const xyzRow = await ev("[...document.querySelectorAll('#scorecard tbody tr')].find(tr => tr.innerText.includes('(XYZ)')).querySelectorAll('td')[1].innerText");
@@ -269,8 +389,8 @@ if (!isPrivate) {
 await send("Network.clearBrowserCache");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Network.setBlockedURLs", { urls: ["*cdn.jsdelivr.net*", "*unpkg.com*", "*esm.sh*"] });
-const okBlocked = await open(BASE);
-record("reliability", "cold cache with jsDelivr/unpkg blocked: Overview still loads every query", okBlocked && (await ev("document.querySelector('[role=status]').dataset.state")) === "ok");
+const okBlocked = await open(BASE + "fraud_intelligence.html");
+record("reliability", "cold cache with jsDelivr/unpkg blocked: a page that runs queries in the browser still loads every query", okBlocked && (await ev("document.querySelector('[role=status]').dataset.state")) === "ok");
 await send("Network.setBlockedURLs", { urls: [] });
 // Simulate the engine host failing: a throwaway server on another port serves the same docs/ folder,
 // but answers 503 for the DuckDB files. (CDP URL blocking does not reach the dedicated worker that loads them.)

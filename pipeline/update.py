@@ -21,7 +21,7 @@ How it works
                    (FRAUDSIGNAL_DATA_DIR). The whole database is rebuilt from the full bulk file every time:
                    the CFPB revises, removes and re-attributes past complaints, which an incremental download
                    of new complaints would miss.
- 3. Validate       90_validate.py (the same 25 checks as before) on the staging data, then
+ 3. Validate       90_validate.py (26 checks) on the staging data, then
                    pipeline/update_checks.py: comparison with the published snapshot (no going backwards,
                    revision limits, tracked companies) and CFPB taxonomy-change detection.
  4. Publish        only if no check failed: the current docs/ data files are backed up, the staging files
@@ -295,6 +295,7 @@ def main() -> int:
         if a.rebuild_site:
             post += [("social image", ["sh", "-c", f"OG_FONTS=bundled '{PY}' site/og/make_og.py && node site/og/render_og.mjs"]),
                      ("site build", ["npm", "run", "-s", "build"]),
+                     ("build-time results and trend checks", [PY, "tests/test_prerender.py"]),
                      ("browser tests", ["sh", "-c", "node site/serve.mjs 8765 >/dev/null 2>&1 & srv=$!; sleep 2; "
                                         "node tests/browser_check.mjs; rc=$?; kill $srv; exit $rc"])]
         post += [("public-safety checks", [PY, "tests/check_public_safety.py"])]

@@ -1,0 +1,22 @@
+// Research Lab: entry page for the detailed analysis. Run at build time (no filters).
+import "../fraudsignal.malloy"
+
+#" Institutions with at least one unusual-activity flag in the latest complete month.
+# artifact { title="Research Lab" }
+query: research is issuer_monitor -> {
+  where: months_before_cutoff = 0
+  aggregate: institutions is count(), flagged is count() { where: any_flag }
+}
+
+#" CFPB enforcement actions naming a monitored institution.
+query: rl_actions is enforcement_actions -> {
+  aggregate: actions is count(event_id)
+}
+
+#" Reviewed classification rules.
+query: rl_rules is taxonomy_rules -> {
+  aggregate: rules is count()
+}
+
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }

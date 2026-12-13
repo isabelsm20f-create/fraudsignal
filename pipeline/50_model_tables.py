@@ -48,6 +48,8 @@ def main():
       COPY (
         SELECT issuer_id,
                any_value(issuer_name) FILTER (WHERE valid_to IS NULL) AS issuer_name,
+               coalesce(nullif(any_value(display_name) FILTER (WHERE valid_to IS NULL), ''),
+                        any_value(issuer_name) FILTER (WHERE valid_to IS NULL)) AS display_name,
                nullif(any_value(ticker), '') AS ticker,
                any_value(sec_cik) FILTER (WHERE valid_to IS NULL) AS sec_cik,
                any_value(peer_group) AS peer_group,

@@ -484,3 +484,120 @@ export function SmallMultiples({ panels, min = 230, height = 130, ...rest }) {
     </div>
   );
 }
+
+// ---------------------------------------------------------------- sparkline (trend cards, home page)
+
+/** values: numbers, oldest first. shade: [{ from, to }] index ranges drawn as pale bands (the compared periods). */
+export function Sparkline({ values, shade = [], height = 46, color = C.blue, fill = C.tint.blue, ariaLabel }) {
+  const [ref, width] = useWidth(240);
+  const W = Math.max(width, 120), H = height, pad = 3;
+  if (!values || !values.length) return <div ref={ref} style={{ height }} />;
+  const max = Math.max(...values, 1);
+  const x = (i) => pad + (i / Math.max(1, values.length - 1)) * (W - 2 * pad);
+  const y = (v) => H - pad - (v / max) * (H - 2 * pad);
+  const line = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  return (
+    <div ref={ref} className="plot" style={{ height }}>
+      <svg width={W} height={H} role="img" aria-label={ariaLabel}>
+        {shade.map((s, i) => (
+          <rect key={i} x={x(s.from) - 2} y={0} width={Math.max(4, x(s.to) - x(s.from) + 4)} height={H} fill={s.color || C.tint.sand} />
+        ))}
+        {fill && <path d={`${line}L${x(values.length - 1).toFixed(1)},${H - pad}L${x(0).toFixed(1)},${H - pad}Z`} fill={fill} opacity="0.7" />}
+        <path d={line} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={x(values.length - 1)} cy={y(values[values.length - 1])} r="3.5" fill={color} stroke="#fff" strokeWidth="2" />
+      </svg>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- dot plot (several series per category row)
+
+/** rows: [{ key, label, values: [{ key, label, v, color, n? }] }] — one dot per series; series keep their colour. */
+export function DotPlot({ rows, fmt = (v) => `${Math.round(v * 100)}%`, tickFmt, ariaLabel, max: maxIn, note }) {
+  const [ref, width] = useWidth();
+  const [hover, setHover] = useState(null);
+  if (!rows.length) return <Placeholder innerRef={ref} height={160} loading={false} />;
+  const narrow = width < 560;
+  const labelW = narrow ? 0 : Math.min(250, Math.max(...rows.map((r) => textWidth(r.label, 13.5))) + 14);
+  const rowH = narrow ? 50 : 36, mR = 16;
+  const W = Math.max(width, 260), H = rows.length * rowH + 24;
+  const all = rows.flatMap((r) => r.values.map((v) => v.v)).filter((v) => v != null && isFinite(v));
+  const ticks = niceTicks(0, maxIn ?? Math.max(...all, 0.01), Math.max(2, Math.floor((W - labelW) / 90)));
+  const x = linear([0, ticks[ticks.length - 1]], [labelW + 8, W - mR]);
+  const nS = Math.max(...rows.map((r) => r.values.length), 1);
+  return (
+    <div className="plot" ref={ref}>
+      <svg width={W} height={H} role="img" aria-label={ariaLabel}>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={x(t)} x2={x(t)} y1={0} y2={H - 20} stroke={t === 0 ? C.axis : C.grid} />
+            <text x={x(t)} y={H - 4} textAnchor="middle" fontSize="12.5" fill={C.axisText}>{(tickFmt || fmt)(t)}</text>
+          </g>
+        ))}
+        {rows.map((r, i) => {
+          const top = i * rowH, cy = top + (narrow ? 32 : rowH / 2);
+          const vals = r.values.filter((v) => v.v != null && isFinite(v.v));
+          const lo = Math.min(...vals.map((v) => v.v)), hi = Math.max(...vals.map((v) => v.v));
+          return (
+            <g key={r.key || r.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
+              <rect x={0} y={top} width={W} height={rowH} fill={hover === i ? "#F3F5F8" : "transparent"} />
+              <text x={narrow ? 0 : labelW - 6} y={narrow ? top + 13 : cy} dy="0.34em" textAnchor={narrow ? "start" : "end"} fontSize="13.5" fill={C.ink}>{r.label}</text>
+              {vals.length > 1 && <line x1={x(lo)} x2={x(hi)} y1={cy} y2={cy} stroke="#C9D0D8" strokeWidth="2" />}
+              {r.values.map((v, j) => v.v == null || !isFinite(v.v) ? null : (
+                <circle key={v.key} cx={x(v.v)} cy={cy + (j - (nS - 1) / 2) * 3} r="6" fill={v.color} stroke="#fff" strokeWidth="2" />
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+      {hover != null && (
+        <Tip x={x(Math.max(...rows[hover].values.map((v) => v.v || 0)))} y={hover * rowH + rowH - 4} width={W}>
+          <TipRows title={rows[hover].label} note={note}
+            rows={rows[hover].values.map((v) => ({ k: v.label, v: v.v == null ? "–" : `${fmt(v.v)}${v.n != null ? ` (${fmtInt(v.n)})` : ""}`, color: v.color, box: true }))} />
+        </Tip>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- flag strip (unusual activity, 24 months)
+
+/** months: ISO strings; rows: [{ label, cells: [{ flag, assessed, tip }] }]; one row per indicator. */
+export function FlagStrip({ months, rows, color = C.rose, ariaLabel }) {
+  const [ref, width] = useWidth();
+  const [hover, setHover] = useState(null);
+  const labelW = width < 520 ? 70 : 110;
+  const W = Math.max(width, 260), rowH = 20, H = rows.length * rowH + 18;
+  const cw = (W - labelW) / Math.max(1, months.length);
+  return (
+    <div className="plot" ref={ref}>
+      <svg width={W} height={H} role="img" aria-label={ariaLabel}>
+        {months.map((m, j) => {
+          const d = toDate(m);
+          return d.getUTCMonth() === 0 || j === 0
+            ? <text key={m} x={labelW + j * cw + 1} y={H - 3} fontSize="12" fill={C.axisText}>{j === 0 && d.getUTCMonth() !== 0 ? fmtMonth(d) : d.getUTCFullYear()}</text> : null;
+        })}
+        {rows.map((r, i) => (
+          <g key={r.label}>
+            <text x={labelW - 8} y={i * rowH + rowH / 2} dy="0.34em" textAnchor="end" fontSize="12.5" fill={C.ink}>{r.label}</text>
+            <line x1={labelW} x2={W} y1={i * rowH + rowH / 2} y2={i * rowH + rowH / 2} stroke={C.grid} />
+            {r.cells.map((c, j) => {
+              const cx = labelW + j * cw + cw / 2, cy = i * rowH + rowH / 2;
+              return (
+                <g key={j} onPointerEnter={() => setHover({ i, j })} onPointerLeave={() => setHover(null)}>
+                  <rect x={labelW + j * cw} y={i * rowH} width={cw} height={rowH} fill="transparent" />
+                  {c.flag ? <circle cx={cx} cy={cy} r={Math.min(6, cw / 2 - 1)} fill={color} stroke="#fff" strokeWidth="2" />
+                    : c.assessed ? <circle cx={cx} cy={cy} r="2" fill="#AEB7C2" />
+                    : <circle cx={cx} cy={cy} r="2.5" fill="none" stroke="#C9D0D8" />}
+                </g>
+              );
+            })}
+          </g>
+        ))}
+      </svg>
+      {hover && rows[hover.i].cells[hover.j].tip && (
+        <Tip x={labelW + hover.j * cw} y={hover.i * rowH + rowH} width={W}>{rows[hover.i].cells[hover.j].tip}</Tip>
+      )}
+    </div>
+  );
+}

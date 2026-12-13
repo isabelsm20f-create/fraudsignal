@@ -4,14 +4,20 @@ import { filters, useGiven, useQuery } from "@malloyyo/dashboard";
 import { css } from "./styles.js";
 import { fmtDate, fmtInt, fmtMonthLong } from "./format.js";
 
+// The three consumer tools, then the Research Lab. Report fraud is a separate link at the right.
 export const NAV = [
-  { slug: "overview", href: "./", label: "Overview" },
-  { slug: "fraud_intelligence", href: "./fraud_intelligence.html", label: "Fraud Intelligence" },
-  { slug: "geographic_intelligence", href: "./geographic_intelligence.html", label: "Geography" },
-  { slug: "corporate_risk_monitor", href: "./corporate_risk_monitor.html", label: "Corporate Risk Monitor" },
-  { slug: "alternative_data_research", href: "./alternative_data_research.html", label: "Research" },
-  { slug: "methodology", href: "./methodology.html", label: "Methodology & Sources" },
+  { slug: "compare", href: "./compare.html", label: "Compare institutions" },
+  { slug: "geographic_intelligence", href: "./geographic_intelligence.html", label: "Fraud by state" },
+  { slug: "trends", href: "./trends.html", label: "Emerging trends" },
+  { slug: "research", href: "./research.html", label: "Research Lab" },
 ];
+/** Pages inside the Research Lab (kept at their original addresses so shared links keep working). */
+export const LAB = {
+  corporate_risk_monitor: "Corporate Risk Monitor",
+  fraud_intelligence: "National trends explorer",
+  alternative_data_research: "Enforcement actions and market research",
+  methodology: "Methods and sources",
+};
 
 // ---------------------------------------------------------------- data status
 // Every useQ registers its state here so the page can tell the reader when the in-browser
@@ -23,9 +29,17 @@ const notify = () => status.subs.forEach((f) => f());
 export const SLOW_MS = 12000;
 export const FAIL_MS = 45000;
 
+// Build-time results (site/prerender.mjs, inlined by postbuild): rows of every query on this page that
+// does not depend on a filter. Such a query returns the same rows for every visitor, so it is not run
+// again in the browser, and a page whose queries are all prerendered never starts the 8 MB database engine.
+const PRE = (typeof window !== "undefined" && window.__FS_PRE__) || {};
+export const isPrerendered = (query) => Object.prototype.hasOwnProperty.call(PRE, query);
+
 /** Query a named Malloy query from this page's .malloy file. */
 export function useQ(query, givens) {
-  const r = useQuery({ query, givens });
+  const pre = isPrerendered(query) ? PRE[query] : null;
+  const r0 = useQuery({ query, givens, skip: !!pre });
+  const r = pre ? { rows: pre, loading: false, error: undefined } : r0;
   const id = useRef(0);
   if (!id.current) id.current = ++qSeq;
   useEffect(() => {
@@ -87,6 +101,8 @@ function StyleTag() {
 
 export function Page({ slug, kicker, title, standfirst, filterBar, hero, pageNav, children }) {
   const meta = useQ("site_meta").first;
+  const lab = LAB[slug];
+  const current = lab ? "research" : slug;
   return (
     <>
       <StyleTag />
@@ -96,8 +112,9 @@ export function Page({ slug, kicker, title, standfirst, filterBar, hero, pageNav
           <a className="wordmark" href="./" aria-label="FraudSignal, home">Fraud<span>Signal</span></a>
           <nav className="site-nav" aria-label="Sections">
             {NAV.map((n) => (
-              <a key={n.slug} href={n.href} aria-current={n.slug === slug ? "page" : undefined}>{n.label}</a>
+              <a key={n.slug} href={n.href} aria-current={n.slug === current ? "page" : undefined}>{n.label}</a>
             ))}
+            <a className="nav-report" href="./report.html" aria-current={slug === "report" ? "page" : undefined}>Report fraud</a>
           </nav>
         </div>
       </header>
@@ -105,7 +122,9 @@ export function Page({ slug, kicker, title, standfirst, filterBar, hero, pageNav
       <main id="main">
         {hero || (
           <div className="wrap intro">
-            {kicker && <p className="kicker">{kicker}</p>}
+            {lab ? (
+              <p className="kicker crumb"><a href="./research.html">Research Lab</a><span aria-hidden="true"> / </span>{lab}</p>
+            ) : kicker && <p className="kicker">{kicker}</p>}
             <h1>{title}</h1>
             {standfirst && <p className="standfirst">{standfirst}</p>}
           </div>
@@ -158,14 +177,37 @@ export function Footer({ meta }) {
               <a href="./update_history.json">Update history (JSON)</a>
             </p>
           ) : null}
-          <p><a href="./methodology.html">Methodology and sources</a></p>
+          <p className="foot-links">
+            <a href="./report.html">Report fraud and get help</a> · <a href="./research.html">Research Lab</a> ·{" "}
+            <a href="./methodology.html">Methodology and sources</a>
+          </p>
         </div>
       </div>
     </footer>
   );
 }
 
-export function Section({ id, title, intro, children }) {
+export function Section({ id, title, intro, children, collapsible = false, open = false }) {
+  // Collapsible sections (progressive disclosure) open themselves when the address points at them (#id).
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!collapsible) return undefined;
+    const sync = () => { if (ref.current && id && window.location.hash === "#" + id) ref.current.open = true; };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [collapsible, id]);
+  if (collapsible) {
+    return (
+      <details className="section more fold" id={id} ref={ref} open={open || undefined}>
+        <summary><h2 id={id ? id + "-h" : undefined}>{title}</h2></summary>
+        <div className="body">
+          {intro && <div className="section-head">{typeof intro === "string" ? <p>{intro}</p> : intro}</div>}
+          {children}
+        </div>
+      </details>
+    );
+  }
   return (
     <section className="section" id={id} aria-labelledby={id ? id + "-h" : undefined}>
       {(title || intro) && (

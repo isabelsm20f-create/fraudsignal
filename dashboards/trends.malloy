@@ -1,0 +1,49 @@
+// Emerging trends: complaints alleging fraud by category, latest 36 complete months.
+// No filters: the page compares windows of these monthly counts in the browser (dashboards/_lib/trends.js),
+// so every result is computed at build time from the published data and refreshed by the weekly update.
+// Credit-bureau respondents are excluded throughout, as elsewhere on the site.
+import "../fraudsignal.malloy"
+
+#" National monthly complaints alleging fraud, latest 36 complete months.
+# artifact { title="Emerging trends" }
+query: trends is fraud_trends -> {
+  where: fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 35
+  group_by: received_month
+  aggregate: n is direct_fraud_complaints
+  order_by: received_month
+}
+
+#" Monthly complaints alleging fraud by type of fraud, latest 36 complete months.
+query: tr_types is fraud_trends -> {
+  where: fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 35
+  group_by: key is fraud_type, label is fraud_type_label, received_month
+  aggregate: n is direct_fraud_complaints
+  order_by: key, received_month
+}
+
+#" Monthly complaints alleging fraud by payment method or product (CFPB product and sub-product), latest 36 complete months.
+query: tr_channels is fraud_trends -> {
+  where: fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 35
+  group_by: key is channel, label is channel, received_month
+  aggregate: n is direct_fraud_complaints
+  order_by: key, received_month
+}
+
+#" Monthly complaints alleging fraud by state (50 states, DC and Puerto Rico), latest 36 complete months.
+query: tr_states is state_rates -> {
+  where: fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and has_population and months_before_cutoff >= 0 and months_before_cutoff <= 35
+  group_by: key is state, label is state_name, received_month
+  aggregate: n is direct_fraud_complaints
+  order_by: key, received_month
+}
+
+#" Monthly complaints alleging fraud by monitored institution, latest 36 complete months, with the recording regime (series breaks).
+query: tr_issuers is issuer_monitor -> {
+  where: months_before_cutoff >= 0 and months_before_cutoff <= 35
+  group_by: key is issuer_id, label is issuer.display_name, received_month, regime is baseline_regime
+  aggregate: n is direct_fraud_complaints
+  order_by: key, received_month
+}
+
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }

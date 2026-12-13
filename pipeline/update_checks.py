@@ -36,7 +36,7 @@ PUBLISHED_FILES = [
     "fraud_taxonomy.parquet", "state_population.parquet", "issuer_month.parquet", "issuer_indicators.parquet",
     "company_xwalk.parquet", "corporate_events.parquet", "regulatory_events.parquet", "snapshot.parquet",
     "issuers.parquet", "state_month_population.parquet", "regulatory_event_issuers.parquet",
-    "event_windows.parquet", "taxonomy_rules.parquet",
+    "event_windows.parquet", "taxonomy_rules.parquet", "issuer_product_month.parquet",
 ]
 
 

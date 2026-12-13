@@ -27,7 +27,7 @@ export default function Dashboard() {
       slug="methodology"
       kicker="Methodology & Sources"
       title="How FraudSignal works"
-      standfirst="Where the data comes from, how complaints are classified, how the indicators are calculated, and what the data cannot tell us."
+      standfirst="Where the data comes from, how complaints are classified, how the indicators are calculated, and what the data cannot tell us. Open any section for the detail."
     >
       <Section id="allegations" title="Allegations, not verified fraud">
         <div className="prose">
@@ -36,7 +36,7 @@ export default function Dashboard() {
         </div>
       </Section>
 
-      <Section id="sources" title="Data sources">
+      <Section collapsible id="sources" title="Data sources">
         <DataTable
           maxHeight={9999}
           columns={[{ key: "s", label: "Source" }, { key: "u", label: "Used for" }, { key: "c", label: "Coverage" }, { key: "l", label: "Terms" }]}
@@ -52,7 +52,7 @@ export default function Dashboard() {
         <p className="small muted" style={{ marginTop: 10 }}>Only aggregated tables (under 1 MB in total) are published with the site. The raw CFPB file is processed locally and not redistributed.</p>
       </Section>
 
-      <Section id="classification" title="Classifying complaints"
+      <Section collapsible id="classification" title="Classifying complaints"
         intro="Consumers choose a product, an issue and often a sub-issue when they file. A set of reviewed rules assigns each combination to one of four classes.">
         <div className="grid-2 prose">
           <div>
@@ -78,7 +78,7 @@ export default function Dashboard() {
         />
         <p style={{ marginTop: 14 }}>
           <button type="button" className="reset" aria-expanded={showRules} onClick={() => setShowRules((v) => !v)}>
-            {showRules ? "Hide the 29 classification rules" : "Show the 29 classification rules"}
+            {showRules ? `Hide the ${rules.rows.length || ""} classification rules` : `Show the ${rules.rows.length || ""} classification rules`}
           </button>
         </p>
         {showRules && (
@@ -98,7 +98,7 @@ export default function Dashboard() {
         <p className="small muted" style={{ marginTop: 10 }}>The CFPB changed its product and issue labels in April 2017 and again in August 2023. Trends start in 2018 and the 2023 change is bridged by rules that map old and new labels to the same types; the validation suite checks that the bridge does not create a break.</p>
       </Section>
 
-      <Section id="indicators" title="The company indicators">
+      <Section collapsible id="indicators" title="The company indicators">
         <div className="grid-2 prose">
           <div>
             <p><strong>Volume.</strong> For company i in month t, with F the number of complaints alleging fraud: z = (ln(1 + F<sub>t</sub>) − mean) / standard deviation, where the mean and standard deviation are taken over ln(1 + F) in the 12 previous months. The current month is never part of its own baseline.</p>
@@ -126,7 +126,7 @@ export default function Dashboard() {
         />
       </Section>
 
-      <Section id="companies" title="Companies covered"
+      <Section collapsible id="companies" title="Companies covered"
         intro="Companies are matched to the exact company names used in CFPB complaints. Tickers and SEC identifiers were checked by hand against SEC EDGAR.">
         <DataTable
           maxHeight={9999}
@@ -142,7 +142,7 @@ export default function Dashboard() {
         />
       </Section>
 
-      <Section id="limits" title="Limitations">
+      <Section collapsible id="limits" title="Limitations">
         <div className="prose">
           <ul>
             <li>Complaints are unverified, self-selected and shaped by publicity. They measure what consumers report, not the incidence of fraud.</li>
@@ -156,13 +156,13 @@ export default function Dashboard() {
         </div>
       </Section>
 
-      <Section id="reproduce" title="How it is built and checked">
+      <Section collapsible id="reproduce" title="How it is built and checked">
         <div className="grid-2 prose">
           <div>
-            <p>A Python and DuckDB pipeline streams the CFPB bulk file (about 20 million complaints), classifies and aggregates it, joins Census population, and computes the company indicators. A validation suite of 25 checks compares the results with the CFPB's public API and with an independent copy of the data before the raw files are deleted.</p>
+            <p>A Python and DuckDB pipeline streams the CFPB bulk file (about 20 million complaints), classifies and aggregates it, joins Census population, and computes the company indicators. A validation suite of 26 checks compares the results with the CFPB's public API and with an independent copy of the data before the raw files are deleted.</p>
           </div>
           <div>
-            <p>A Malloy semantic model defines every measure on this site. Each page's queries run in your browser with DuckDB-WASM against the published tables, and a test suite compares the model's queries with independently written SQL. The site is built with malloyyo and served as static files.</p>
+            <p>A Malloy semantic model defines every measure on this site. Queries that do not depend on a filter are run when the site is built, so most pages appear without loading a database; queries that depend on a filter run in your browser with DuckDB-WASM against the same published tables. A test suite compares the model's queries with independently written SQL. The site is built with malloyyo and served as static files.</p>
           </div>
         </div>
       </Section>

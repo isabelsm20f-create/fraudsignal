@@ -1,75 +1,60 @@
-##! experimental.givens
-// Geographic Intelligence: annualized direct-fraud complaint rates per 100,000 residents.
-// Rates come from population_rates so the denominator never depends on the complaint filters.
+// Fraud by state: complaints alleging fraud per 100,000 residents, with what each state's complaints allege.
+// No filters: every query is run at build time (site/prerender.mjs); the chosen state and period are page
+// view-state applied in the browser. Rates use population_rates, so months without complaints still count
+// in the denominator. Credit-bureau respondents are excluded, as elsewhere on the site.
 import "../fraudsignal.malloy"
-import "../givens.malloy"
 
 source: geo is population_rates extend {
   measure:
-    n is cases.complaints.sum() {
-      where: cases.fraud_class = 'direct_fraud' and cases.product_group ~ $PRODUCT_GROUP
-        and ((not cases.respondent_is_credit_bureau) or $INCLUDE_BUREAUS)
-    }
-    rate is n / nullif(person_years_total, 0) * 100000
+    n is cases.complaints.sum() { where: cases.fraud_class = 'direct_fraud' and not cases.respondent_is_credit_bureau }
 }
 
-#" Annualized direct-fraud complaints per 100,000 residents, 50 states, DC and Puerto Rico.
-# artifact { title="Geographic Intelligence" }
+#" Each state, latest 12 complete months: complaints alleging fraud and person-years (rate = n / person_years x 100,000).
+# artifact { title="Fraud by state" }
 query: geographic_intelligence is geo -> {
-  where: is_complete_month, received_year ~ $YEAR_RANGE
-  aggregate: n, person_years_total, rate, first_month is received_month.min(), last_month is received_month.max()
-}
-
-#" Rate by state for the selected years and filters.
-query: geo_states is geo -> {
-  where: is_complete_month, received_year ~ $YEAR_RANGE
+  where: is_complete_month and received_month > snap.last_complete_month - 12 months
   group_by: state, state_name
-  aggregate: n, person_years_total, rate
-  order_by: rate desc
+  aggregate: n, person_years_total
+  order_by: state_name
 }
 
-#" Annual rate for the selected state and for the whole country (all years, same filters).
-query: geo_state_year is geo -> {
-  where: is_complete_month
-  group_by: received_year
-  aggregate:
-    national_rate is rate
-    state_n is n { where: state_name ~ $STATE }
-    state_person_years is person_years_total { where: state_name ~ $STATE }
-    month_count is count(received_month)
-  order_by: received_year
+#" Each state and calendar year (complete months only): complaints alleging fraud and person-years.
+query: geo_years is geo -> {
+  where: is_complete_month and received_year >= 2018
+  group_by: state, state_name, received_year
+  aggregate: n, person_years_total, month_count is count(received_month)
+  order_by: state_name, received_year
 }
 
-#" Complaints with no usable state (territories other than PR, military addresses, blank) in the selection.
+#" Each state and month, latest 24 complete months: complaints alleging fraud and person-years.
+query: geo_monthly is geo -> {
+  where: is_complete_month and received_month > snap.last_complete_month - 24 months
+  group_by: state, received_month
+  aggregate: n, person_years_total
+  order_by: state, received_month
+}
+
+#" What each state's complaints allege, latest 12 complete months: type of fraud.
+query: geo_types is state_rates -> {
+  where: has_population and fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 11
+  group_by: state, fraud_type, fraud_type_label
+  aggregate: n is direct_fraud_complaints
+  order_by: state, n desc, fraud_type
+}
+
+#" What each state's complaints allege, latest 12 complete months: product.
+query: geo_products is state_rates -> {
+  where: has_population and fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 11
+  group_by: state, product_group
+  aggregate: n is direct_fraud_complaints
+  order_by: state, n desc, product_group
+}
+
+#" Complaints alleging fraud with no usable state (other territories, military addresses, blank), latest 12 complete months.
 query: geo_unlocated is state_rates -> {
-  where:
-    is_complete_month, received_year ~ $YEAR_RANGE, fraud_class = 'direct_fraud',
-    product_group ~ $PRODUCT_GROUP, (not respondent_is_credit_bureau) or $INCLUDE_BUREAUS
+  where: fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 11
   aggregate: all_complaints is direct_fraud_complaints, unlocated is direct_fraud_complaints { where: not has_population }
 }
 
-#" What the selected state's complaints allege (product group x fraud type), selected years and filters.
-query: geo_state_mix is state_rates -> {
-  where:
-    is_complete_month, received_year ~ $YEAR_RANGE, fraud_class = 'direct_fraud', state_name ~ $STATE,
-    product_group ~ $PRODUCT_GROUP, (not respondent_is_credit_bureau) or $INCLUDE_BUREAUS
-  group_by: product_group, fraud_type_label
-  aggregate: direct_fraud_complaints
-  order_by: direct_fraud_complaints desc
-  limit: 6
-}
-
-#" Monthly direct-fraud complaints in the selected state (shows abrupt level shifts).
-query: geo_state_monthly is state_rates -> {
-  where:
-    is_complete_month, fraud_class = 'direct_fraud', state_name ~ $STATE,
-    product_group ~ $PRODUCT_GROUP, (not respondent_is_credit_bureau) or $INCLUDE_BUREAUS
-  group_by: received_month
-  aggregate: direct_fraud_complaints
-  order_by: received_month
-}
-
-#" Options for the product-group control.
-query: geo_product_options is state_rates -> { where: product_group != 'Credit reporting' group_by: product_group order_by: product_group }
 #" Snapshot metadata.
 query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }

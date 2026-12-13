@@ -40,3 +40,13 @@ export const SHORT_NAME = {
   USB: "U.S. Bancorp", SYF: "Synchrony", AXP: "American Express", ALLY: "Ally Financial",
   PYPL: "PayPal", XYZ: "Block (Cash App)", CHYM: "Chime", COIN: "Coinbase", EWS: "Early Warning Services (Zelle)",
 };
+
+/** Label for the months `startBack`..`endBack` before `last` (0 = last): "Aug–Oct 2026", "Nov 2025 – Oct 2026", "Oct 2026". */
+export function rangeLabel(last, startBack, endBack = 0) {
+  const a = addMonths(last, -startBack), b = addMonths(last, -endBack);
+  if (+a === +b) return fmtMonth(a);
+  if (a.getUTCFullYear() === b.getUTCFullYear()) return `${MONTHS[a.getUTCMonth()]}–${MONTHS[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+  return `${fmtMonth(a)} – ${fmtMonth(b)}`;
+}
+/** Plain-language change: "up 49%", "down 12%", "unchanged". */
+export const fmtUpDown = (v, d = 0) => (v == null || !isFinite(v) ? "–" : Math.abs(v) < 0.005 ? "unchanged" : `${v > 0 ? "up" : "down"} ${Math.abs(v * 100).toFixed(d)}%`);

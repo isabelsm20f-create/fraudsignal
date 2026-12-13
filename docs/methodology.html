@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Methodology and sources · FraudSignal</title>
+<title>Methods and sources · FraudSignal Research Lab</title>
 <meta name="description" content="How FraudSignal classifies CFPB complaints, builds its indicators and handles the limits of the data.">
-<meta property="og:title" content="Methodology and sources · FraudSignal">
+<meta property="og:title" content="Methods and sources · FraudSignal Research Lab">
 <meta property="og:description" content="How FraudSignal classifies CFPB complaints, builds its indicators and handles the limits of the data.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FraudSignal">
@@ -86,6 +86,7 @@ p { margin: 0 0 14px; }
 .prose ul { padding-left: 20px; margin: 0 0 14px; }
 .prose li { margin-bottom: 6px; }
 .muted { color: #667085; }
+.soft { color: #4F5B6B; }   /* secondary text on tinted panels */
 .small { font-size: 14px; }
 
 /* sections */
@@ -209,6 +210,11 @@ details.more > summary::after { content: "Show"; font-weight: 500; font-size: 14
 details.more[open] > summary::after { content: "Hide"; }
 details.more > .body { padding: 4px 0 18px; }
 
+details.more.fold { border-bottom: 0; margin: 0; padding: 0; }
+details.more.fold > summary { padding: 22px 0; align-items: baseline; }
+details.more.fold > summary h2 { margin: 0; }
+details.more.fold > .body { padding: 0 0 28px; }
+
 /* company header */
 .co-head { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; margin: 0 0 18px; }
 .co-head dl { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; font-size: 14px; }
@@ -247,6 +253,146 @@ details.more > .body { padding: 4px 0 18px; }
 .methods-link .d { font-size: 14.5px; color: #3D4B59; flex: 1; }
 @media (max-width: 760px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tile { min-height: 0; } .methods-link { flex-direction: column; gap: 4px; } }
 
+/* header: report link, breadcrumb */
+.site-nav a.nav-report { margin-left: auto; align-self: center; height: 36px; border: 1px solid #263543; border-radius: 2px; padding: 0 14px; font-weight: 600; color: #263543; }
+.site-nav a.nav-report:hover { background: #263543; color: #fff; }
+.site-nav a.nav-report[aria-current="page"] { background: #263543; color: #fff; }
+@media (max-width: 900px) { .site-nav a.nav-report { height: 32px; margin-left: 8px; } }
+.crumb a { color: #4F5B6B; text-decoration-color: #A9BED5; }
+.crumb span { color: #98A2B3; }
+
+/* buttons and segmented controls */
+.btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: #263543; border: 1px solid #263543; border-radius: 2px; padding: 9px 16px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: #33475A; }
+.btn.ghost { background: #fff; color: #263543; }
+.btn.ghost:hover { background: #F5F5F2; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #B9C2CC; border-radius: 2px; overflow: hidden; }
+.seg label { position: relative; font-size: 14px; padding: 7px 13px; cursor: pointer; border-left: 1px solid #D5DAE0; background: #fff; color: #4F5B6B; }
+.seg label:first-child { border-left: 0; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label:has(input:checked) { background: #263543; color: #fff; font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid #4178B0; outline-offset: -2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; margin: 0 0 18px; }
+.controls .field > .label { margin-bottom: 0; }
+
+/* home */
+.home-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; padding-top: 52px; padding-bottom: 40px; align-items: center; }
+.home-hero h1 { font-size: 54px; line-height: 1.06; margin-bottom: 18px; }
+.home-hero .standfirst { font-size: 20px; }
+.home-hero .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.pulse { padding: 22px 24px 14px; border-top: 3px solid #A9BED5; }
+.pulse .lbl { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4F5B6B; margin: 0 0 6px; }
+.pulse .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 4px; }
+.pulse .big b { font-size: 46px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; line-height: 1; }
+.pulse .big span { font-size: 15px; color: #33414F; }
+.pulse .chg { font-weight: 600; color: #263543; }
+.pulse .cap { font-size: 12.5px; color: #4F5B6B; margin: 6px 0 0; }
+.tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0 0 28px; }
+.task { display: flex; flex-direction: column; padding: 24px 24px 22px; border-top: 3px solid var(--accent); min-height: 290px; }
+.task .no { font-family: Georgia, "Times New Roman", Times, serif; font-size: 15px; color: #4F5B6B; margin: 0; }
+.task h2 { font-size: 27px; margin: 4px 0 8px; }
+.task h2 a { text-decoration: none; }
+.task h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.task .d { font-size: 15.5px; color: #33414F; margin: 0 0 16px; }
+.task .live { margin-top: auto; border-top: 1px solid rgba(38,53,67,0.14); padding-top: 14px; }
+.task .live .v { font-size: 30px; font-weight: 600; letter-spacing: -0.015em; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; }
+.task .live .k { font-size: 14px; color: #4F5B6B; margin: 2px 0 14px; }
+.task .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.task .row select { font: inherit; font-size: 15px; flex: 1; min-width: 150px; color: #263543; background: #fff; border: 1px solid #B9C2CC; border-radius: 2px; padding: 8px 10px; }
+.home-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 28px; font-size: 14.5px; color: #3D4B59; padding: 16px 0; border-top: 1px solid #E2E6EA; }
+.home-note p { margin: 0; max-width: 760px; }
+@media (max-width: 960px) { .home-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 30px; } .home-hero h1 { font-size: 38px; } .tasks { grid-template-columns: minmax(0, 1fr); } .task { min-height: 0; } }
+
+/* institution picker */
+.picker { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-start; }
+.picker .grp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.picker .grp-l { font-size: 12.5px; font-weight: 600; color: #4F5B6B; letter-spacing: 0.02em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 14px; color: #263543; background: #fff; border: 1px solid #B9C2CC; border-radius: 16px; padding: 5px 12px; cursor: pointer; }
+.chip:hover { border-color: #263543; }
+.chip[aria-pressed="true"] { border-color: #263543; background: #F5F5F2; font-weight: 600; box-shadow: inset 0 0 0 1px #263543; }
+.chip i { width: 10px; height: 10px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px #B9C2CC; }
+.chip[aria-pressed="true"] i { box-shadow: 0 0 0 2px #fff; }
+.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; color: #4F5B6B; margin-top: 4px; flex-basis: 100%; }
+.presets button { font: inherit; font-size: 14px; background: none; border: 0; padding: 2px 0; color: #263543; text-decoration: underline; text-decoration-color: #98A2B3; text-underline-offset: 3px; cursor: pointer; }
+
+/* side-by-side institution cards */
+.cmp-cols { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 3px; margin: 0 0 26px; }
+.cmp-card { background: #F5F5F2; padding: 18px 20px 16px; border-top: 4px solid var(--c); min-width: 0; }
+.cmp-card h3 { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 23px; line-height: 1.2; margin: 0; }
+.cmp-card .sub { font-size: 13px; color: #4F5B6B; margin: 2px 0 12px; }
+.cmp-card dl { margin: 0; display: grid; gap: 0; }
+.cmp-card dl > div { padding: 9px 0; border-top: 1px solid rgba(38,53,67,0.12); }
+.cmp-card dt { font-size: 12.5px; color: #4F5B6B; font-weight: 600; }
+.cmp-card dd { margin: 2px 0 0; font-size: 15px; }
+.cmp-card dd b { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; margin-right: 6px; }
+@media (max-width: 960px) { .cmp-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cmp-cols { grid-template-columns: minmax(0, 1fr); } }
+.diffs { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 3px; }
+.diffs li { background: #F0EDF5; border-left: 3px solid #CEC4DF; padding: 12px 18px; font-size: 16px; color: #2E3B49; }
+.diffs li b { font-weight: 600; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px 1px 0; vertical-align: baseline; }
+table.data .chg-up { font-weight: 600; }
+table.data td .few { color: #667085; font-size: 13px; }
+
+/* unusual-activity strip */
+.strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.strip > div { min-width: 0; }
+.strip .who { font-size: 14px; font-weight: 600; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.strip .who .cnt { font-weight: 400; color: #4F5B6B; margin-left: 8px; }
+
+/* emerging trends */
+.trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 3px; margin: 0 0 30px; }
+.tcard { display: flex; flex-direction: column; padding: 16px 18px 14px; background: #F5F5F2; border-top: 3px solid var(--accent, #DDB4AD); min-width: 0; }
+.tcard.rise { --accent: #DDB4AD; }
+.tcard.fall { --accent: #A9BED5; }
+.tcard .dim { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4F5B6B; margin: 0 0 4px; }
+.tcard h3 { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 21px; line-height: 1.2; margin: 0 0 6px; }
+.tcard h3 a { text-decoration: none; }
+.tcard h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tcard .chg { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; margin: 0 0 2px; }
+.tcard .chg small { font-size: 14px; font-weight: 500; color: #4F5B6B; letter-spacing: 0; margin-left: 6px; }
+.tcard .txt { font-size: 14px; color: #33414F; margin: 6px 0 8px; }
+.tcard .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #4F5B6B; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #fff; border: 1px solid #CDD3DA; color: #263543; white-space: nowrap; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #98A2B3; }
+.badge.high::before { background: #263543; }
+.period { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; font-size: 15px; color: #33414F; margin: 0 0 18px; }
+.period b { color: #263543; }
+.empty-card { padding: 18px 20px; background: #F5F5F2; font-size: 15px; color: #33414F; margin: 0 0 30px; }
+
+/* state page */
+.state-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 44px; align-items: start; }
+.state-card { padding: 22px 24px 20px; border-top: 3px solid #B8C9B5; }
+.state-card h2 { font-size: 32px; margin: 0 0 4px; }
+.state-card .rate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 10px 0 2px; }
+.state-card .rate b { font-size: 48px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.state-card .rate span { font-size: 15px; color: #33414F; }
+.state-card .vs { font-size: 17px; margin: 10px 0 4px; }
+.state-card h3 { margin: 18px 0 8px; font-size: 15px; }
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.hbars li { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 2px 10px; align-items: center; font-size: 14px; }
+.hbars .lab { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
+.hbars .lab .nat { color: #4F5B6B; font-size: 12.5px; white-space: nowrap; }
+.hbars .track { position: relative; height: 10px; background: rgba(38,53,67,0.07); border-radius: 0 2px 2px 0; }
+.hbars .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #4178B0; border-radius: 0 3px 3px 0; }
+.hbars .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #263543; }
+.hbars .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.links-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 15px; }
+.links-list a { font-weight: 600; }
+@media (max-width: 960px) { .state-top { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+
+/* report fraud */
+.help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin: 0 0 30px; }
+.help { padding: 20px 22px 18px; border-top: 3px solid var(--accent); }
+.help h2 { font-size: 23px; margin: 0 0 8px; }
+.help p { font-size: 15px; color: #33414F; }
+.help ol { padding-left: 20px; margin: 0 0 4px; font-size: 15px; color: #33414F; }
+.help li { margin-bottom: 8px; }
+.help li a { font-weight: 600; }
+@media (max-width: 760px) { .help-grid { grid-template-columns: minmax(0, 1fr); } }
+
 /* footer */
 .site-footer { background: #F5F5F2; border-top: 1px solid #E2E6EA; margin-top: 56px; padding: 34px 0 40px; font-size: 13.5px; color: #667085; }
 .site-footer .cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
@@ -259,6 +405,7 @@ details.more > .body { padding: 4px 0 18px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .filters, .site-nav, .chart-foot button, .status { display: none; } .site-header { position: static; } }
 </style>
+<script>window.__FS_PRE__ = {"methodology":[{"fraud_class":"credit_report_identity","fraud_type":"report_info_not_mine","label_combinations":10,"complaint_count":5979795},{"fraud_class":"credit_report_identity","fraud_type":"unrecognized_inquiry","label_combinations":10,"complaint_count":921902},{"fraud_class":"direct_fraud","fraud_type":"identity_theft","label_combinations":3,"complaint_count":161193},{"fraud_class":"direct_fraud","fraud_type":"unauthorized_transaction","label_combinations":9,"complaint_count":96722},{"fraud_class":"direct_fraud","fraud_type":"new_account_fraud","label_combinations":11,"complaint_count":55511},{"fraud_class":"direct_fraud","fraud_type":"scam","label_combinations":6,"complaint_count":55263},{"fraud_class":"direct_fraud","fraud_type":"impersonation","label_combinations":2,"complaint_count":7866},{"fraud_class":"none","fraud_type":"none","label_combinations":706,"complaint_count":12446879},{"fraud_class":"security_related","fraud_type":"fraud_alerts_freezes","label_combinations":11,"complaint_count":60215},{"fraud_class":"security_related","fraud_type":"id_protection_services","label_combinations":67,"complaint_count":49262},{"fraud_class":"security_related","fraud_type":"lost_or_stolen_instrument","label_combinations":5,"complaint_count":1581}],"mt_rules":[{"rule_id":"C01","issue":"*","sub_issue":"Information belongs to someone else","fraud_class":"credit_report_identity","fraud_type":"report_info_not_mine","confidence":"low","era":"2017-04+","rationale":"Credit-report dispute; heavily used by template/credit-repair filings; not counted as fraud"},{"rule_id":"C02","issue":"*","sub_issue":"Credit inquiries on your report that you don't recognize","fraud_class":"credit_report_identity","fraud_type":"unrecognized_inquiry","confidence":"low","era":"2017-04+","rationale":"Credit-report dispute; heavily template-driven; not counted as fraud"},{"rule_id":"D01","issue":"Fraud or scam","sub_issue":"*","fraud_class":"direct_fraud","fraud_type":"scam","confidence":"high","era":"2017-04+","rationale":"Consumer explicitly selected 'Fraud or scam' (money transfer / digital payments)"},{"rule_id":"D02","issue":"Unauthorized transactions or other transaction problem","sub_issue":"*","fraud_class":"direct_fraud","fraud_type":"unauthorized_transaction","confidence":"medium","era":"2017-04+","rationale":"Label also includes 'other transaction problem' so some complaints are not fraud"},{"rule_id":"D03","issue":"*","sub_issue":"Transaction was not authorized","fraud_class":"direct_fraud","fraud_type":"unauthorized_transaction","confidence":"high","era":"2017-04+","rationale":"Bank account: consumer alleges an unauthorized debit"},{"rule_id":"D04","issue":"*","sub_issue":"Card was charged for something you did not purchase with the card","fraud_class":"direct_fraud","fraud_type":"unauthorized_transaction","confidence":"high","era":"2017-04+","rationale":"Card charge the consumer did not make"},{"rule_id":"D05","issue":"*","sub_issue":"Charged for a purchase or transfer you did not make with the card","fraud_class":"direct_fraud","fraud_type":"unauthorized_transaction","confidence":"high","era":"2017-04+","rationale":"Prepaid card charge the consumer did not make"},{"rule_id":"D06","issue":"Unauthorized withdrawals or charges","sub_issue":"*","fraud_class":"direct_fraud","fraud_type":"unauthorized_transaction","confidence":"high","era":"2023-08+","rationale":"Debt or credit management product"},{"rule_id":"D07","issue":"Unauthorized transactions/trans. issues","sub_issue":"*","fraud_class":"direct_fraud","fraud_type":"unauthorized_transaction","confidence":"medium","era":"pre-2017-04","rationale":"Legacy label; also includes other transaction issues"},{"rule_id":"D08","issue":"*","sub_issue":"Card opened as result of identity theft or fraud","fraud_class":"direct_fraud","fraud_type":"new_account_fraud","confidence":"high","era":"2017-04 to 2023-08","rationale":"New card opened by an impostor (label retired Aug 2023; see D16)"},{"rule_id":"D09","issue":"*","sub_issue":"Account opened as a result of fraud","fraud_class":"direct_fraud","fraud_type":"new_account_fraud","confidence":"high","era":"2017-04 to 2023-08","rationale":"New deposit account opened by an impostor (label retired Aug 2023; see D17)"},{"rule_id":"D10","issue":"*","sub_issue":"Fraudulent loan","fraud_class":"direct_fraud","fraud_type":"new_account_fraud","confidence":"high","era":"2017-04 to 2023-08","rationale":"Loan obtained fraudulently in consumer's name (label retired Aug 2023; see D18)"},{"rule_id":"D11","issue":"*","sub_issue":"Debt was result of identity theft","fraud_class":"direct_fraud","fraud_type":"identity_theft","confidence":"high","era":"2017-04+","rationale":"Debt collection on a debt created by identity theft"},{"rule_id":"D12","issue":"Identity theft / Fraud / Embezzlement","sub_issue":"*","fraud_class":"direct_fraud","fraud_type":"identity_theft","confidence":"medium","era":"pre-2017-04","rationale":"Legacy bank-account label (retired April 2017)"},{"rule_id":"D13","issue":"*","sub_issue":"Impersonated attorney, law enforcement, or government official","fraud_class":"direct_fraud","fraud_type":"impersonation","confidence":"medium","era":"2017-04+","rationale":"Alleged impersonation by a debt collector (conduct allegation rather than a third-party scam)"},{"rule_id":"D14","issue":"*","sub_issue":"Debt resulted from identity theft","fraud_class":"direct_fraud","fraud_type":"identity_theft","confidence":"high","era":"pre-2017-04","rationale":"Legacy debt-collection label (equivalent of D11)"},{"rule_id":"D15","issue":"*","sub_issue":"Impersonated an attorney or official","fraud_class":"direct_fraud","fraud_type":"impersonation","confidence":"medium","era":"pre-2017-04","rationale":"Legacy debt-collection label (equivalent of D13)"},{"rule_id":"D16","issue":"*","sub_issue":"Card opened without my consent or knowledge","fraud_class":"direct_fraud","fraud_type":"new_account_fraud","confidence":"medium","era":"2023-08+","rationale":"Replacement for D08; broader wording also covers accounts opened by the institution without consent (sales-practice misconduct)"},{"rule_id":"D17","issue":"*","sub_issue":"Account opened without my consent or knowledge","fraud_class":"direct_fraud","fraud_type":"new_account_fraud","confidence":"medium","era":"2023-08+","rationale":"Replacement for D09; same caveat as D16"},{"rule_id":"D18","issue":"*","sub_issue":"Loan opened without my consent or knowledge","fraud_class":"direct_fraud","fraud_type":"new_account_fraud","confidence":"medium","era":"2023-08+","rationale":"Replacement for D10; same caveat as D16"},{"rule_id":"S01","issue":"Problem with fraud alerts or security freezes","sub_issue":"*","fraud_class":"security_related","fraud_type":"fraud_alerts_freezes","confidence":"high","era":"2017-04+","rationale":"Protective-service problem; no fraud loss alleged"},{"rule_id":"S02","issue":"*","sub_issue":"Problem with fraud alerts or security freezes","fraud_class":"security_related","fraud_type":"fraud_alerts_freezes","confidence":"high","era":"2017-04+","rationale":"Same as S01 recorded as a sub-issue"},{"rule_id":"S03","issue":"Credit monitoring or identity theft protection services","sub_issue":"*","fraud_class":"security_related","fraud_type":"id_protection_services","confidence":"high","era":"2017-04+","rationale":"Complaint about an identity-protection product (billing / cancellation / service)"},{"rule_id":"S04","issue":"Identity theft protection or other monitoring services","sub_issue":"*","fraud_class":"security_related","fraud_type":"id_protection_services","confidence":"high","era":"2023-08+","rationale":"Renamed version of S03"},{"rule_id":"S05","issue":"Credit monitoring or identity protection","sub_issue":"*","fraud_class":"security_related","fraud_type":"id_protection_services","confidence":"high","era":"pre-2017-04","rationale":"Legacy version of S03"},{"rule_id":"S06","issue":"*","sub_issue":"Credit monitoring or identity theft protection services","fraud_class":"security_related","fraud_type":"id_protection_services","confidence":"high","era":"2017-04+","rationale":"Same as S03 recorded as a sub-issue"},{"rule_id":"S07","issue":"Lost or stolen money order","sub_issue":"*","fraud_class":"security_related","fraud_type":"lost_or_stolen_instrument","confidence":"medium","era":"2017-04+","rationale":"Loss or theft of a payment instrument; fraud not necessarily alleged"},{"rule_id":"S08","issue":"Lost or stolen check","sub_issue":"*","fraud_class":"security_related","fraud_type":"lost_or_stolen_instrument","confidence":"medium","era":"2017-04+","rationale":"As S07"},{"rule_id":"S09","issue":"Lost or stolen refund","sub_issue":"*","fraud_class":"security_related","fraud_type":"lost_or_stolen_instrument","confidence":"medium","era":"2017-04+","rationale":"As S07"}],"mt_reliability":[{"reliability":"ok","issuer_months":1236,"volume_flag_months":118,"share_flag_months":82,"peer_flag_months":35},{"reliability":"insufficient_history","issuer_months":168,"volume_flag_months":0,"share_flag_months":0,"peer_flag_months":0},{"reliability":"low_volume","issuer_months":62,"volume_flag_months":0,"share_flag_months":0,"peer_flag_months":0}],"mt_issuers":[{"issuer_id":"ALLY","issuer_name":"Ally Financial Inc.","ticker":"ALLY","sec_cik":"0000040729","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"ALLY FINANCIAL INC."},{"issuer_id":"AXP","issuer_name":"American Express Co","ticker":"AXP","sec_cik":"0000004962","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"AMERICAN EXPRESS COMPANY"},{"issuer_id":"BAC","issuer_name":"Bank of America Corp","ticker":"BAC","sec_cik":"0000070858","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"BANK OF AMERICA, NATIONAL ASSOCIATION"},{"issuer_id":"COF","issuer_name":"Capital One Financial Corp","ticker":"COF","sec_cik":"0000927628","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"CAPITAL ONE FINANCIAL CORPORATION | DISCOVER BANK"},{"issuer_id":"C","issuer_name":"Citigroup Inc","ticker":"C","sec_cik":"0000831001","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"CITIBANK, N.A."},{"issuer_id":"JPM","issuer_name":"JPMorgan Chase & Co.","ticker":"JPM","sec_cik":"0000019617","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"JPMORGAN CHASE & CO."},{"issuer_id":"SYF","issuer_name":"Synchrony Financial","ticker":"SYF","sec_cik":"0001601712","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"SYNCHRONY FINANCIAL"},{"issuer_id":"USB","issuer_name":"U.S. Bancorp","ticker":"USB","sec_cik":"0000036104","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"U.S. BANCORP | U.S. BANK NATIONAL ASSOCIATION - SAN FRANCISCO MAIN BRANCH"},{"issuer_id":"WFC","issuer_name":"Wells Fargo & Company","ticker":"WFC","sec_cik":"0000072971","peer_group_label":"Banks & card issuers","is_market_target":true,"cfpb_names":"WELLS FARGO & COMPANY"},{"issuer_id":"XYZ","issuer_name":"Block Inc","ticker":"XYZ","sec_cik":"0001512673","peer_group_label":"Payments & fintech","is_market_target":true,"cfpb_names":"Block, Inc."},{"issuer_id":"CHYM","issuer_name":"Chime Financial, Inc.","ticker":"CHYM","sec_cik":"0001795586","peer_group_label":"Payments & fintech","is_market_target":false,"cfpb_names":"Chime Financial Inc | Chime Inc."},{"issuer_id":"COIN","issuer_name":"Coinbase Global Inc","ticker":"COIN","sec_cik":"0001679788","peer_group_label":"Payments & fintech","is_market_target":false,"cfpb_names":"Coinbase, Inc."},{"issuer_id":"EWS","issuer_name":"Early Warning Services (Zelle)","ticker":null,"sec_cik":null,"peer_group_label":"Payments & fintech","is_market_target":false,"cfpb_names":"Early Warning Services, LLC"},{"issuer_id":"PYPL","issuer_name":"PayPal Holdings Inc","ticker":"PYPL","sec_cik":"0001633917","peer_group_label":"Payments & fintech","is_market_target":true,"cfpb_names":"Paypal Holdings, Inc"}],"site_meta":[{"snapshot_date":"2026-12-12T00:00:00.000Z","last_complete_month":"2026-10-01T00:00:00.000Z","total_complaints":19836189,"last_updated":"2026-12-13T00:00:00.000Z","date_received_min":"2011-12-01T00:00:00.000Z","date_received_max":"2026-12-12T00:00:00.000Z","analysis_start":"2018-01-01T00:00:00.000Z"}],"mt_actions":[{"actions":12,"pairs":15,"first_date":"2018-04-20T00:00:00.000Z","last_date":"2025-01-16T00:00:00.000Z"}]};</script>
 </head>
 <body>
 

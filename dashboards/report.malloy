@@ -1,0 +1,9 @@
+// Report fraud and get help: links to official services. Run at build time (no filters).
+import "../fraudsignal.malloy"
+
+#" Snapshot metadata.
+# artifact { title="Report fraud and get help" }
+query: report is snapshot -> { group_by: last_complete_month }
+
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }

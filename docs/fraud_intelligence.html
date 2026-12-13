@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fraud Intelligence · FraudSignal</title>
+<title>National trends explorer · FraudSignal Research Lab</title>
 <meta name="description" content="National trends in CFPB complaints alleging fraud, by fraud type and payment channel.">
-<meta property="og:title" content="Fraud Intelligence · FraudSignal">
+<meta property="og:title" content="National trends explorer · FraudSignal Research Lab">
 <meta property="og:description" content="National trends in CFPB complaints alleging fraud, by fraud type and payment channel.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FraudSignal">
@@ -86,6 +86,7 @@ p { margin: 0 0 14px; }
 .prose ul { padding-left: 20px; margin: 0 0 14px; }
 .prose li { margin-bottom: 6px; }
 .muted { color: #667085; }
+.soft { color: #4F5B6B; }   /* secondary text on tinted panels */
 .small { font-size: 14px; }
 
 /* sections */
@@ -209,6 +210,11 @@ details.more > summary::after { content: "Show"; font-weight: 500; font-size: 14
 details.more[open] > summary::after { content: "Hide"; }
 details.more > .body { padding: 4px 0 18px; }
 
+details.more.fold { border-bottom: 0; margin: 0; padding: 0; }
+details.more.fold > summary { padding: 22px 0; align-items: baseline; }
+details.more.fold > summary h2 { margin: 0; }
+details.more.fold > .body { padding: 0 0 28px; }
+
 /* company header */
 .co-head { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; margin: 0 0 18px; }
 .co-head dl { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; font-size: 14px; }
@@ -247,6 +253,146 @@ details.more > .body { padding: 4px 0 18px; }
 .methods-link .d { font-size: 14.5px; color: #3D4B59; flex: 1; }
 @media (max-width: 760px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tile { min-height: 0; } .methods-link { flex-direction: column; gap: 4px; } }
 
+/* header: report link, breadcrumb */
+.site-nav a.nav-report { margin-left: auto; align-self: center; height: 36px; border: 1px solid #263543; border-radius: 2px; padding: 0 14px; font-weight: 600; color: #263543; }
+.site-nav a.nav-report:hover { background: #263543; color: #fff; }
+.site-nav a.nav-report[aria-current="page"] { background: #263543; color: #fff; }
+@media (max-width: 900px) { .site-nav a.nav-report { height: 32px; margin-left: 8px; } }
+.crumb a { color: #4F5B6B; text-decoration-color: #A9BED5; }
+.crumb span { color: #98A2B3; }
+
+/* buttons and segmented controls */
+.btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: #263543; border: 1px solid #263543; border-radius: 2px; padding: 9px 16px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: #33475A; }
+.btn.ghost { background: #fff; color: #263543; }
+.btn.ghost:hover { background: #F5F5F2; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #B9C2CC; border-radius: 2px; overflow: hidden; }
+.seg label { position: relative; font-size: 14px; padding: 7px 13px; cursor: pointer; border-left: 1px solid #D5DAE0; background: #fff; color: #4F5B6B; }
+.seg label:first-child { border-left: 0; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label:has(input:checked) { background: #263543; color: #fff; font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid #4178B0; outline-offset: -2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; margin: 0 0 18px; }
+.controls .field > .label { margin-bottom: 0; }
+
+/* home */
+.home-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; padding-top: 52px; padding-bottom: 40px; align-items: center; }
+.home-hero h1 { font-size: 54px; line-height: 1.06; margin-bottom: 18px; }
+.home-hero .standfirst { font-size: 20px; }
+.home-hero .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.pulse { padding: 22px 24px 14px; border-top: 3px solid #A9BED5; }
+.pulse .lbl { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4F5B6B; margin: 0 0 6px; }
+.pulse .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 4px; }
+.pulse .big b { font-size: 46px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; line-height: 1; }
+.pulse .big span { font-size: 15px; color: #33414F; }
+.pulse .chg { font-weight: 600; color: #263543; }
+.pulse .cap { font-size: 12.5px; color: #4F5B6B; margin: 6px 0 0; }
+.tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0 0 28px; }
+.task { display: flex; flex-direction: column; padding: 24px 24px 22px; border-top: 3px solid var(--accent); min-height: 290px; }
+.task .no { font-family: Georgia, "Times New Roman", Times, serif; font-size: 15px; color: #4F5B6B; margin: 0; }
+.task h2 { font-size: 27px; margin: 4px 0 8px; }
+.task h2 a { text-decoration: none; }
+.task h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.task .d { font-size: 15.5px; color: #33414F; margin: 0 0 16px; }
+.task .live { margin-top: auto; border-top: 1px solid rgba(38,53,67,0.14); padding-top: 14px; }
+.task .live .v { font-size: 30px; font-weight: 600; letter-spacing: -0.015em; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; }
+.task .live .k { font-size: 14px; color: #4F5B6B; margin: 2px 0 14px; }
+.task .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.task .row select { font: inherit; font-size: 15px; flex: 1; min-width: 150px; color: #263543; background: #fff; border: 1px solid #B9C2CC; border-radius: 2px; padding: 8px 10px; }
+.home-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 28px; font-size: 14.5px; color: #3D4B59; padding: 16px 0; border-top: 1px solid #E2E6EA; }
+.home-note p { margin: 0; max-width: 760px; }
+@media (max-width: 960px) { .home-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 30px; } .home-hero h1 { font-size: 38px; } .tasks { grid-template-columns: minmax(0, 1fr); } .task { min-height: 0; } }
+
+/* institution picker */
+.picker { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-start; }
+.picker .grp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.picker .grp-l { font-size: 12.5px; font-weight: 600; color: #4F5B6B; letter-spacing: 0.02em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 14px; color: #263543; background: #fff; border: 1px solid #B9C2CC; border-radius: 16px; padding: 5px 12px; cursor: pointer; }
+.chip:hover { border-color: #263543; }
+.chip[aria-pressed="true"] { border-color: #263543; background: #F5F5F2; font-weight: 600; box-shadow: inset 0 0 0 1px #263543; }
+.chip i { width: 10px; height: 10px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px #B9C2CC; }
+.chip[aria-pressed="true"] i { box-shadow: 0 0 0 2px #fff; }
+.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; color: #4F5B6B; margin-top: 4px; flex-basis: 100%; }
+.presets button { font: inherit; font-size: 14px; background: none; border: 0; padding: 2px 0; color: #263543; text-decoration: underline; text-decoration-color: #98A2B3; text-underline-offset: 3px; cursor: pointer; }
+
+/* side-by-side institution cards */
+.cmp-cols { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 3px; margin: 0 0 26px; }
+.cmp-card { background: #F5F5F2; padding: 18px 20px 16px; border-top: 4px solid var(--c); min-width: 0; }
+.cmp-card h3 { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 23px; line-height: 1.2; margin: 0; }
+.cmp-card .sub { font-size: 13px; color: #4F5B6B; margin: 2px 0 12px; }
+.cmp-card dl { margin: 0; display: grid; gap: 0; }
+.cmp-card dl > div { padding: 9px 0; border-top: 1px solid rgba(38,53,67,0.12); }
+.cmp-card dt { font-size: 12.5px; color: #4F5B6B; font-weight: 600; }
+.cmp-card dd { margin: 2px 0 0; font-size: 15px; }
+.cmp-card dd b { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; margin-right: 6px; }
+@media (max-width: 960px) { .cmp-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cmp-cols { grid-template-columns: minmax(0, 1fr); } }
+.diffs { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 3px; }
+.diffs li { background: #F0EDF5; border-left: 3px solid #CEC4DF; padding: 12px 18px; font-size: 16px; color: #2E3B49; }
+.diffs li b { font-weight: 600; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px 1px 0; vertical-align: baseline; }
+table.data .chg-up { font-weight: 600; }
+table.data td .few { color: #667085; font-size: 13px; }
+
+/* unusual-activity strip */
+.strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.strip > div { min-width: 0; }
+.strip .who { font-size: 14px; font-weight: 600; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.strip .who .cnt { font-weight: 400; color: #4F5B6B; margin-left: 8px; }
+
+/* emerging trends */
+.trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 3px; margin: 0 0 30px; }
+.tcard { display: flex; flex-direction: column; padding: 16px 18px 14px; background: #F5F5F2; border-top: 3px solid var(--accent, #DDB4AD); min-width: 0; }
+.tcard.rise { --accent: #DDB4AD; }
+.tcard.fall { --accent: #A9BED5; }
+.tcard .dim { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4F5B6B; margin: 0 0 4px; }
+.tcard h3 { font-family: Georgia, "Times New Roman", Times, serif; font-weight: 400; font-size: 21px; line-height: 1.2; margin: 0 0 6px; }
+.tcard h3 a { text-decoration: none; }
+.tcard h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tcard .chg { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; margin: 0 0 2px; }
+.tcard .chg small { font-size: 14px; font-weight: 500; color: #4F5B6B; letter-spacing: 0; margin-left: 6px; }
+.tcard .txt { font-size: 14px; color: #33414F; margin: 6px 0 8px; }
+.tcard .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #4F5B6B; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #fff; border: 1px solid #CDD3DA; color: #263543; white-space: nowrap; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #98A2B3; }
+.badge.high::before { background: #263543; }
+.period { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; font-size: 15px; color: #33414F; margin: 0 0 18px; }
+.period b { color: #263543; }
+.empty-card { padding: 18px 20px; background: #F5F5F2; font-size: 15px; color: #33414F; margin: 0 0 30px; }
+
+/* state page */
+.state-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 44px; align-items: start; }
+.state-card { padding: 22px 24px 20px; border-top: 3px solid #B8C9B5; }
+.state-card h2 { font-size: 32px; margin: 0 0 4px; }
+.state-card .rate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 10px 0 2px; }
+.state-card .rate b { font-size: 48px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.state-card .rate span { font-size: 15px; color: #33414F; }
+.state-card .vs { font-size: 17px; margin: 10px 0 4px; }
+.state-card h3 { margin: 18px 0 8px; font-size: 15px; }
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.hbars li { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 2px 10px; align-items: center; font-size: 14px; }
+.hbars .lab { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
+.hbars .lab .nat { color: #4F5B6B; font-size: 12.5px; white-space: nowrap; }
+.hbars .track { position: relative; height: 10px; background: rgba(38,53,67,0.07); border-radius: 0 2px 2px 0; }
+.hbars .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #4178B0; border-radius: 0 3px 3px 0; }
+.hbars .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #263543; }
+.hbars .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.links-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 15px; }
+.links-list a { font-weight: 600; }
+@media (max-width: 960px) { .state-top { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+
+/* report fraud */
+.help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin: 0 0 30px; }
+.help { padding: 20px 22px 18px; border-top: 3px solid var(--accent); }
+.help h2 { font-size: 23px; margin: 0 0 8px; }
+.help p { font-size: 15px; color: #33414F; }
+.help ol { padding-left: 20px; margin: 0 0 4px; font-size: 15px; color: #33414F; }
+.help li { margin-bottom: 8px; }
+.help li a { font-weight: 600; }
+@media (max-width: 760px) { .help-grid { grid-template-columns: minmax(0, 1fr); } }
+
 /* footer */
 .site-footer { background: #F5F5F2; border-top: 1px solid #E2E6EA; margin-top: 56px; padding: 34px 0 40px; font-size: 13.5px; color: #667085; }
 .site-footer .cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
@@ -259,6 +405,7 @@ details.more > .body { padding: 4px 0 18px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .filters, .site-nav, .chart-foot button, .status { display: none; } .site-header { position: static; } }
 </style>
+<script>window.__FS_PRE__ = {"fi_product_options":[{"product_group":"Bank accounts"},{"product_group":"Credit & prepaid cards"},{"product_group":"Debt collection & management"},{"product_group":"Money transfer & digital payments"},{"product_group":"Mortgage"},{"product_group":"Other financial services"},{"product_group":"Payday & personal loans"},{"product_group":"Student loans"},{"product_group":"Vehicle & consumer loans"}],"fi_channel_options":[{"channel":"Bank account (debit / ACH)"},{"channel":"Credit card"},{"channel":"Credit reporting"},{"channel":"Debt collection & management"},{"channel":"Domestic transfer (incl. P2P)"},{"channel":"International transfer"},{"channel":"Mobile / digital wallet"},{"channel":"Money orders & checks"},{"channel":"Other financial services"},{"channel":"Other money services"},{"channel":"Prepaid card"},{"channel":"Student loans"},{"channel":"Vehicle & consumer loans"},{"channel":"Virtual currency"}],"site_meta":[{"snapshot_date":"2026-12-12T00:00:00.000Z","last_complete_month":"2026-10-01T00:00:00.000Z","total_complaints":19836189,"last_updated":"2026-12-13T00:00:00.000Z","date_received_min":"2011-12-01T00:00:00.000Z","date_received_max":"2026-12-12T00:00:00.000Z"}],"fi_national_months":[{"received_month":"2018-01-01T00:00:00.000Z","direct_fraud_complaints":954},{"received_month":"2018-02-01T00:00:00.000Z","direct_fraud_complaints":808},{"received_month":"2018-03-01T00:00:00.000Z","direct_fraud_complaints":924},{"received_month":"2018-04-01T00:00:00.000Z","direct_fraud_complaints":894},{"received_month":"2018-05-01T00:00:00.000Z","direct_fraud_complaints":941},{"received_month":"2018-06-01T00:00:00.000Z","direct_fraud_complaints":925},{"received_month":"2018-07-01T00:00:00.000Z","direct_fraud_complaints":888},{"received_month":"2018-08-01T00:00:00.000Z","direct_fraud_complaints":957},{"received_month":"2018-09-01T00:00:00.000Z","direct_fraud_complaints":883},{"received_month":"2018-10-01T00:00:00.000Z","direct_fraud_complaints":900},{"received_month":"2018-11-01T00:00:00.000Z","direct_fraud_complaints":887},{"received_month":"2018-12-01T00:00:00.000Z","direct_fraud_complaints":923},{"received_month":"2019-01-01T00:00:00.000Z","direct_fraud_complaints":968},{"received_month":"2019-02-01T00:00:00.000Z","direct_fraud_complaints":879},{"received_month":"2019-03-01T00:00:00.000Z","direct_fraud_complaints":998},{"received_month":"2019-04-01T00:00:00.000Z","direct_fraud_complaints":984},{"received_month":"2019-05-01T00:00:00.000Z","direct_fraud_complaints":1064},{"received_month":"2019-06-01T00:00:00.000Z","direct_fraud_complaints":1085},{"received_month":"2019-07-01T00:00:00.000Z","direct_fraud_complaints":1064},{"received_month":"2019-08-01T00:00:00.000Z","direct_fraud_complaints":1154},{"received_month":"2019-09-01T00:00:00.000Z","direct_fraud_complaints":1255},{"received_month":"2019-10-01T00:00:00.000Z","direct_fraud_complaints":1306},{"received_month":"2019-11-01T00:00:00.000Z","direct_fraud_complaints":1203},{"received_month":"2019-12-01T00:00:00.000Z","direct_fraud_complaints":1235},{"received_month":"2020-01-01T00:00:00.000Z","direct_fraud_complaints":1140},{"received_month":"2020-02-01T00:00:00.000Z","direct_fraud_complaints":1039},{"received_month":"2020-03-01T00:00:00.000Z","direct_fraud_complaints":1076},{"received_month":"2020-04-01T00:00:00.000Z","direct_fraud_complaints":1339},{"received_month":"2020-05-01T00:00:00.000Z","direct_fraud_complaints":1280},{"received_month":"2020-06-01T00:00:00.000Z","direct_fraud_complaints":1347},{"received_month":"2020-07-01T00:00:00.000Z","direct_fraud_complaints":1377},{"received_month":"2020-08-01T00:00:00.000Z","direct_fraud_complaints":1365},{"received_month":"2020-09-01T00:00:00.000Z","direct_fraud_complaints":1292},{"received_month":"2020-10-01T00:00:00.000Z","direct_fraud_complaints":1384},{"received_month":"2020-11-01T00:00:00.000Z","direct_fraud_complaints":1316},{"received_month":"2020-12-01T00:00:00.000Z","direct_fraud_complaints":1490},{"received_month":"2021-01-01T00:00:00.000Z","direct_fraud_complaints":1687},{"received_month":"2021-02-01T00:00:00.000Z","direct_fraud_complaints":1806},{"received_month":"2021-03-01T00:00:00.000Z","direct_fraud_complaints":2184},{"received_month":"2021-04-01T00:00:00.000Z","direct_fraud_complaints":1890},{"received_month":"2021-05-01T00:00:00.000Z","direct_fraud_complaints":1713},{"received_month":"2021-06-01T00:00:00.000Z","direct_fraud_complaints":2294},{"received_month":"2021-07-01T00:00:00.000Z","direct_fraud_complaints":2817},{"received_month":"2021-08-01T00:00:00.000Z","direct_fraud_complaints":2285},{"received_month":"2021-09-01T00:00:00.000Z","direct_fraud_complaints":2215},{"received_month":"2021-10-01T00:00:00.000Z","direct_fraud_complaints":2470},{"received_month":"2021-11-01T00:00:00.000Z","direct_fraud_complaints":2785},{"received_month":"2021-12-01T00:00:00.000Z","direct_fraud_complaints":2532},{"received_month":"2022-01-01T00:00:00.000Z","direct_fraud_complaints":2155},{"received_month":"2022-02-01T00:00:00.000Z","direct_fraud_complaints":2231},{"received_month":"2022-03-01T00:00:00.000Z","direct_fraud_complaints":2578},{"received_month":"2022-04-01T00:00:00.000Z","direct_fraud_complaints":2677},{"received_month":"2022-05-01T00:00:00.000Z","direct_fraud_complaints":2207},{"received_month":"2022-06-01T00:00:00.000Z","direct_fraud_complaints":2357},{"received_month":"2022-07-01T00:00:00.000Z","direct_fraud_complaints":2573},{"received_month":"2022-08-01T00:00:00.000Z","direct_fraud_complaints":2780},{"received_month":"2022-09-01T00:00:00.000Z","direct_fraud_complaints":2686},{"received_month":"2022-10-01T00:00:00.000Z","direct_fraud_complaints":2712},{"received_month":"2022-11-01T00:00:00.000Z","direct_fraud_complaints":2557},{"received_month":"2022-12-01T00:00:00.000Z","direct_fraud_complaints":2697},{"received_month":"2023-01-01T00:00:00.000Z","direct_fraud_complaints":3072},{"received_month":"2023-02-01T00:00:00.000Z","direct_fraud_complaints":2661},{"received_month":"2023-03-01T00:00:00.000Z","direct_fraud_complaints":3050},{"received_month":"2023-04-01T00:00:00.000Z","direct_fraud_complaints":2585},{"received_month":"2023-05-01T00:00:00.000Z","direct_fraud_complaints":2796},{"received_month":"2023-06-01T00:00:00.000Z","direct_fraud_complaints":2767},{"received_month":"2023-07-01T00:00:00.000Z","direct_fraud_complaints":3059},{"received_month":"2023-08-01T00:00:00.000Z","direct_fraud_complaints":3045},{"received_month":"2023-09-01T00:00:00.000Z","direct_fraud_complaints":2691},{"received_month":"2023-10-01T00:00:00.000Z","direct_fraud_complaints":2906},{"received_month":"2023-11-01T00:00:00.000Z","direct_fraud_complaints":2553},{"received_month":"2023-12-01T00:00:00.000Z","direct_fraud_complaints":2692},{"received_month":"2024-01-01T00:00:00.000Z","direct_fraud_complaints":2925},{"received_month":"2024-02-01T00:00:00.000Z","direct_fraud_complaints":2997},{"received_month":"2024-03-01T00:00:00.000Z","direct_fraud_complaints":3233},{"received_month":"2024-04-01T00:00:00.000Z","direct_fraud_complaints":2952},{"received_month":"2024-05-01T00:00:00.000Z","direct_fraud_complaints":3274},{"received_month":"2024-06-01T00:00:00.000Z","direct_fraud_complaints":2901},{"received_month":"2024-07-01T00:00:00.000Z","direct_fraud_complaints":3196},{"received_month":"2024-08-01T00:00:00.000Z","direct_fraud_complaints":3522},{"received_month":"2024-09-01T00:00:00.000Z","direct_fraud_complaints":3188},{"received_month":"2024-10-01T00:00:00.000Z","direct_fraud_complaints":3172},{"received_month":"2024-11-01T00:00:00.000Z","direct_fraud_complaints":2985},{"received_month":"2024-12-01T00:00:00.000Z","direct_fraud_complaints":3466},{"received_month":"2025-01-01T00:00:00.000Z","direct_fraud_complaints":7689},{"received_month":"2025-02-01T00:00:00.000Z","direct_fraud_complaints":4378},{"received_month":"2025-03-01T00:00:00.000Z","direct_fraud_complaints":4350},{"received_month":"2025-04-01T00:00:00.000Z","direct_fraud_complaints":4320},{"received_month":"2025-05-01T00:00:00.000Z","direct_fraud_complaints":4525},{"received_month":"2025-06-01T00:00:00.000Z","direct_fraud_complaints":4567},{"received_month":"2025-07-01T00:00:00.000Z","direct_fraud_complaints":5093},{"received_month":"2025-08-01T00:00:00.000Z","direct_fraud_complaints":5034},{"received_month":"2025-09-01T00:00:00.000Z","direct_fraud_complaints":5106},{"received_month":"2025-10-01T00:00:00.000Z","direct_fraud_complaints":4749},{"received_month":"2025-11-01T00:00:00.000Z","direct_fraud_complaints":4952},{"received_month":"2025-12-01T00:00:00.000Z","direct_fraud_complaints":5681},{"received_month":"2026-01-01T00:00:00.000Z","direct_fraud_complaints":6864},{"received_month":"2026-02-01T00:00:00.000Z","direct_fraud_complaints":6300},{"received_month":"2026-03-01T00:00:00.000Z","direct_fraud_complaints":7586},{"received_month":"2026-04-01T00:00:00.000Z","direct_fraud_complaints":6767},{"received_month":"2026-05-01T00:00:00.000Z","direct_fraud_complaints":6456},{"received_month":"2026-06-01T00:00:00.000Z","direct_fraud_complaints":5686},{"received_month":"2026-07-01T00:00:00.000Z","direct_fraud_complaints":6018},{"received_month":"2026-08-01T00:00:00.000Z","direct_fraud_complaints":5404},{"received_month":"2026-09-01T00:00:00.000Z","direct_fraud_complaints":5814},{"received_month":"2026-10-01T00:00:00.000Z","direct_fraud_complaints":6165}],"fi_jan2025":[{"issuer_id":"EWS","direct_n":1126,"baseline_mean_direct_n":37.666666666666664},{"issuer_id":"XYZ","direct_n":1628,"baseline_mean_direct_n":110.5}]};</script>
 </head>
 <body>
 

@@ -3,6 +3,7 @@
     .venv/bin/python tests/check_public_safety.py
 Fails if anything restricted could reach docs/ (the public site) or a git commit.
 """
+import json
 import subprocess, sys
 from pathlib import Path
 import duckdb
@@ -32,6 +33,14 @@ for f in docs.glob("*.parquet"):
         if any(k in c.lower() for k in ["total_return", "excess", "price", "spy", "xlf"]) :
             bad_cols.append(f"{f.name}:{c}")
 check("no return or price columns in public data files", not bad_cols, ", ".join(bad_cols))
+import re as _re
+_pre_fields = set()
+for _m in _re.finditer(r"<script>window\.__FS_PRE__ = (.*?);</script>", "".join(html.values())):
+    for _q in json.loads(_m.group(1)).values():
+        for _r in _q[:1]:
+            _pre_fields.update(_r.keys())
+_bad_pre = sorted(f for f in _pre_fields if any(k in f.lower() for k in ["total_return", "excess", "price", "spy", "xlf", "spearman", "factset"]))
+check("no return or price fields in the build-time results inlined in pages", not _bad_pre, ", ".join(_bad_pre) or f"{len(_pre_fields)} field names checked")
 check("no FactSet-derived files in docs/", not [p for p in docs.rglob("*") if any(k in p.name.lower() for k in ["factset", "pricehistory", "market_results", "returns"])])
 blob = "".join(t for t in html.values())
 check("results.json values not present in public pages", "Spearman ρ =" not in blob)

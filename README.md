@@ -1,7 +1,16 @@
 # FraudSignal — Alternative Data & Corporate Risk Intelligence
 
-An exploratory research dashboard that treats **fraud-related consumer complaints** filed with the
-Consumer Financial Protection Bureau (CFPB) as alternative data. It asks three questions:
+FraudSignal turns the **fraud-related consumer complaints** filed with the Consumer Financial Protection
+Bureau (CFPB) into three plain-English tools, updated every week:
+
+- **Compare institutions** — put up to four banks and payment apps side by side: what their customers report,
+  how it has changed and any unusual activity (no safety rankings).
+- **Fraud by state** — complaints alleging fraud per 100,000 residents, what people in each state report and
+  where to get help.
+- **Emerging trends** — which types of fraud, payment methods, states and institutions show a large, clear
+  change against the same months a year earlier, with a statistical check against ordinary ups and downs.
+
+Behind them, the **Research Lab** keeps the detailed analysis, which asks three questions:
 
 1. **Fraud intelligence:** how are fraud and scam complaints changing by fraud type and payment channel?
 2. **Corporate risk monitor:** which large banks and payment companies show *unusual* increases in
@@ -30,6 +39,7 @@ MSBA-604 final project (Gonzaga University), built with Python, DuckDB and Mallo
 | 4 · Final dashboard and visual design | ✅ Done — live site above |
 | 5 · Market analysis (hypothesis specified in advance) | Test run locally on licensed data; results pending licence review — see [market/README.md](market/README.md) |
 | 6 · Automated data updates | Weekly GitHub Actions update with validation and rollback — see [Automatic updates](#automatic-updates) |
+| 7 · Consumer redesign | Compare, state, trends and report-fraud pages; Research Lab hub; build-time results so consumer pages load without the database engine |
 
 ## Repository layout
 
@@ -99,19 +109,34 @@ nothing is committed or deployed. Automation is **off until switched on**: sched
 ```bash
 npm run deps                                  # install devDependencies (keeps node_modules out of iCloud)
 npx malloyyo lint                             # compile model + dashboards
-npm run build                                 # static site into docs/ (bundle + site/postbuild.mjs)
+npm run build                                 # static site into docs/ (bundle + build-time query results + site/postbuild.mjs)
 npm run preview                               # serve docs/ at http://localhost:8765/fraudsignal/ (GitHub Pages subpath)
-npm test                                      # 31 Malloy-vs-SQL tests → validation/model_test_report.md
-node tests/browser_check.mjs                  # 140 headless-Chrome checks → validation/browser_test_report.md, screenshots in review/
+npm test                                      # 42 Malloy-vs-SQL tests, market and update tests, 19 trend-rule tests,
+                                              # build-time result checks (trends recomputed independently), public-safety checks
+node tests/browser_check.mjs                  # 269 headless-Chrome checks → validation/browser_test_report.md, screenshots in review/
 npm run og                                    # regenerate the 1200x630 social preview (docs/og-image.png) from the data
 ```
 
 The DuckDB-WASM engine is **self-hosted** in `docs/duckdb/` (MIT licence, see `NOTICE.txt`), so the site
-does not depend on a CDN. Before publishing, set `publicUrl` in `site/site.config.json` to the GitHub Pages
+does not depend on a CDN. One known exception: when the engine starts (Research Lab pages with filters only), it
+downloads its `json`, `icu` and `parquet` extensions from DuckDB's official host, `extensions.duckdb.org`; the
+malloyyo runtime has no setting to change this. The consumer pages (home, compare, state, trends, report, methods)
+use results computed at build time and never start the engine. Before publishing, set `publicUrl` in `site/site.config.json` to the GitHub Pages
 address and rebuild, so the Open Graph tags carry absolute URLs (LinkedIn needs them).
 
 Pages: `dashboards/<page>.malloy` (queries) + `dashboards/<page>.jsx` (layout); shared components, charts,
-styles and formatting in `dashboards/_lib/`. GitHub Pages should serve `main` → `/docs`.
+styles and formatting in `dashboards/_lib/`; the emerging-trend rules in `dashboards/_lib/trends.js`.
+
+**Build-time results.** `site/prerender.mjs` runs every query that does not depend on a filter in Node (native
+DuckDB) and `site/postbuild.mjs` inlines the rows in each page, so the consumer pages appear in about 1.5 s
+without downloading the 8 MB browser engine. Queries that depend on a filter (Research Lab) still run in the
+browser. The weekly update rebuilds the site, so these results are always from the newest data.
+
+**Adding an institution.** Add its CFPB company name(s) to `reference/company_xwalk.csv` (issuer id, ticker
+verified by hand, peer group, `display_name`) and run the update: the pipeline, indicators, comparison picker,
+Corporate Risk Monitor and trends pick it up with no page code changes. Two optional extras: a new peer group
+needs a label in `pipeline/50_model_tables.py` (currently any group other than banks shows as "Payments & fintech"), and the quick-pick presets are a short list at the top of
+`dashboards/compare.jsx`. GitHub Pages should serve `main` → `/docs`.
 
 Re-running produces a **new snapshot**, because the CFPB database updates daily. The snapshot used is
 recorded in `docs/cfpb_snapshot.json`.

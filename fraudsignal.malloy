@@ -123,10 +123,13 @@ source: fraud_trends is national_month_t extend {
 #(agent) Territories, military addresses and blank states have no population; they are excluded from rates but counted in direct_fraud_complaints.
 source: state_rates is state_month_t extend {
   join_one: pop is state_population on pop.state = state and pop.received_month = received_month
+  join_cross: snap is snapshot
 
   dimension:
     #" Calendar year received.
     received_year is year(received_month)
+    #" Months between this month and the last complete month (0 = last complete month; negative = incomplete).
+    months_before_cutoff is months(received_month to snap.last_complete_month)
     #" Full state name from Census (null for territories / military / unknown).
     state_name is pop.state_name
     #" True when the state has a Census population (50 states, DC, PR).
@@ -268,6 +271,26 @@ source: issuer_monitor is issuer_indicators_t extend {
     aggregate: issuer_months, direct_fraud_complaints, volume_flag_months, share_flag_months, peer_flag_months, max_volume_z
     order_by: volume_flag_months desc
   }
+}
+
+#" Direct-fraud complaints by issuer, month and CFPB product group (2018 to the last complete month).
+#(agent) Same attribution as issuer_monitor: Discover Bank's legacy complaints are not counted under Capital One (COF).
+#(agent) Sums over product_group equal issuer_monitor.direct_fraud_complaints for every issuer-month (validation check F).
+source: issuer_products is issuer_product_month_t extend {
+  join_one: issuer is issuers with issuer_id
+  join_cross: snap is snapshot
+
+  dimension:
+    #" Months between this month and the last complete month (0 = latest).
+    months_before_cutoff is months(received_month to snap.last_complete_month)
+
+  measure:
+    #" Direct-fraud complaints (allegations).
+    direct_fraud_complaints is direct_n.sum()
+    #" Direct-fraud complaints in the 12 months ending with the last complete month.
+    direct_fraud_last_12m is direct_n.sum() { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    #" Direct-fraud complaints in the 12 months before that.
+    direct_fraud_prior_12m is direct_n.sum() { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
 }
 
 // ---------------------------------------------------------------- 4. research: event timing

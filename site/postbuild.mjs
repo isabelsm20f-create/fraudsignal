@@ -3,6 +3,8 @@
 //  - inlines the FraudSignal stylesheet in <head> (no flash of unstyled content) and drops site.css,
 //  - adds page descriptions, a favicon, social-preview metadata and a <noscript> message,
 //  - makes the Overview page the site's index.html,
+//  - inlines each page's build-time query results (build/prerender.json, written by site/prerender.mjs),
+//    so pages without filters appear without starting the in-browser database,
 //  - checks the self-hosted DuckDB-WASM engine (`--duckdb bundled`) and keeps only the build that
 //    current browsers use (exception-handling "eh"), with a licence notice.
 // Open Graph URLs come from site/site.config.json: set "publicUrl" (e.g. https://<user>.github.io/fraudsignal/)
@@ -42,13 +44,22 @@ const SNAP = JSON.parse(readFileSync(join(root, "docs/cfpb_snapshot.json"), "utf
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAST_MONTH = `${MONTHS_LONG[+SNAP.last_complete_month.slice(5, 7) - 1]} ${SNAP.last_complete_month.slice(0, 4)}`;
 const PAGES = {
-  overview: { title: "FraudSignal — consumer fraud complaints and U.S. financial companies", desc: `Independent research on CFPB consumer complaints alleging fraud: national trends, state rates and unusual complaint activity at ${N_COS} U.S. banks and payment companies.` },
-  fraud_intelligence: { title: "Fraud Intelligence · FraudSignal", desc: "National trends in CFPB complaints alleging fraud, by fraud type and payment channel." },
-  geographic_intelligence: { title: "Geographic Intelligence · FraudSignal", desc: "CFPB complaints alleging fraud per 100,000 residents, by state." },
-  corporate_risk_monitor: { title: "Corporate Risk Monitor · FraudSignal", desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies.` },
-  alternative_data_research: { title: "Alternative Data Research · FraudSignal", desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
-  methodology: { title: "Methodology and sources · FraudSignal", desc: "How FraudSignal classifies CFPB complaints, builds its indicators and handles the limits of the data." },
+  overview: { title: "FraudSignal — what Americans report about financial fraud", desc: `Compare complaints about ${N_COS} U.S. banks and payment apps, check fraud reports in your state, and see emerging complaint trends. Built from CFPB consumer complaints and updated weekly.` },
+  compare: { title: "Compare institutions · FraudSignal", desc: `Put up to four of ${N_COS} U.S. banks and payment apps side by side: what their customers report to the CFPB, how it is changing, and any unusual activity.` },
+  geographic_intelligence: { title: "Fraud by state · FraudSignal", desc: "How often people in each U.S. state report fraud to the CFPB, per 100,000 residents, what they report, and where to get help." },
+  trends: { title: "Emerging trends · FraudSignal", desc: `The clearest rises and falls in CFPB complaints alleging fraud, by type, payment method, state and institution, to ${LAST_MONTH}.` },
+  research: { title: "Research Lab · FraudSignal", desc: "The detailed analysis behind FraudSignal: company indicators, national trends, enforcement-action research and methods." },
+  report: { title: "Report fraud and get help · FraudSignal", desc: "Where to report fraud, scams and identity theft in the United States: the CFPB, the FTC, IdentityTheft.gov and the FBI's IC3." },
+  fraud_intelligence: { title: "National trends explorer · FraudSignal Research Lab", desc: "National trends in CFPB complaints alleging fraud, by fraud type and payment channel." },
+  corporate_risk_monitor: { title: "Corporate Risk Monitor · FraudSignal Research Lab", desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies.` },
+  alternative_data_research: { title: "Enforcement actions and market research · FraudSignal Research Lab", desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
+  methodology: { title: "Methods and sources · FraudSignal Research Lab", desc: "How FraudSignal classifies CFPB complaints, builds its indicators and handles the limits of the data." },
 };
+// Build-time query results (site/prerender.mjs). Required: without them every page would fall back to the
+// in-browser engine, which works but is slower, so a missing file means the build was run incompletely.
+const prePath = join(root, "build/prerender.json");
+if (!existsSync(prePath)) throw new Error("postbuild: build/prerender.json missing; run node site/prerender.mjs first (npm run build does)");
+const PRE = JSON.parse(readFileSync(prePath, "utf8"));
 const cfg = JSON.parse(readFileSync(join(root, "site/site.config.json"), "utf8"));
 const pub = (cfg.publicUrl || "").replace(/\/?$/, cfg.publicUrl ? "/" : "");
 if (!pub) console.warn("postbuild: site/site.config.json has no publicUrl yet; og:image and og:url are relative (fine locally, set it before publishing).");
@@ -103,6 +114,9 @@ for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "in
     `<meta name="theme-color" content="#FFFFFF">`,
     `<link rel="icon" href="./favicon.svg" type="image/svg+xml">`,
     `<style id="fs-css">${css}</style>`,
+    `<script>window.__FS_PRE__ = ${JSON.stringify(PRE[slug] || {}).replace(/</g, "\\u003c")};</script>`,
+    // the Research Lab's pages run filtered queries in the browser: warm the engine's cache from the hub
+    ...(slug === "research" ? [`<link rel="prefetch" href="./duckdb/duckdb-eh.wasm" as="fetch" crossorigin>`, `<link rel="prefetch" href="./duckdb/duckdb-browser-eh.worker.js">`] : []),
   ].join("\n");
   const priv = PRIVATE ? [`<meta name="robots" content="noindex, nofollow">`, ...(slug === "alternative_data_research" ? [marketScript] : [])].join("\n") + "\n" : "";
   html = html.replace("</head>", head + "\n" + priv + "</head>");

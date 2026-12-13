@@ -175,6 +175,12 @@ def main():
                                   datediff('month', min(month), max(month)) + 1 expected
                            FROM '{DATA/'issuer_month.parquet'}' GROUP BY 1 HAVING n <> expected""").fetchall()
     check("F", "issuer panel has no missing months", not gaps, f"gaps: {gaps or 'none'}")
+    prod_mis = con.execute(f"""
+        SELECT count(*) FROM (SELECT issuer_id, month, sum(direct_n) AS n FROM '{DATA/'issuer_product_month.parquet'}' GROUP BY ALL) p
+        FULL JOIN (SELECT issuer_id, month, direct_n AS n FROM '{DATA/'issuer_month.parquet'}' WHERE direct_n > 0) m
+          USING (issuer_id, month)
+        WHERE p.n IS DISTINCT FROM m.n""").fetchone()[0]
+    check("F", "issuer product breakdown adds up to the issuer panel", prod_mis == 0, f"{prod_mis} issuer-months differ")
     nat_m = con.execute(f"""SELECT count(DISTINCT month), datediff('month', min(month), max(month)) + 1
                             FROM '{DATA/'cfpb_national_month.parquet'}'""").fetchone()
     check("F", "national series has every month", nat_m[0] == nat_m[1], f"{nat_m[0]} of {nat_m[1]} months")

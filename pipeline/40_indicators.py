@@ -5,6 +5,7 @@ Inputs : docs/cfpb_company_month.parquet, docs/cfpb_snapshot.json,
 Outputs: docs/issuer_month.parquet        issuer x month counts (zero-filled), 2018-01 .. last complete month
          docs/issuer_indicators.parquet  the three indicators + reliability and flag columns
          docs/company_xwalk.parquet, docs/corporate_events.parquet, docs/regulatory_events.parquet
+         docs/issuer_product_month.parquet  direct-fraud complaints by issuer, month and product group (sparse)
 
 There is NO composite score. The three indicators are reported side by side:
 
@@ -227,6 +228,21 @@ def main():
     for tbl, fname in (("xwalk", "company_xwalk.parquet"), ("corp", "corporate_events.parquet"),
                        ("reg", "regulatory_events.parquet")):
         con.execute(f"COPY {tbl} TO '{DATA / fname}' (FORMAT parquet, COMPRESSION zstd)")
+
+    # Products behind each issuer's direct-fraud complaints (used by the institution comparison).
+    # Same attribution as issuer_month: the legacy entity of an issuer with a complaint-series break
+    # (Discover Bank for Capital One) is not part of the issuer's actual counts.
+    con.execute(f"""
+      COPY (
+        SELECT x.issuer_id, c.month, c.product_group,
+               CAST(sum(c.complaints) FILTER (WHERE c.fraud_class = 'direct_fraud') AS BIGINT) AS direct_n
+        FROM '{DATA / 'cfpb_company_month.parquet'}' c JOIN xwalk x ON x.cfpb_company = c.company
+        WHERE c.month BETWEEN DATE '{start}' AND DATE '{last_complete}'
+          AND NOT (x.valid_to IS NOT NULL AND x.issuer_id IN (SELECT issuer_id FROM corp WHERE event_type = 'complaint_series_break'))
+        GROUP BY ALL
+        HAVING sum(c.complaints) FILTER (WHERE c.fraud_class = 'direct_fraud') > 0
+        ORDER BY 1, 2, 3
+      ) TO '{DATA / 'issuer_product_month.parquet'}' (FORMAT parquet, COMPRESSION zstd)""")
 
     print(con.sql(f"""
       SELECT issuer_id, min(month) first_month, count(*) AS n_months,

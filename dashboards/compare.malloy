@@ -1,0 +1,56 @@
+// Compare institutions: side-by-side complaint patterns for the monitored banks and payment companies.
+// No filters: every query is run at build time (site/prerender.mjs); the selection of institutions is
+// page view-state, applied in the browser to these rows. Institutions come from reference/company_xwalk.csv,
+// so a company added there appears here after the next data update without code changes.
+import "../fraudsignal.malloy"
+
+#" Monitored institutions: display name, legal name, ticker and peer group.
+# artifact { title="Compare institutions" }
+query: compare is issuers -> {
+  group_by: issuer_id, display_name, issuer_name, ticker, peer_group, peer_group_label
+  order_by: peer_group, display_name
+}
+
+#" Every institution and month: complaints alleging fraud, all complaints outside credit reporting, and the recording regime.
+query: cmp_monthly is issuer_monitor -> {
+  group_by: issuer_id, received_month, regime is baseline_regime, direct_n, eligible_n
+  order_by: issuer_id, received_month
+}
+
+#" Complaints alleging fraud by type, latest 12 complete months and the 12 before, per institution.
+query: cmp_types is issuer_monitor -> {
+  group_by: issuer_id
+  aggregate:
+    direct_12 is direct_fraud_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    direct_p12 is direct_fraud_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+    eligible_12 is eligible_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    eligible_p12 is eligible_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+    unauthorized_12 is unauthorized_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    unauthorized_p12 is unauthorized_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+    scam_12 is scam_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    scam_p12 is scam_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+    new_account_12 is new_account_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    new_account_p12 is new_account_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+    identity_theft_12 is identity_theft_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    identity_theft_p12 is identity_theft_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+    impersonation_12 is impersonation_complaints { where: months_before_cutoff >= 0 and months_before_cutoff <= 11 }
+    impersonation_p12 is impersonation_complaints { where: months_before_cutoff >= 12 and months_before_cutoff <= 23 }
+  order_by: issuer_id
+}
+
+#" Products named in complaints alleging fraud, latest 12 complete months and the 12 before, per institution.
+query: cmp_products is issuer_products -> {
+  group_by: issuer_id, product_group
+  aggregate: direct_fraud_last_12m, direct_fraud_prior_12m
+  order_by: issuer_id, product_group
+}
+
+#" The three unusual-activity indicators, latest 24 complete months, per institution.
+query: cmp_flags is issuer_monitor -> {
+  where: months_before_cutoff >= 0 and months_before_cutoff <= 23
+  group_by: issuer_id, received_month, reliability, flag_volume, flag_share, flag_peer, volume_z, share_z, peer_rel_growth_pct
+  order_by: issuer_id, received_month
+}
+
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }

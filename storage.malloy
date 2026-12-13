@@ -20,6 +20,9 @@ source: issuer_indicators_t is duckdb.table('docs/issuer_indicators.parquet') ex
   rename: received_month is `month`
 }
 source: issuers_t is duckdb.table('docs/issuers.parquet')
+source: issuer_product_month_t is duckdb.table('docs/issuer_product_month.parquet') extend {
+  rename: received_month is `month`
+}
 source: state_month_population_t is duckdb.table('docs/state_month_population.parquet') extend {
   rename: received_month is `month`
 }
