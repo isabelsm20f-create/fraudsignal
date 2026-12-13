@@ -1,0 +1,14 @@
+[PASS] state rows: 52 rows (…)
+[PASS] states sum to at most the national fraud count: 1,984,862 of 2,600,678 fraud reports have a U.S. state (76%)
+[PASS] state losses (exact dollars): $9.77bn summed over states
+[PASS] payment methods add up to reports with a payment method: 475,905 vs stated 475,905; losses are rounded to $M (10 methods)
+[PASS] age groups add up to reports with an age: 1,177,005 vs stated 1,177,005; 8 age bands
+[PASS] contact methods add up: 1,509,002 vs stated 1,509,002
+[PASS] top-level categories: 29 categories; shares sum to 89.0% (+7% 'Other Misc.' per footnote; remainder unexplained)
+[PASS] subcategories (three years, national, counts only): 297 rows for ['2022', '2023', '2024']; 99 subcategories in 2024 across 31 categories
+      sample (2024, Imposter Scams): Business Imposters 450,104; Family & Friend Imposters 34,377; Government Imposters 265,975; Romance Scams 59,490; Tech Support Scams 69,221
+[PASS] state x category table: 520 rows, columns ['State', 'Category', '# of Reports', 'Percentage'] (top 10 categories per state only)
+[PASS] metro areas: 401 metro areas; columns ['Rank', 'Metropolitan Area', 'Reports per 100K Population', '# of Reports']
+[PASS] DNC state x topic: 573 rows; columns ['Consumer State', 'Topic*', 'Complaints']
+
+11 checks, 0 failed

@@ -1,0 +1,13 @@
+id,agency,title,url,language_verified,status
+ftc_consumidor,FTC,Información para consumidores (Spanish consumer advice),https://consumidor.ftc.gov/,es,verified 2026-12-13: Spanish content
+ftc_alertas,FTC,"Alertas para consumidores (1,208 alerts, newest first)",https://consumidor.ftc.gov/alertas-para-consumidores,es,verified 2026-12-13: Spanish; no RSS feed confirmed
+ftc_reportefraude,FTC,Reporte el fraude,https://reportefraude.ftc.gov/,es,"linked as 'Reporte el fraude' from consumidor.ftc.gov; page content rendered by script, language not verified by fetch"
+ftc_robodeidentidad,FTC,Reporte el robo de identidad,https://www.robodeidentidad.gov/,es,linked as 'Reporte el robo de identidad' from consumidor.ftc.gov; content not verified by fetch
+ftc_romance_es,FTC,Estafas de romance,https://consumidor.ftc.gov/estafas-de-romance,es,link found on consumidor.ftc.gov; page not opened
+ftc_giftcards_es,FTC,Estafas con tarjetas de regalo,https://consumidor.ftc.gov/estafas-con-tarjetas-de-regalo,es,link found on consumidor.ftc.gov; page not opened
+ftc_identity_es,FTC,Robo de identidad,https://consumidor.ftc.gov/robo-de-identidad,es,link found on consumidor.ftc.gov; page not opened
+cfpb_es,CFPB,consumerfinance.gov/es/,https://www.consumerfinance.gov/es/,en,2026-12-13: URL answers but serves English content; do not present as Spanish
+usagov_es,USAGov,usa.gov/es/estafas-fraudes,https://www.usa.gov/es/estafas-fraudes,en,2026-12-13: URL answers but serves English content; do not present as Spanish
+ic3,FBI IC3,IC3 (English only),https://www.ic3.gov/,en,2026-12-13: no Spanish pages or PSAs found
+investor_gov_es,SEC,Investor.gov in Spanish,https://www.investor.gov/additional-resources/spanish,unknown,2026-12-13: refused automated fetch (403); not verified
+fbi_es,FBI,fbi.gov/espanol,https://www.fbi.gov/espanol,unknown,2026-12-13: refused automated fetch (403); not verified

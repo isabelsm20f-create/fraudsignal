@@ -1,0 +1,63 @@
+// radar_storage.malloy — one raw source per Fraud Radar Parquet file (Phase 8), project-relative paths.
+// Built and validated by pipeline/radar/update_radar.py. Columns that collide with Malloy words are renamed.
+
+source: ic3_year_rules_t is duckdb.table('docs/radar/ic3_year_rules.parquet') extend {
+  rename: report_year is `year`
+}
+source: ic3_state_totals_t is duckdb.table('docs/radar/ic3_state_totals.parquet') extend {
+  rename: report_year is `year`
+}
+source: ic3_state_crime_t is duckdb.table('docs/radar/ic3_state_crime.parquet') extend {
+  rename: report_year is `year`
+}
+source: ic3_state_age_t is duckdb.table('docs/radar/ic3_state_age.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_reports_by_year_t is duckdb.table('docs/radar/ftc_reports_by_year.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_categories_t is duckdb.table('docs/radar/ftc_categories.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_subcategories_t is duckdb.table('docs/radar/ftc_subcategories.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_fraud_category_losses_t is duckdb.table('docs/radar/ftc_fraud_category_losses.parquet') extend {
+  rename: report_year is `year`
+  rename: loss_rank is `rank`
+}
+source: ftc_payment_methods_t is duckdb.table('docs/radar/ftc_payment_methods.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_contact_methods_t is duckdb.table('docs/radar/ftc_contact_methods.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_age_t is duckdb.table('docs/radar/ftc_age.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_state_fraud_t is duckdb.table('docs/radar/ftc_state_fraud.parquet') extend {
+  rename: report_year is `year`
+}
+source: ftc_state_rankings_t is duckdb.table('docs/radar/ftc_state_rankings.parquet') extend {
+  rename: report_year is `year`
+  rename: state_rank is `rank`
+}
+source: ftc_state_top_categories_t is duckdb.table('docs/radar/ftc_state_top_categories.parquet') extend {
+  rename: report_year is `year`
+}
+source: alerts_t is duckdb.table('docs/radar/alerts.parquet') extend {
+  rename: source_id is `source`
+}
+source: scam_family_xwalk_t is duckdb.table('docs/radar/scam_family_xwalk.parquet') extend {
+  rename: source_id is `source`
+}
+source: labels_i18n_t is duckdb.table('docs/radar/labels_i18n.parquet') extend {
+  rename: label_key is `key`
+  rename: label_domain is `domain`
+}
+source: radar_state_population_t is duckdb.table('docs/state_population.parquet') extend {
+  rename: pop_year is `year`
+}
+source: ic3_record_flags_t is duckdb.table('docs/radar/ic3_record_flags.parquet') extend {
+  rename: report_year is `year`
+}

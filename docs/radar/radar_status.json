@@ -1,0 +1,858 @@
+{
+ "annual": {
+  "run_at": "2026-12-13T20:46:42Z",
+  "offline": true,
+  "ic3_years": {
+   "2016": "rebuild from cache",
+   "2017": "rebuild from cache",
+   "2018": "rebuild from cache",
+   "2019": "rebuild from cache",
+   "2020": "rebuild from cache",
+   "2021": "rebuild from cache",
+   "2022": "rebuild from cache",
+   "2023": "rebuild from cache",
+   "2024": "rebuild from cache",
+   "2025": "rebuild from cache"
+  },
+  "ic3_notes": [
+   "2017 MP: not listed in the PDF count table",
+   "2018 MP: not listed in the PDF count table",
+   "2019 MP: not listed in the PDF count table"
+  ],
+  "ic3_page_audits": {
+   "2016": {
+    "checked": "2026-12-13T20:42:35Z",
+    "changed_values": 0
+   }
+  },
+  "ic3_revisions_this_run": 0,
+  "needs_review": [],
+  "ic3_pdf_sha256": {
+   "2016": "87c36da0b065ef7a631f5562417733b189668dcf5f7f52527ee91bb523c3290f",
+   "2017": "6d3c2acb352d9af26c49e9067ce204b81efea597cfe91219bef14912c951fe73",
+   "2018": "eb863e38e87fd9cd987cf7574045610a796edd3ad552c9266001ad7e5359b5c5",
+   "2019": "02bdd347f5613f91e41c4e02ebf28d1e5b7c188c16dde6ec44264f8c38807f48",
+   "2020": "cad0b75505847a4792a67bb33ece21ec9c7bd21395ca6b158095d92772e01637",
+   "2021": "4f88a1777463b20a299c4383cae71982a88f75719bb999b5b0ca0d1ff966c8f7",
+   "2022": "15e3f13fe1419e94f60a44ba018f6f02f96219a0583c724554c9e79cacef96a4",
+   "2023": "59ecd914a72db57e57838ac67224dfe43e73b24765910339d75d010b63972301",
+   "2024": "ba494b0a1bd991c722cf65619eb518329175b898fb508e8c84fc7dd12e07cac0",
+   "2025": "7d1fe453237654d2edcf89b0dd6b8b4b2e633fc1d5d5cfbd7dad5f7c1604a0a2"
+  },
+  "ftc_release_check": null,
+  "ftc_editions": [
+   "2021",
+   "2022",
+   "2023",
+   "2024"
+  ],
+  "ftc_dataset": {
+   "editions": "2021-2024",
+   "latest_data_year": 2024,
+   "retrieved": "2026-12-13",
+   "update_method": "manual (FTC refuses automated access)",
+   "statement": "FTC Consumer Sentinel Data Book 2021-2024 (latest data year 2024), copies retrieved 2026-12-13. Updated by hand when FTC publishes a new edition."
+  },
+  "rows": {
+   "ic3_state_totals": 570,
+   "ic3_state_crime": 19323,
+   "ic3_state_age": 3420,
+   "ic3_revisions": 0,
+   "ftc_reports_by_year": 89,
+   "ftc_categories": 372,
+   "ftc_subcategories": 1293,
+   "ftc_fraud_category_losses": 40,
+   "ftc_contact_methods": 32,
+   "ftc_payment_methods": 40,
+   "ftc_age": 32,
+   "ftc_amount_lost": 44,
+   "ftc_state_fraud": 208,
+   "ftc_state_rankings": 400,
+   "ftc_state_top_categories": 2082,
+   "ftc_msa": 3148,
+   "ftc_identity_theft_types": 120,
+   "ftc_contributors": 72,
+   "ftc_denominators": 36,
+   "ic3_year_rules": 10,
+   "ic3_record_flags": 1,
+   "scam_family_xwalk": 236,
+   "labels_i18n": 67,
+   "spanish_resources": 12
+  },
+  "checks": [
+   {
+    "id": "I1.2016",
+    "name": "IC3 2016: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2016",
+    "name": "IC3 2016: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2017",
+    "name": "IC3 2017: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2017",
+    "name": "IC3 2017: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2018",
+    "name": "IC3 2018: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2018",
+    "name": "IC3 2018: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2019",
+    "name": "IC3 2019: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2019",
+    "name": "IC3 2019: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2020",
+    "name": "IC3 2020: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2020",
+    "name": "IC3 2020: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2021",
+    "name": "IC3 2021: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2021",
+    "name": "IC3 2021: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2022",
+    "name": "IC3 2022: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2022",
+    "name": "IC3 2022: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2023",
+    "name": "IC3 2023: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2023",
+    "name": "IC3 2023: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2024",
+    "name": "IC3 2024: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2024",
+    "name": "IC3 2024: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I1.2025",
+    "name": "IC3 2025: all 57 locations have a state page and a PDF row",
+    "level": "fail",
+    "passed": true,
+    "detail": "totals 57, crime pages 57, missing []"
+   },
+   {
+    "id": "I1a.2025",
+    "name": "IC3 2025: age table present for every location",
+    "level": "info",
+    "passed": true,
+    "detail": "57 locations"
+   },
+   {
+    "id": "I2.2016",
+    "name": "IC3 2016: total count unit is 'victims' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['victims']"
+   },
+   {
+    "id": "I2.2017",
+    "name": "IC3 2017: total count unit is 'victims' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['victims']"
+   },
+   {
+    "id": "I2.2018",
+    "name": "IC3 2018: total count unit is 'victims' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['victims']"
+   },
+   {
+    "id": "I2.2019",
+    "name": "IC3 2019: total count unit is 'victims' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['victims']"
+   },
+   {
+    "id": "I2.2020",
+    "name": "IC3 2020: total count unit is 'victims' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['victims']"
+   },
+   {
+    "id": "I2.2021",
+    "name": "IC3 2021: total count unit is 'victims' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['victims']"
+   },
+   {
+    "id": "I2.2022",
+    "name": "IC3 2022: total count unit is 'victims' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['victims']"
+   },
+   {
+    "id": "I2.2023",
+    "name": "IC3 2023: total count unit is 'complaints' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['complaints']"
+   },
+   {
+    "id": "I2.2024",
+    "name": "IC3 2024: total count unit is 'complaints' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['complaints']"
+   },
+   {
+    "id": "I2.2025",
+    "name": "IC3 2025: total count unit is 'complaints' as documented",
+    "level": "fail",
+    "passed": true,
+    "detail": "found ['complaints']"
+   },
+   {
+    "id": "I3.2016.count_rank",
+    "name": "IC3 2016: count_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2016.loss_rank",
+    "name": "IC3 2016: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2017.count_rank",
+    "name": "IC3 2017: count_rank runs 1..56 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2017.loss_rank",
+    "name": "IC3 2017: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2018.count_rank",
+    "name": "IC3 2018: count_rank runs 1..56 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2018.loss_rank",
+    "name": "IC3 2018: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2019.count_rank",
+    "name": "IC3 2019: count_rank runs 1..56 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2019.loss_rank",
+    "name": "IC3 2019: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2020.count_rank",
+    "name": "IC3 2020: count_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2020.loss_rank",
+    "name": "IC3 2020: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2021.count_rank",
+    "name": "IC3 2021: count_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2021.loss_rank",
+    "name": "IC3 2021: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2022.count_rank",
+    "name": "IC3 2022: count_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2022.loss_rank",
+    "name": "IC3 2022: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2023.count_rank",
+    "name": "IC3 2023: count_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2023.loss_rank",
+    "name": "IC3 2023: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2024.count_rank",
+    "name": "IC3 2024: count_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2024.loss_rank",
+    "name": "IC3 2024: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2025.count_rank",
+    "name": "IC3 2025: count_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I3.2025.loss_rank",
+    "name": "IC3 2025: loss_rank runs 1..57 without gaps",
+    "level": "fail",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "id": "I4",
+    "name": "IC3: locations absent from a PDF state table are kept as missing (not zero)",
+    "level": "info",
+    "passed": true,
+    "detail": "2017 MP reported_count; 2018 MP reported_count; 2019 MP reported_count"
+   },
+   {
+    "id": "I5",
+    "name": "IC3: every crime-type and descriptor row has a victim count and loss",
+    "level": "fail",
+    "passed": true,
+    "detail": "0 empty cells"
+   },
+   {
+    "id": "I6",
+    "name": "IC3: within a year, no label is both a crime type and a descriptor",
+    "level": "fail",
+    "passed": true,
+    "detail": "[]"
+   },
+   {
+    "id": "I6a",
+    "name": "IC3: labels that changed role between years (crime type in some years, descriptor in others)",
+    "level": "info",
+    "passed": true,
+    "detail": "['Crimes Against Children']"
+   },
+   {
+    "id": "I7.2016",
+    "name": "IC3 2016: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.333, losses 1.281; 0/57 locations match exactly; largest loss gap NY: crime types $163,987,145 vs published $106,225,695; rule: not stated"
+   },
+   {
+    "id": "I7.2017",
+    "name": "IC3 2017: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.276, losses 1.245; 0/57 locations match exactly; largest loss gap CA: crime types $263,496,381 vs published $214,217,307; rule: not stated"
+   },
+   {
+    "id": "I7.2018",
+    "name": "IC3 2018: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.314, losses 1.271; 0/57 locations match exactly; largest loss gap CA: crime types $577,725,699 vs published $450,482,128; rule: multiple allowed"
+   },
+   {
+    "id": "I7.2019",
+    "name": "IC3 2019: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.210, losses 1.282; 0/57 locations match exactly; largest loss gap CA: crime types $752,749,490 vs published $573,624,151; rule: multiple allowed"
+   },
+   {
+    "id": "I7.2020",
+    "name": "IC3 2020: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.067, losses 1.207; 0/57 locations match exactly; largest loss gap CA: crime types $755,150,802 vs published $621,452,320; rule: multiple allowed"
+   },
+   {
+    "id": "I7.2021",
+    "name": "IC3 2021: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.071, losses 1.134; 0/57 locations match exactly; largest loss gap CA: crime types $1,389,365,768 vs published $1,227,989,139; rule: multiple allowed"
+   },
+   {
+    "id": "I7.2022",
+    "name": "IC3 2022: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.079, losses 1.067; 0/57 locations match exactly; largest loss gap CA: crime types $2,127,626,551 vs published $2,012,806,866; rule: multiple allowed"
+   },
+   {
+    "id": "I7.2023",
+    "name": "IC3 2023: crime types overlap or rule unstated; sums are not used as totals",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 0.910, losses 0.999; 1/57 locations match exactly; largest loss gap CA: crime types $2,156,755,382 vs published $2,159,454,513; rule: not stated"
+   },
+   {
+    "id": "I7.2024",
+    "name": "IC3 2024: one crime type per complaint, so crime types add up to the reported total (\u00b11%)",
+    "level": "fail",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.000, losses 1.033; 18/57 locations match exactly; largest loss gap OR: crime types $586,250,124 vs published $144,160,344; rule: one per complaint"
+   },
+   {
+    "id": "I7b.2024",
+    "name": "IC3 2024: crime-type losses vs published loss per location (source inconsistencies recorded)",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.000, losses 1.033; 18/57 locations match exactly; largest loss gap OR: crime types $586,250,124 vs published $144,160,344; rule: one per complaint"
+   },
+   {
+    "id": "I7.2025",
+    "name": "IC3 2025: one crime type per complaint, so crime types add up to the reported total (\u00b11%)",
+    "level": "fail",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.000, losses 1.000; 25/57 locations match exactly; largest loss gap NH: crime types $58,676,081 vs published $59,283,023; rule: one per complaint"
+   },
+   {
+    "id": "I7b.2025",
+    "name": "IC3 2025: crime-type losses vs published loss per location (source inconsistencies recorded)",
+    "level": "info",
+    "passed": true,
+    "detail": "crime-type sum / reported total: counts 1.000, losses 1.000; 25/57 locations match exactly; largest loss gap NH: crime types $58,676,081 vs published $59,283,023; rule: one per complaint"
+   },
+   {
+    "id": "I10.2024",
+    "name": "IC3 2024: every location whose crime-type losses differ >5% from the published loss is flagged",
+    "level": "fail",
+    "passed": true,
+    "detail": "inconsistent: ['OR']; unflagged: none"
+   },
+   {
+    "id": "I12.2024",
+    "name": "IC3 2024: flags whose inconsistency no longer appears in the data (review; never lifted automatically)",
+    "level": "info",
+    "passed": true,
+    "detail": "none"
+   },
+   {
+    "id": "I10.2025",
+    "name": "IC3 2025: every location whose crime-type losses differ >5% from the published loss is flagged",
+    "level": "fail",
+    "passed": true,
+    "detail": "inconsistent: none; unflagged: none"
+   },
+   {
+    "id": "I12.2025",
+    "name": "IC3 2025: flags whose inconsistency no longer appears in the data (review; never lifted automatically)",
+    "level": "info",
+    "passed": true,
+    "detail": "none"
+   },
+   {
+    "id": "I11",
+    "name": "IC3: flagged values are kept (not deleted or edited) and marked not comparable",
+    "level": "info",
+    "passed": true,
+    "detail": "29 rows with loss_comparable = false: 2024 OR *"
+   },
+   {
+    "id": "I8.2016",
+    "name": "IC3 2016: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 88.8% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2017",
+    "name": "IC3 2017: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 77.2% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2018",
+    "name": "IC3 2018: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 73.4% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2019",
+    "name": "IC3 2019: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 72.3% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2020",
+    "name": "IC3 2020: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 78.5% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2021",
+    "name": "IC3 2021: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 79.0% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2022",
+    "name": "IC3 2022: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 79.2% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2023",
+    "name": "IC3 2023: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 69.9% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2024",
+    "name": "IC3 2024: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 71.9% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I8.2025",
+    "name": "IC3 2025: age-band counts (age optional) do not exceed reported totals",
+    "level": "info",
+    "passed": true,
+    "detail": "age-band sum is 79.0% of reported total; above total in 0 locations []"
+   },
+   {
+    "id": "I9",
+    "name": "IC3: label changes between years recorded",
+    "level": "info",
+    "passed": true,
+    "detail": "2017: +['Denial of Service/TDos', 'Lottery/Sweepstakes/Inheritance', 'Malware/Scareware/Virus', 'Overpayment', 'Spoofing'] -['419/Overpayment', 'Auction', 'Denial of Service', 'Lottery/Sweepstakes', 'Malware/Scareware', 'Virus'] | 2018: +[] -['Criminal Forums'] | 2019: +['Criminal Forums'] -[] | 2021: +['Computer Intrusion', 'Terrorism/Threats of Violence'] -['Charity', 'Criminal Forums', 'Hacktivist', 'Harassment/Threats of Violence', 'Misrepresentation', 'Terrorism'] | 2022: +['BEC', 'Botnet', 'Confidence/Romance', 'Credit Card/Check Fraud', 'Cryptocurrency', 'Cryptocurrency Wallet', 'Data Breach', 'Harassment/Stalking', 'Malware', 'NCDF', 'NTOC', 'Phishing', 'Real Estate', 'SIM Swap', 'Threats of Violence'] -['BEC/EAC', 'Civil Matter', 'Computer Intrusion', 'Confidence Fraud/Romance', 'Corporate Data Breach', 'Credit Card Fraud', 'Denial of Service/TDos', 'Gambling', 'Health Care Related', 'Malware/Scareware/Virus', 'Phishing/Vishing/Smishing/Pharming', 'Re-shipping', 'Real Estate/Rental', 'Social Media', 'Terrorism/Threats of Violence', 'Virtual Currency'] | 2023: +['Phishing/Spoofing'] -['NCDF', 'NTOC', 'Phishing', 'Spoofing'] | 2025: +['AI Related', 'Charity'] -[]"
+   },
+   {
+    "id": "F1",
+    "name": "FTC: report types overlap (fraud + identity theft + other >= total, never below); types never summed",
+    "level": "fail",
+    "passed": true,
+    "detail": "89 rows; 2015+ excess over the stated total 0.07% to 1.20%; FTC: 'Certain categories are comprised of subcategories that fall in both' report types"
+   },
+   {
+    "id": "F2",
+    "name": "FTC: totals for the same year in different editions (revisions recorded)",
+    "level": "info",
+    "passed": true,
+    "detail": "6 years revised: 2019: [3428818.0, 3485342.0, 3485938.0]; 2020: [4865023.0, 5020178.0, 5156880.0, 5165295.0]; 2021: [5737265.0, 5964830.0, 6122341.0, 6136404.0]; 2022: [5150368.0, 5300157.0, 5317751.0]; 2023: [5392028.0, 5548815.0]"
+   },
+   {
+    "id": "F3",
+    "name": "FTC: category percentages match counts / total reports (\u00b10.6 points, rounding)",
+    "level": "fail",
+    "passed": true,
+    "detail": "0 rows off"
+   },
+   {
+    "id": "F4",
+    "name": "FTC: categories are not mutually exclusive (sums recorded; shares never summed)",
+    "level": "info",
+    "passed": true,
+    "detail": "2021: ranked categories 107.9%, all subcategories 108.6%; 2022: ranked categories 106.8%, all subcategories 107.6%; 2023: ranked categories 106.2%, all subcategories 107.0%; 2024: ranked categories 105.3%, all subcategories 105.9%"
+   },
+   {
+    "id": "F5.2021",
+    "name": "FTC 2021: every state row maps to a known location",
+    "level": "fail",
+    "passed": true,
+    "detail": "52 rows, unmapped []"
+   },
+   {
+    "id": "F5.2022",
+    "name": "FTC 2022: every state row maps to a known location",
+    "level": "fail",
+    "passed": true,
+    "detail": "52 rows, unmapped []"
+   },
+   {
+    "id": "F5.2023",
+    "name": "FTC 2023: every state row maps to a known location",
+    "level": "fail",
+    "passed": true,
+    "detail": "52 rows, unmapped []"
+   },
+   {
+    "id": "F5.2024",
+    "name": "FTC 2024: every state row maps to a known location",
+    "level": "fail",
+    "passed": true,
+    "detail": "52 rows, unmapped []"
+   },
+   {
+    "id": "F6.2021",
+    "name": "FTC 2021: age bands add up to the stated number of reports with an age",
+    "level": "fail",
+    "passed": true,
+    "detail": "bands 1,320,170 vs stated 1320170.0"
+   },
+   {
+    "id": "F6.2022",
+    "name": "FTC 2022: age bands add up to the stated number of reports with an age",
+    "level": "fail",
+    "passed": true,
+    "detail": "bands 1,123,951 vs stated 1123951.0"
+   },
+   {
+    "id": "F6.2023",
+    "name": "FTC 2023: age bands add up to the stated number of reports with an age",
+    "level": "fail",
+    "passed": true,
+    "detail": "bands 1,124,352 vs stated 1124352.0"
+   },
+   {
+    "id": "F6.2024",
+    "name": "FTC 2024: age bands add up to the stated number of reports with an age",
+    "level": "fail",
+    "passed": true,
+    "detail": "bands 1,177,005 vs stated 1177005.0"
+   },
+   {
+    "id": "F7",
+    "name": "FTC: share of fraud reports that include each breakdown (recorded)",
+    "level": "info",
+    "passed": true,
+    "detail": "2021: payment method known for 16% of fraud reports, age for 47%; 2022: payment method known for 19% of fraud reports, age for 47%; 2023: payment method known for 18% of fraud reports, age for 44%; 2024: payment method known for 18% of fraud reports, age for 45%"
+   },
+   {
+    "id": "F8",
+    "name": "FTC: data are a dated historical set (manual editions; automated access refused)",
+    "level": "info",
+    "passed": true,
+    "detail": "Data Book editions 2021-2024, newest data year 2024; ftc.gov refuses automated access (403 from the development machine and from GitHub Actions, 13 Dec 2026)"
+   },
+   {
+    "id": "R1",
+    "name": "Crosswalk: each source label is mapped exactly once",
+    "level": "fail",
+    "passed": true,
+    "detail": "[]"
+   },
+   {
+    "id": "R2",
+    "name": "Crosswalk: every IC3 crime type/descriptor and FTC category/subcategory in the data is mapped",
+    "level": "fail",
+    "passed": true,
+    "detail": "226 labels; unmapped []"
+   },
+   {
+    "id": "R3",
+    "name": "Crosswalk: every family has English and Spanish labels",
+    "level": "fail",
+    "passed": true,
+    "detail": "[]"
+   },
+   {
+    "id": "R4",
+    "name": "Crosswalk: phishing, extortion and ransomware are separate families, each with its own IC3 label",
+    "level": "fail",
+    "passed": true,
+    "detail": "{'phishing': ['Phishing', 'Phishing/Spoofing', 'Phishing/Vishing/Smishing/Pharming', 'Spoofing'], 'extortion': ['Extortion'], 'ransomware': ['Ransomware']}"
+   },
+   {
+    "id": "R5",
+    "name": "Crosswalk: IC3 descriptors are facets, never scam families",
+    "level": "fail",
+    "passed": true,
+    "detail": "6 descriptors"
+   },
+   {
+    "id": "R6",
+    "name": "Crosswalk: CFPB categories map only to broad families (no specific scam type inferred)",
+    "level": "fail",
+    "passed": true,
+    "detail": "10 CFPB rows"
+   },
+   {
+    "id": "R7",
+    "name": "Crosswalk: match quality recorded for every row",
+    "level": "fail",
+    "passed": true,
+    "detail": "{'close': 31, 'exact': 36, 'not_comparable': 114, 'partial': 42, 'facet': 6, 'broad': 7}"
+   },
+   {
+    "id": "R8",
+    "name": "Labels: every key has English and Spanish text",
+    "level": "fail",
+    "passed": true,
+    "detail": "[]"
+   }
+  ],
+  "promoted": true
+ },
+ "alerts": {
+  "run_at": "2026-12-13T20:15:08Z",
+  "backfill": true,
+  "sources": {
+   "fbi_ic3_psa": {
+    "status": "ok",
+    "items": 455,
+    "seconds": 77.6
+   },
+   "sec_investor_gov": {
+    "status": "blocked",
+    "detail": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins?field_news_type_target_id=46&page=0: HTTP 403"
+   },
+   "ftc_consumer_alerts": {
+    "status": "blocked",
+    "detail": "https://www.consumer.ftc.gov/blog/gd-rss.xml: HTTP 403"
+   }
+  },
+  "added": 249,
+  "total": 428,
+  "checks": [
+   {
+    "id": "A1",
+    "name": "Alerts: no duplicate (source, url)",
+    "level": "fail",
+    "passed": true,
+    "detail": "428 items, 0 duplicates"
+   },
+   {
+    "id": "A2",
+    "name": "Alerts: every item has a title, an official URL and a date",
+    "level": "fail",
+    "passed": true,
+    "detail": "0 without date"
+   },
+   {
+    "id": "A3",
+    "name": "Alerts: archive never shrinks",
+    "level": "fail",
+    "passed": true,
+    "detail": "179 -> 428"
+   }
+  ]
+ }
+}

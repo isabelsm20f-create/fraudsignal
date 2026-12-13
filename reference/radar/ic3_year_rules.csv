@@ -1,0 +1,11 @@
+year,count_unit,crime_type_rule,crime_types_additive,rule_evidence
+2016,victims,not stated,false,"2016 report: no statement on crime types per complaint; state table header 'Victims'"
+2017,victims,not stated,false,"2017 report: no statement on crime types per complaint; state table header 'Victims'"
+2018,victims,multiple allowed,false,"2018 report, data notes: 'One complaint may have multiple crime types.'"
+2019,victims,multiple allowed,false,"2019 report, data notes: 'One complaint may have multiple crime types.'"
+2020,victims,multiple allowed,false,"2020 report, data notes: 'One complaint may have multiple crime types.'"
+2021,victims,multiple allowed,false,"2021 report, data notes: 'One complaint may have multiple crime types.'"
+2022,victims,multiple allowed,false,"2022 report, data notes: 'One complaint may have multiple crime types.'"
+2023,complaints,not stated,false,"2023 report, Appendix B: analysts 'apply a crime type'; no explicit one-per-complaint rule"
+2024,complaints,one per complaint,true,"2024 report, data notes: 'Each complaint will only have one crime type.'"
+2025,complaints,one per complaint,true,"2025 report, Appendix C: 'Each complaint will only have one crime type.'"

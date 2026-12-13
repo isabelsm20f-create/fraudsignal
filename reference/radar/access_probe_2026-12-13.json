@@ -1,0 +1,99 @@
+{
+  "probed_at": "2026-12-13T20:28:04Z",
+  "user_agent": "FraudSignal/0.8 (+https://github.com/isabelsm20f-create/fraudsignal; open-source research project)",
+  "results": [
+    {
+      "name": "ftc_robots",
+      "url": "https://www.ftc.gov/robots.txt",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.2
+    },
+    {
+      "name": "ftc_databook_page_2024",
+      "url": "https://www.ftc.gov/reports/consumer-sentinel-network-data-book-2024",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.0
+    },
+    {
+      "name": "ftc_databook_page_2025",
+      "url": "https://www.ftc.gov/reports/consumer-sentinel-network-data-book-2025",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.0
+    },
+    {
+      "name": "ftc_databook_pdf_2024",
+      "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/csn-annual-data-book-2024.pdf",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.0
+    },
+    {
+      "name": "consumer_ftc_robots",
+      "url": "https://consumer.ftc.gov/robots.txt",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.1
+    },
+    {
+      "name": "ftc_consumer_alerts_rss",
+      "url": "https://www.consumer.ftc.gov/blog/gd-rss.xml",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.1
+    },
+    {
+      "name": "ftc_consumer_alerts_page",
+      "url": "https://consumer.ftc.gov/consumer-alerts",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.1
+    },
+    {
+      "name": "ftc_alertas_es_page",
+      "url": "https://consumidor.ftc.gov/alertas-para-consumidores",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.1
+    },
+    {
+      "name": "investor_gov_alerts_page",
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.1
+    },
+    {
+      "name": "ftc_databook_zip_2021",
+      "url": "https://www.ftc.gov/system/files/ftc_gov/data/Consumer%20Sentinel%20Network%20Data%20Book%202021%20Zip%20Archive.zip",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.1
+    },
+    {
+      "name": "ftc_databook_zip_2022",
+      "url": "https://www.ftc.gov/system/files/ftc_gov/documents/CSN-databook-2022-CSVs.zip",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.1
+    },
+    {
+      "name": "ftc_databook_zip_2023",
+      "url": "https://www.ftc.gov/system/files/ftc_gov/data/CSN-Data%20Book-2023.zip",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.0
+    },
+    {
+      "name": "ftc_databook_zip_2024",
+      "url": "https://www.ftc.gov/system/files/ftc_gov/data/csn-data-book-2024-csv.zip",
+      "http": 403,
+      "error": "Forbidden",
+      "seconds": 0.0
+    }
+  ],
+  "run": "https://github.com/isabelsm20f-create/fraudsignal/actions/runs/49159667767",
+  "runner": "GitHub Actions ubuntu-24.04"
+}

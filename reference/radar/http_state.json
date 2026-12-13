@@ -1,0 +1,72 @@
+{
+ "https://www.ic3.gov/AnnualReport/Reports/2016_IC3Report.pdf": {
+  "bytes": 2169220,
+  "checked": "2026-12-13T19:49:26Z",
+  "etag": "\"1d2fc01ddb60304\"",
+  "last_modified": "Thu, 13 Jul 2017 18:00:09 GMT",
+  "sha256": "87c36da0b065ef7a631f5562417733b189668dcf5f7f52527ee91bb523c3290f"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2017_IC3Report.pdf": {
+  "bytes": 2554515,
+  "checked": "2026-12-13T19:49:29Z",
+  "etag": "\"1d3ec50bcb94113\"",
+  "last_modified": "Tue, 15 May 2018 13:29:23 GMT",
+  "sha256": "6d3c2acb352d9af26c49e9067ce204b81efea597cfe91219bef14912c951fe73"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2018_IC3Report.pdf": {
+  "bytes": 1910706,
+  "checked": "2026-12-13T19:49:32Z",
+  "etag": "\"1d5996110d16932\"",
+  "last_modified": "Tue, 12 Nov 2019 13:57:05 GMT",
+  "sha256": "eb863e38e87fd9cd987cf7574045610a796edd3ad552c9266001ad7e5359b5c5"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2019_IC3Report.pdf": {
+  "bytes": 3014054,
+  "checked": "2026-12-13T19:49:36Z",
+  "etag": "\"1d5e04527225b26\"",
+  "last_modified": "Mon, 10 Feb 2020 19:06:09 GMT",
+  "sha256": "02bdd347f5613f91e41c4e02ebf28d1e5b7c188c16dde6ec44264f8c38807f48"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2020_IC3Report.pdf": {
+  "bytes": 2716421,
+  "checked": "2026-12-13T19:49:39Z",
+  "etag": "\"1d71a9101be1f85\"",
+  "last_modified": "Tue, 16 Mar 2021 18:20:13 GMT",
+  "sha256": "cad0b75505847a4792a67bb33ece21ec9c7bd21395ca6b158095d92772e01637"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2021_IC3Report.pdf": {
+  "bytes": 1341148,
+  "checked": "2026-12-13T19:49:42Z",
+  "etag": "\"1d8485ee8e254dc\"",
+  "last_modified": "Mon, 04 Apr 2022 20:02:28 GMT",
+  "sha256": "4f88a1777463b20a299c4383cae71982a88f75719bb999b5b0ca0d1ff966c8f7"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2022_IC3Report.pdf": {
+  "bytes": 1836221,
+  "checked": "2026-12-13T19:49:45Z",
+  "etag": "\"1d98da24edaa13d\"",
+  "last_modified": "Tue, 23 May 2023 18:13:43 GMT",
+  "sha256": "15e3f13fe1419e94f60a44ba018f6f02f96219a0583c724554c9e79cacef96a4"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2023_IC3Report.pdf": {
+  "bytes": 2015578,
+  "checked": "2026-12-13T19:49:48Z",
+  "etag": "\"1da7ec0684d25da\"",
+  "last_modified": "Mon, 25 Mar 2024 14:26:21 GMT",
+  "sha256": "59ecd914a72db57e57838ac67224dfe43e73b24765910339d75d010b63972301"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf": {
+  "bytes": 3049659,
+  "checked": "2026-12-13T19:49:52Z",
+  "etag": "\"1dbc34c119513bb\"",
+  "last_modified": "Mon, 12 May 2025 14:42:22 GMT",
+  "sha256": "ba494b0a1bd991c722cf65619eb518329175b898fb508e8c84fc7dd12e07cac0"
+ },
+ "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf": {
+  "bytes": 3362954,
+  "checked": "2026-12-13T19:49:55Z",
+  "etag": "\"1dccdd7a788690a\"",
+  "last_modified": "Thu, 16 Apr 2026 19:31:43 GMT",
+  "sha256": "7d1fe453237654d2edcf89b0dd6b8b4b2e633fc1d5d5cfbd7dad5f7c1604a0a2"
+ }
+}

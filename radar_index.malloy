@@ -1,0 +1,4 @@
+##" Fraud Radar (Phase 8, in development): FBI IC3 and FTC Consumer Sentinel annual statistics and official scam warnings. Counts are reports made to each agency — allegations, not verified crimes — and different agencies' counts are never added together.
+## dataset { title="FraudSignal Fraud Radar" }
+import { ic3_states, ic3_crime, ic3_age, ic3_year_rules, ic3_record_flags, ftc_reports, ftc_categories, ftc_subcategories, ftc_category_losses, ftc_payment, ftc_contact, ftc_age, ftc_states, ftc_state_top_categories, state_side_by_side, radar_alerts, scam_family_xwalk, radar_labels } from "radar.malloy"
+export { ic3_states, ic3_crime, ic3_age, ic3_year_rules, ic3_record_flags, ftc_reports, ftc_categories, ftc_subcategories, ftc_category_losses, ftc_payment, ftc_contact, ftc_age, ftc_states, ftc_state_top_categories, state_side_by_side, radar_alerts, scam_family_xwalk, radar_labels }

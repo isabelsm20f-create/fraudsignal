@@ -1,0 +1,237 @@
+source,source_level,source_label,scam_family,match_quality,facet,note
+fbi_ic3,crime_type,419/Overpayment,advance_fee,close,,2016 label; later split into Overpayment
+fbi_ic3,crime_type,Advanced Fee,advance_fee,exact,,
+fbi_ic3,crime_type,Auction,online_shopping,close,,2016 only
+fbi_ic3,crime_type,BEC,bec,exact,,
+fbi_ic3,crime_type,BEC/EAC,bec,exact,,
+fbi_ic3,crime_type,Botnet,cyber_intrusion,close,,
+fbi_ic3,crime_type,Charity,charity,exact,,
+fbi_ic3,crime_type,Civil Matter,not_scam,not_comparable,,"civil dispute, not a crime type"
+fbi_ic3,crime_type,Computer Intrusion,cyber_intrusion,exact,,
+fbi_ic3,crime_type,Confidence Fraud/Romance,romance,close,,IC3 groups confidence fraud with romance scams
+fbi_ic3,crime_type,Confidence/Romance,romance,close,,renamed from Confidence Fraud/Romance in 2022
+fbi_ic3,crime_type,Corporate Data Breach,data_breach,exact,,
+fbi_ic3,crime_type,Credit Card Fraud,account_compromise,close,,
+fbi_ic3,crime_type,Credit Card/Check Fraud,account_compromise,close,,
+fbi_ic3,crime_type,Crimes Against Children,not_scam,not_comparable,,not a scam
+fbi_ic3,crime_type,Criminal Forums,other,not_comparable,,
+fbi_ic3,crime_type,Data Breach,data_breach,exact,,
+fbi_ic3,crime_type,Denial of Service,cyber_intrusion,close,,
+fbi_ic3,crime_type,Denial of Service/TDos,cyber_intrusion,close,,
+fbi_ic3,crime_type,Employment,jobs_business,close,,job scams
+fbi_ic3,crime_type,Extortion,extortion,exact,,kept separate from ransomware and phishing
+fbi_ic3,crime_type,Gambling,other,partial,,
+fbi_ic3,crime_type,Government Impersonation,impersonation,close,,government impersonators only
+fbi_ic3,crime_type,Hacktivist,cyber_intrusion,close,,
+fbi_ic3,crime_type,Harassment/Stalking,not_scam,not_comparable,,not a scam
+fbi_ic3,crime_type,Harassment/Threats of Violence,not_scam,not_comparable,,not a scam
+fbi_ic3,crime_type,Health Care Related,other,partial,,
+fbi_ic3,crime_type,IPR/Copyright and Counterfeit,other,partial,,
+fbi_ic3,crime_type,Identity Theft,identity_theft,exact,,
+fbi_ic3,crime_type,Investment,investment,exact,,
+fbi_ic3,crime_type,Lottery/Sweepstakes,prizes_lottery,close,,
+fbi_ic3,crime_type,Lottery/Sweepstakes/Inheritance,prizes_lottery,close,,includes inheritance scams
+fbi_ic3,crime_type,Malware,malware,exact,,
+fbi_ic3,crime_type,Malware/Scareware,malware,close,,
+fbi_ic3,crime_type,Malware/Scareware/Virus,malware,close,,
+fbi_ic3,crime_type,Misrepresentation,other,partial,,
+fbi_ic3,crime_type,NCDF,other,not_comparable,,2022 state pages only; acronym not defined in the 2022 report (14 victims nationally)
+fbi_ic3,crime_type,NTOC,other,not_comparable,,2022 state pages only; acronym not defined in the 2022 report (3 victims nationally)
+fbi_ic3,crime_type,No Lead Value,not_scam,not_comparable,,IC3: complaint without enough information
+fbi_ic3,crime_type,Non-payment/Non-Delivery,online_shopping,close,,"goods paid for and not delivered, or delivered and not paid"
+fbi_ic3,crime_type,Other,other,not_comparable,,
+fbi_ic3,crime_type,Overpayment,advance_fee,close,,
+fbi_ic3,crime_type,Personal Data Breach,data_breach,close,,the victim's own data exposed
+fbi_ic3,crime_type,Phishing,phishing,exact,,
+fbi_ic3,crime_type,Phishing/Spoofing,phishing,close,,spoofing merged in from 2020
+fbi_ic3,crime_type,Phishing/Vishing/Smishing/Pharming,phishing,exact,,
+fbi_ic3,crime_type,Ransomware,ransomware,exact,,kept separate from extortion
+fbi_ic3,crime_type,Re-shipping,jobs_business,partial,,"reshipping mule schemes, often recruited as jobs"
+fbi_ic3,crime_type,Real Estate,real_estate,exact,,
+fbi_ic3,crime_type,Real Estate/Rental,real_estate,exact,,
+fbi_ic3,crime_type,SIM Swap,account_compromise,close,,
+fbi_ic3,crime_type,Spoofing,phishing,close,,separate label 2017-2019
+fbi_ic3,crime_type,Tech Support,tech_support,exact,,
+fbi_ic3,crime_type,Terrorism,not_scam,not_comparable,,not a scam
+fbi_ic3,crime_type,Terrorism/Threats of Violence,not_scam,not_comparable,,not a scam
+fbi_ic3,crime_type,Threats of Violence,not_scam,not_comparable,,not a scam
+fbi_ic3,crime_type,Virus,malware,close,,
+fbi_ic3,descriptor,AI Related,,facet,ai_related,overlaps crime types; never summed with them
+fbi_ic3,descriptor,Crimes Against Children,,facet,crimes_against_children,overlaps crime types; never summed with them
+fbi_ic3,descriptor,Cryptocurrency,,facet,cryptocurrency,overlaps crime types; never summed with them
+fbi_ic3,descriptor,Cryptocurrency Wallet,,facet,cryptocurrency_wallet,overlaps crime types; never summed with them
+fbi_ic3,descriptor,Social Media,,facet,social_media,overlaps crime types; never summed with them
+fbi_ic3,descriptor,Virtual Currency,,facet,cryptocurrency,overlaps crime types; never summed with them
+ftc_sentinel,category,Advance Payments for Credit Services,credit_debt_relief,close,,
+ftc_sentinel,category,Auto Related,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Banks and Lenders,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Business and Job Opportunities,jobs_business,exact,,
+ftc_sentinel,category,Charitable Solicitations,charity,exact,,
+ftc_sentinel,category,Computer Equipment and Software,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Credit Bureaus and Information Furnishers,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,"Credit Bureaus, Information Furnishers and Report Users",not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Credit Cards,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Credit Cards and Loss Protection,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Debt Collection,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Education,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Foreign Money Offers and Fake Check Scams,advance_fee,close,,
+ftc_sentinel,category,Funeral Services,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Grants,other,partial,,
+ftc_sentinel,category,Health Care,other,partial,,
+ftc_sentinel,category,"Home Improvement, Repair, and Solar",not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,"Home Repair, Improvement and Products",not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Identity Theft,identity_theft,exact,,
+ftc_sentinel,category,Imposter Scams,impersonation,broad,,
+ftc_sentinel,category,Internet Auction,online_shopping,close,,
+ftc_sentinel,category,Internet Services,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Investment Related,investment,close,,
+ftc_sentinel,category,Magazines and Books,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Miscellaneous Reports,other,not_comparable,,
+ftc_sentinel,category,Mortgage Foreclosure Relief and Debt Management,credit_debt_relief,close,,
+ftc_sentinel,category,Office Supplies and Services,other,partial,,
+ftc_sentinel,category,Online Shopping and Negative Reviews,online_shopping,broad,,
+ftc_sentinel,category,"Privacy, Data Security, and Cyber Threats",data_breach,partial,,
+ftc_sentinel,category,"Prizes, Sweepstakes and Lotteries",prizes_lottery,exact,,
+ftc_sentinel,category,Tax Preparers,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Telephone and Mobile Services,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,Television and Electronic Media,not_scam,not_comparable,,"consumer complaint category, not a scam type"
+ftc_sentinel,category,"Travel, Vacations and Timeshare Plans",other,partial,,
+ftc_sentinel,category,Unspecified Reports,other,not_comparable,,
+ftc_sentinel,subcategory,Advance-Fee Credit,credit_debt_relief,partial,,under 'Advance Payments for Credit Services'
+ftc_sentinel,subcategory,Credit Card Loss Protection,credit_debt_relief,partial,,under 'Advance Payments for Credit Services'
+ftc_sentinel,subcategory,Credit Repair,credit_debt_relief,partial,,under 'Advance Payments for Credit Services'
+ftc_sentinel,subcategory,Refund Scams,other,partial,,under 'Advance Payments for Credit Services'
+ftc_sentinel,subcategory,Auto Financing,not_scam,not_comparable,,under 'Auto Related'
+ftc_sentinel,subcategory,Auto Parts & Repairs,not_scam,not_comparable,,under 'Auto Related'
+ftc_sentinel,subcategory,Auto Renting & Leasing,not_scam,not_comparable,,under 'Auto Related'
+ftc_sentinel,subcategory,Auto Service & Warranties,not_scam,not_comparable,,under 'Auto Related'
+ftc_sentinel,subcategory,Gasoline,not_scam,not_comparable,,under 'Auto Related'
+ftc_sentinel,subcategory,New Auto Sales,not_scam,not_comparable,,under 'Auto Related'
+ftc_sentinel,subcategory,Used Auto Sales,not_scam,not_comparable,,under 'Auto Related'
+ftc_sentinel,subcategory,Auto Title Lending,not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,Bank & Credit Union Lending,not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,"Banks, Credit Unions & S&Ls",not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,Finance Company Lending,not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,Misc. Institution Lending,not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,Mortgage Lending,not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,Payday Loans,not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,Student Loans,not_scam,not_comparable,,under 'Banks and Lenders'
+ftc_sentinel,subcategory,Business & Work-at-Home Opportunities,jobs_business,exact,,under 'Business and Job Opportunities'
+ftc_sentinel,subcategory,Franchises & Distributorships,jobs_business,exact,,under 'Business and Job Opportunities'
+ftc_sentinel,subcategory,Invention Promotion,jobs_business,exact,,under 'Business and Job Opportunities'
+ftc_sentinel,subcategory,Job Scams & Employment Agencies,jobs_business,exact,,under 'Business and Job Opportunities'
+ftc_sentinel,subcategory,Pyramids & Multi-Level Marketing,jobs_business,exact,,under 'Business and Job Opportunities'
+ftc_sentinel,subcategory,Charitable Solicitations,charity,exact,,under 'Charitable Solicitations'
+ftc_sentinel,subcategory,Computer Equipment & Software,not_scam,not_comparable,,under 'Computer Equipment and Software'
+ftc_sentinel,subcategory,Credit Bureaus,not_scam,not_comparable,,under 'Credit Bureaus and Information Furnishers'
+ftc_sentinel,subcategory,Credit Information Furnishers,not_scam,not_comparable,,under 'Credit Bureaus and Information Furnishers'
+ftc_sentinel,subcategory,Credit Report Users,not_scam,not_comparable,,"under 'Credit Bureaus, Information Furnishers and Report Users'"
+ftc_sentinel,subcategory,Credit Cards,not_scam,not_comparable,,under 'Credit Cards'
+ftc_sentinel,subcategory,Credit Cards and Loss Protection,not_scam,not_comparable,,under 'Credit Cards and Loss Protection'
+ftc_sentinel,subcategory,Creditor Debt Collection,not_scam,not_comparable,,under 'Debt Collection'
+ftc_sentinel,subcategory,Third Party Debt Collection,not_scam,not_comparable,,under 'Debt Collection'
+ftc_sentinel,subcategory,Colleges & Universities,not_scam,not_comparable,,under 'Education'
+ftc_sentinel,subcategory,Trade & Vocational Schools,not_scam,not_comparable,,under 'Education'
+ftc_sentinel,subcategory,Fake Check Scams,advance_fee,close,,under 'Foreign Money Offers and Fake Check Scams'
+ftc_sentinel,subcategory,Foreign Money & Inheritance Scams,advance_fee,exact,,under 'Foreign Money Offers and Fake Check Scams'
+ftc_sentinel,subcategory,Funeral Services,not_scam,not_comparable,,under 'Funeral Services'
+ftc_sentinel,subcategory,Non-Educational Grants,other,partial,,under 'Grants'
+ftc_sentinel,subcategory,Scholarships & Educational Grants,other,partial,,under 'Grants'
+ftc_sentinel,subcategory,Connected Wearable Devices,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,"Diet Products, Plans & Centers",other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Eye Care,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Health Care Billing,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Health Care: Dietary Supplements\Herbal Remedies,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Health Care: Drugs-OTC\Prescription,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Health Care: Other Medical Treatments,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Health Care: Other Products\Supplies,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Medical Insurance & Discount Plans,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Medical Treatments & Cures,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Misc. Medical,other,partial,,under 'Health Care'
+ftc_sentinel,subcategory,Home Appliances and Connected Devices,not_scam,not_comparable,,"under 'Home Improvement, Repair, and Solar'"
+ftc_sentinel,subcategory,Home Furnishings,not_scam,not_comparable,,"under 'Home Improvement, Repair, and Solar'"
+ftc_sentinel,subcategory,"Home Improvement, Repair, and Solar",not_scam,not_comparable,,"under 'Home Improvement, Repair, and Solar'"
+ftc_sentinel,subcategory,Home Protection Devices,not_scam,not_comparable,,"under 'Home Improvement, Repair, and Solar'"
+ftc_sentinel,subcategory,Home Warranties,not_scam,not_comparable,,"under 'Home Improvement, Repair, and Solar'"
+ftc_sentinel,subcategory,Housing,not_scam,not_comparable,,"under 'Home Improvement, Repair, and Solar'"
+ftc_sentinel,subcategory,Home Appliances,not_scam,not_comparable,,"under 'Home Repair, Improvement and Products'"
+ftc_sentinel,subcategory,Home Repair,not_scam,not_comparable,,"under 'Home Repair, Improvement and Products'"
+ftc_sentinel,subcategory,Identity Theft,identity_theft,exact,,under 'Identity Theft'
+ftc_sentinel,subcategory,Business Imposters,impersonation,exact,,under 'Imposter Scams'
+ftc_sentinel,subcategory,Family & Friend Imposters,impersonation,exact,,under 'Imposter Scams'
+ftc_sentinel,subcategory,Government Imposters,impersonation,exact,,under 'Imposter Scams'
+ftc_sentinel,subcategory,Romance Scams,romance,exact,,under 'Imposter Scams'
+ftc_sentinel,subcategory,Tech Support Scams,tech_support,exact,,under 'Imposter Scams'
+ftc_sentinel,subcategory,Internet Auction,online_shopping,partial,,under 'Internet Auction'
+ftc_sentinel,subcategory,Broadband Internet Access,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Broadband Internet Cost,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Broadband Internet Speed,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Gaming & Virtual Reality,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Internet Information Services,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Online Payment Services,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Social Networking Services,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Website Content,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,Website Design & Promotion,not_scam,not_comparable,,under 'Internet Services'
+ftc_sentinel,subcategory,"Art, Gems & Rare Coin Investments",investment,partial,,under 'Investment Related'
+ftc_sentinel,subcategory,Investment Seminars & Advice,investment,partial,,under 'Investment Related'
+ftc_sentinel,subcategory,Miscellaneous Investments,investment,partial,,under 'Investment Related'
+ftc_sentinel,subcategory,Miscellaneous Investments & Investment Advice,investment,partial,,under 'Investment Related'
+ftc_sentinel,subcategory,Stocks & Commodity Futures Trading,investment,partial,,under 'Investment Related'
+ftc_sentinel,subcategory,Books & Magazines,not_scam,not_comparable,,under 'Magazines and Books'
+ftc_sentinel,subcategory,Business Equipment & Facilities Leasing,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Children's Products,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Food,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,"Garments, Wool, Leather Goods & Textiles",other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Immigration Services,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Insurance (excl. Medical),other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Jewelry & Watches,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Modeling Agencies\Services,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Personal Care Products,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Property & Inheritance Tracers,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Real Estate,real_estate,close,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Tobacco Products,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Utilities,other,not_comparable,,under 'Miscellaneous Reports'
+ftc_sentinel,subcategory,Credit & Debt Counseling,credit_debt_relief,partial,,under 'Mortgage Foreclosure Relief and Debt Management'
+ftc_sentinel,subcategory,Mortgage Modification & Foreclosure Relief,credit_debt_relief,partial,,under 'Mortgage Foreclosure Relief and Debt Management'
+ftc_sentinel,subcategory,Office Directory Listings & Ad Space,other,partial,,under 'Office Supplies and Services'
+ftc_sentinel,subcategory,Office Supplies & Services,other,partial,,under 'Office Supplies and Services'
+ftc_sentinel,subcategory,Negative Online Reviews,not_scam,not_comparable,,under 'Online Shopping and Negative Reviews'
+ftc_sentinel,subcategory,Online Shopping,online_shopping,exact,,under 'Online Shopping and Negative Reviews'
+ftc_sentinel,subcategory,Malware & Computer Exploits,malware,close,,"under 'Privacy, Data Security, and Cyber Threats'"
+ftc_sentinel,subcategory,Privacy & Data Security,data_breach,partial,,"under 'Privacy, Data Security, and Cyber Threats'"
+ftc_sentinel,subcategory,"Prizes, Sweepstakes & Lotteries",prizes_lottery,exact,,"under 'Prizes, Sweepstakes and Lotteries'"
+ftc_sentinel,subcategory,Tax Preparers,not_scam,not_comparable,,under 'Tax Preparers'
+ftc_sentinel,subcategory,Connected Non-Wearable Devices,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,"Mobile: Accessories, Devices, and Services",not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Mobile: Applications\Other Downloads,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Mobile: Carrier Rates\Plans,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Mobile: Unauthorized Charges or Debits,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Phone Billing,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Phone Carrier Switching,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,"Phone Devices, Accessories & Services",not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Prepaid Phone Cards,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Telephone: Other,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Telephone: Unauthorized Charges or Debits,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Telephone: VoIP Services,not_scam,not_comparable,,under 'Telephone and Mobile Services'
+ftc_sentinel,subcategory,Cable & Satellite TV,not_scam,not_comparable,,under 'Television and Electronic Media'
+ftc_sentinel,subcategory,Streaming & Digital Media,not_scam,not_comparable,,under 'Television and Electronic Media'
+ftc_sentinel,subcategory,"Streaming, Digital Media, & Television",not_scam,not_comparable,,under 'Television and Electronic Media'
+ftc_sentinel,subcategory,TV Programming & Ads,not_scam,not_comparable,,under 'Television and Electronic Media'
+ftc_sentinel,subcategory,Timeshare Resales,other,partial,,"under 'Travel, Vacations and Timeshare Plans'"
+ftc_sentinel,subcategory,Timeshare Sales,other,partial,,"under 'Travel, Vacations and Timeshare Plans'"
+ftc_sentinel,subcategory,Vacation & Travel,other,partial,,"under 'Travel, Vacations and Timeshare Plans'"
+ftc_sentinel,subcategory,Other Misc.,other,not_comparable,,under 'Unspecified Reports'
+ftc_sentinel,subcategory,Unauthorized Debits or Charges for Unknown Products,account_compromise,partial,,under 'Unspecified Reports'
+ftc_sentinel,subcategory,Unsolicited Email,other,not_comparable,,under 'Unspecified Reports'
+ftc_sentinel,subcategory,Unsolicited Text Messages,other,not_comparable,,under 'Unspecified Reports'
+ftc_sentinel,subcategory,Unwanted Telemarketing Calls,other,not_comparable,,under 'Unspecified Reports'
+cfpb,fraud_type,scam,unspecified_scam,broad,,CFPB 'scam' issues do not say which kind of scam: no specific type inferred
+cfpb,fraud_type,unauthorized_transaction,account_compromise,broad,,
+cfpb,fraud_type,new_account_fraud,identity_theft,broad,,account or loan opened without consent
+cfpb,fraud_type,identity_theft,identity_theft,broad,,debt resulting from identity theft
+cfpb,fraud_type,impersonation,impersonation,broad,,
+cfpb,fraud_type,fraud_alerts_freezes,not_scam,not_comparable,,"security-related, no fraud alleged"
+cfpb,fraud_type,id_protection_services,not_scam,not_comparable,,security-related
+cfpb,fraud_type,lost_or_stolen_instrument,not_scam,not_comparable,,security-related
+cfpb,fraud_type,report_info_not_mine,not_scam,not_comparable,,credit-report dispute
+cfpb,fraud_type,unrecognized_inquiry,not_scam,not_comparable,,credit-report dispute

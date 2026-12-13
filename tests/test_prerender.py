@@ -36,11 +36,32 @@ lc = str(con.execute(f"SELECT last_complete_month FROM '{D}/snapshot.parquet'").
 meta = pre["overview"]["site_meta"][0]
 check("prerendered snapshot is the published one", meta["last_complete_month"][:10] == lc
       and meta["snapshot_date"][:10] == json.loads((D / "cfpb_snapshot.json").read_text())["snapshot_date"], meta["last_complete_month"][:10])
+def same(a, b, path="$"):
+    """Exact match of structure, keys, text and integers; floats may differ by 1e-9 relative (serialisation noise:
+    re-running a query can change the 15th-16th significant digit, which no page displays). Returns the first difference."""
+    if isinstance(a, float) or isinstance(b, float):
+        ok = isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool) \
+            and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+        return None if ok else f"{path}: {a!r} vs {b!r}"
+    if type(a) is not type(b):
+        return f"{path}: type {type(a).__name__} vs {type(b).__name__}"
+    if isinstance(a, dict):
+        if a.keys() != b.keys():
+            return f"{path}: keys {sorted(a)} vs {sorted(b)}"
+        return next((d for k in a if (d := same(a[k], b[k], f"{path}.{k}"))), None)
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return f"{path}: {len(a)} vs {len(b)} items"
+        return next((d for i, (x, y) in enumerate(zip(a, b)) if (d := same(x, y, f"{path}[{i}]"))), None)
+    return None if a == b else f"{path}: {a!r} vs {b!r}"
+
+
 for slug, rows in pre.items():
     html = (D / f"{slug}.html").read_text()
     m = re.search(r"<script>window\.__FS_PRE__ = (.*?);</script>", html)
     inl = json.loads(m.group(1)) if m else None
-    check(f"{slug}.html carries its build-time results", inl == rows, f"{len(rows)} queries")
+    diff = "no inlined results" if inl is None else same(rows, inl)
+    check(f"{slug}.html carries its build-time results (floats to 1e-9)", diff is None, f"{len(rows)} queries" + (f"; {diff}" if diff else ""))
 check("index.html is the home page with its results", (D / "index.html").read_text() == (D / "overview.html").read_text())
 
 # ---- 2. no filter-dependent query prerendered

@@ -1,0 +1,49 @@
+# Fraud Radar access probe (Phase 8). Isolated test: can GitHub's machines reach the official FTC download
+# endpoints (and the FTC/SEC alert pages) that refuse scripted requests from the author's computer?
+#
+# Isolation: read-only token, no secrets, no checkout of main, no build, no commit, no deploy. It cannot change
+# the live website: the only output is a report attached to the run (and shown in the run summary).
+# Access rules: one GET per URL with the project's declared User-Agent, 3-second pauses, no retries,
+# no browser imitation. A refusal (403) is a result to document, never something to get around.
+name: Radar access probe
+
+on:
+  push:
+    branches: [radar-access-probe]    # runs only when that dedicated branch is pushed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar-access-probe
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Probe official endpoints (stdlib only)
+        run: python pipeline/radar/access_probe.py access_probe.json
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Radar access probe";
+            echo '| endpoint | HTTP | bytes | matches held copy |';
+            echo '|---|---|---|---|';
+            jq -r '.results[] | "| \(.name) | \(.http // "error") | \(.bytes // "") | \(.matches_held_copy // "") |"' access_probe.json;
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-access-probe-${{ github.run_id }}
+          path: access_probe.json
+          retention-days: 30

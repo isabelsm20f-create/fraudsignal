@@ -90,3 +90,48 @@ Every observed (`product`, `issue`, `sub_issue`) combination, with `product_grou
 ### Reference tables
 `company_xwalk`, `corporate_events` and `regulatory_events` are Parquet copies of the CSVs in `reference/`
 (documented in [DATA_SOURCES.md](DATA_SOURCES.md)).
+
+## Fraud Radar tables (Phase 8, `docs/radar/`, branch `phase8-data`)
+
+Built by `pipeline/radar/update_radar.py`, with a validation report in `docs/radar/radar_status.json`. Every count is a
+number of **reports made to an agency**. IC3, FTC and CFPB counts are never added together. Sources and rules:
+[DATA_SOURCES.md §7](DATA_SOURCES.md). Shared fields: `year` is the calendar year the figure describes. FTC tables
+also have `edition` (the Data Book year) and `is_latest_edition` (the newest published figure for that year).
+`loss_usd` is paired with `loss_precision` (`exact` | `rounded_million`).
+
+### FBI IC3
+| Table | Rows | Grain and fields |
+|---|---|---|
+| `ic3_state_totals` | 570 (57 locations × 2016–2025) | Published per-location totals from each year's PDF: `reported_count` (unit in `count_unit`: `victims` 2016–2022, `complaints` 2023+), `count_rank`, `reported_loss_usd`, `loss_rank`, `location_kind` (state/district/territory), `count_page`/`loss_page` (PDF page). NULL = location not listed in that table |
+| `ic3_state_crime` | 19,323 | Location × year × label: `label` as published, `label_kind` (`crime_type` or `descriptor`), `victim_count` (the page's "Victim Count": victims to 2022, complaints from 2023), `victim_loss_usd`, `subject_count` (perpetrators located in the state), `subject_loss_usd`, `loss_comparable` (false = flagged, excluded from loss comparisons), `loss_flag` (reason). Crime types overlap before 2024. Descriptors always overlap crime types |
+| `ic3_revisions` | grows when IC3 corrects a page | One changed value detected by the state-page audit: `detected`, `table_name`, `year`, `state`, `item`, `field`, `change` (changed/added/removed), `old_value`, `new_value` |
+| `ic3_record_flags` | 1 | Flagged inconsistent values: `year`, `state`, `label` (`*` = all), `measure`, `status`, `reason`, `evidence` |
+| `ic3_state_age` | 3,420 | Location × year × `age_band`: `victim_count`, `victim_loss_usd`. Covers only complaints that gave an age (70–89% of the total, depending on the year) |
+| `ic3_year_rules` | 10 | Per year: `count_unit`, `crime_type_rule`, `crime_types_additive`, `rule_evidence` (quote from that year's report) |
+
+### FTC Consumer Sentinel Data Book (editions 2021–2024)
+| Table | Rows | Grain and fields |
+|---|---|---|
+| `ftc_reports_by_year` | 89 | Edition × year (2001–2024): `reports` (published total), `fraud`, `identity_theft`, `other` (types overlap slightly) |
+| `ftc_categories` | 372 | Edition × year (3-year window) × ranked `category`: `reports`, `pct_of_all_reports`, `label_note` (footnote marks) |
+| `ftc_subcategories` | 1,293 | Edition × year × `category` × `subcategory`, including the unranked catch-all categories |
+| `ftc_fraud_category_losses` | 40 | Edition × top-10 fraud category: `reports`, `pct_reporting_loss`, `loss_usd`, `median_loss_usd` |
+| `ftc_contact_methods` | 32 | Edition × contact method: reports, share among reports naming a method, losses, median loss |
+| `ftc_payment_methods` | 40 | Edition × payment method: `reports`, `loss_usd` (only reports naming a method) |
+| `ftc_age` | 32 | Edition × age band: reports, share, losses, median loss, share reporting a loss (only reports giving an age) |
+| `ftc_amount_lost` | 44 | Edition × loss band: `reports` |
+| `ftc_state_fraud` | 208 | Edition × state (50 states, DC, PR): fraud `reports`, `pct_reporting_loss`, `loss_usd`, `median_loss_usd` |
+| `ftc_state_rankings` | 400 | Edition × `report_kind` × state: `rank`, `reports_per_100k`, `reports` |
+| `ftc_state_top_categories` | 2,082 | Edition × state × that state's top-10 categories only |
+| `ftc_msa` | 3,148 | Edition × `report_kind` × metropolitan area: rank, per 100k, reports |
+| `ftc_identity_theft_types` | 120 | Edition × theft type × subtype: `reports` |
+| `ftc_contributors` | 72 | Edition × year × data contributor (CFPB, BBB, IC3, …): `reports`, share |
+| `ftc_denominators` | 36 | Stated denominators (e.g. reports with a payment method, reports with an age) |
+
+### Warnings and shared references
+| Table | Rows | Grain and fields |
+|---|---|---|
+| `alerts` | grows daily | One official warning: `source`, `url` (key with source), `title`, `published`, `summary`, `source_category`, `item_type`, `lang`, `first_seen`, `found_via` (`daily`/`backfill`) |
+| `scam_family_xwalk` | 236 | (`source`, `source_level`, `source_label`) → `scam_family` or `facet`, `match_quality`, `note` |
+| `labels_i18n` | 66 | `key`, `domain`, `en`, `es`, `es_source` (FTC Spanish site, or a FraudSignal translation needing review) |
+| `spanish_resources` | 12 | Official Spanish-language resources: URL, `language_verified`, `status` |

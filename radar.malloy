@@ -1,0 +1,392 @@
+// radar.malloy — Fraud Radar semantic model (Phase 8): FBI IC3 and FTC Consumer Sentinel annual statistics,
+// official scam warnings, and the shared scam-family crosswalk.
+//
+// Ground rules encoded here (see DATA_SOURCES.md, "Fraud Radar"):
+//  * Every number is a count of REPORTS people made to an agency — allegations, not verified crimes.
+//  * IC3, FTC and CFPB counts are never added together: they count different things, and FTC Sentinel
+//    already contains CFPB and IC3 reports. Compare them side by side only.
+//  * Totals are the totals each agency published. They are never rebuilt from breakdowns.
+//  * IC3 crime types overlap in 2016-2023 (multiple per complaint, or rule not stated): sums of crime types
+//    are only meaningful where crime_types_additive = true (2024 onward). IC3 descriptors (Cryptocurrency,
+//    AI Related, …) overlap crime types in every year and are never summed with them.
+//  * IC3 counts are VICTIMS through 2022 and COMPLAINTS from 2023 (IC3's reporting change). They are separate
+//    measures (…_victims / …_complaints) everywhere, so no query can join the two into one series.
+//  * IC3 values listed in reference/radar/ic3_record_flags.csv (e.g. Oregon 2024 losses) are kept as published
+//    but excluded from loss comparisons (loss_comparable = false) until resolved; …_as_published measures keep them.
+//  * FTC categories are not mutually exclusive (one report can name several): shares never add to 100%.
+//  * Age, state and payment-method breakdowns cover only the reports that included that detail, and are
+//    published as separate one-way tables: they cannot be crossed (e.g. no "crypto losses among people 60+ in Ohio").
+
+import "radar_storage.malloy"
+
+// ---------------------------------------------------------------- shared lookups
+
+#" How IC3 counted each year: unit of the state totals and whether crime types can be added up.
+source: ic3_year_rules is ic3_year_rules_t extend {
+  primary_key: report_year
+}
+
+#" IC3 values flagged as inconsistent (kept as published, excluded from loss comparisons until resolved), with evidence.
+source: ic3_record_flags is ic3_record_flags_t
+
+#" Census resident population by state and year (50 states, DC, PR), shared with the CFPB model.
+source: radar_population is radar_state_population_t extend {
+  dimension: pop_key is concat(state, '|', cast(pop_year as string))
+  primary_key: pop_key
+}
+
+#" Crosswalk from each source's own labels to a shared scam family (or a descriptor facet), with match quality.
+#(agent) match_quality: exact | close | broad | partial | not_comparable. Families compare SOURCES side by side; they never merge counts.
+source: scam_family_xwalk is scam_family_xwalk_t extend {
+  dimension: xwalk_key is concat(source_id, '|', source_level, '|', source_label)
+  primary_key: xwalk_key
+}
+
+#" English and Spanish display labels shared by every Fraud Radar page (key = domain.name).
+source: radar_labels is labels_i18n_t extend {
+  primary_key: label_key
+}
+
+// ---------------------------------------------------------------- 1. FBI IC3 state totals
+
+#" FBI IC3 published totals per state, territory and DC, 2016 onward: count (victims to 2022, complaints from 2023) and reported losses.
+#(agent) Never compare reported_count across the 2022/2023 unit change. Totals are those printed in each year's IC3 report.
+source: ic3_states is ic3_state_totals_t extend {
+  join_one: rules is ic3_year_rules with report_year
+  join_one: pop is radar_population on pop.state = state and pop.pop_year = report_year
+
+  dimension:
+    #" Plain unit for display: 'victims' (2016-2022) or 'complaints' (2023 onward).
+    unit_label is count_unit
+    #" True for 50 states + DC (+ PR) with Census population.
+    has_population is pop.population is not null
+
+  measure:
+    #" Published victim counts (IC3 2016-2022). Null from 2023, when IC3 switched to counting complaints.
+    reported_victims is pick reported_count.sum() { where: count_unit = 'victims' } when count() { where: count_unit = 'victims' and reported_count is not null } > 0 else null
+    #" Published complaint counts (IC3 2023 onward). Null for 2016-2022, when IC3 counted victims.
+    reported_complaints is pick reported_count.sum() { where: count_unit = 'complaints' } when count() { where: count_unit = 'complaints' and reported_count is not null } > 0 else null
+    #" Sum of published state losses, US dollars.
+    reported_losses is pick reported_loss_usd.sum() when count() { where: reported_loss_usd is not null } > 0 else null
+    #" Locations listed in the published table.
+    locations_listed is count() { where: reported_count is not null }
+    #" Locations missing from the published count table (kept as missing, never zero).
+    locations_missing is count() { where: reported_count is null }
+    #" Victims per 100,000 residents (2016-2022; states with population only).
+    victims_per_100k is (pick reported_count.sum() { where: count_unit = 'victims' and pop.population is not null } when count() { where: reported_count is not null and count_unit = 'victims' and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: count_unit = 'victims' and reported_count is not null } * 100000
+    #" Complaints per 100,000 residents (2023 onward; states with population only).
+    complaints_per_100k is (pick reported_count.sum() { where: count_unit = 'complaints' and pop.population is not null } when count() { where: reported_count is not null and count_unit = 'complaints' and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: count_unit = 'complaints' and reported_count is not null } * 100000
+    #" Reported losses per resident, US dollars.
+    loss_per_resident is (pick reported_loss_usd.sum() { where: pop.population is not null } when count() { where: reported_loss_usd is not null and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: reported_loss_usd is not null }
+    #" Average published loss per victim (2016-2022).
+    loss_per_victim is (pick reported_loss_usd.sum() { where: count_unit = 'victims' and reported_count is not null } when count() { where: reported_loss_usd is not null and count_unit = 'victims' and reported_count is not null } > 0 else null)
+      / reported_count.sum() { where: count_unit = 'victims' and reported_loss_usd is not null }
+    #" Average published loss per complaint (2023 onward).
+    loss_per_complaint is (pick reported_loss_usd.sum() { where: count_unit = 'complaints' and reported_count is not null } when count() { where: reported_loss_usd is not null and count_unit = 'complaints' and reported_count is not null } > 0 else null)
+      / reported_count.sum() { where: count_unit = 'complaints' and reported_loss_usd is not null }
+
+  #" Published national sum of state rows, by year, with the counting unit.
+  view: by_year is {
+    group_by: report_year, unit_label
+    aggregate: reported_victims, reported_complaints, reported_losses, locations_listed, locations_missing
+    order_by: report_year
+  }
+  #" State ranking for one year by rate per 100,000 residents (filter report_year).
+  view: state_rates is {
+    where: has_population
+    group_by: state, state_name, unit_label
+    aggregate: reported_victims, victims_per_100k, reported_complaints, complaints_per_100k, reported_losses, loss_per_resident
+    order_by: reported_losses desc
+  }
+  #" One state's series (filter state). The unit changes in 2023.
+  view: state_series is {
+    group_by: report_year, unit_label
+    aggregate: reported_victims, reported_complaints, reported_losses, loss_per_victim, loss_per_complaint
+    order_by: report_year
+  }
+}
+
+// ---------------------------------------------------------------- 2. FBI IC3 crime types and descriptors
+
+#" FBI IC3 per state and year: victims, losses, subjects and subject losses for each crime type and each descriptor, as published.
+#(agent) label_kind = 'crime_type' or 'descriptor'. Never add descriptors to crime types. Add crime types together only where rules.crime_types_additive = true.
+#(agent) The state pages call the column "Victim Count" in every year, but from 2023 IC3 counts complaints: use victims (2016-2022) and complaints (2023+) separately.
+source: ic3_crime is ic3_state_crime_t extend {
+  join_one: rules is ic3_year_rules with report_year
+  join_one: xw is scam_family_xwalk on xw.source_id = 'fbi_ic3' and xw.source_level = label_kind and xw.source_label = label
+
+  dimension:
+    #" Shared scam family (null for descriptors).
+    scam_family is xw.scam_family
+    #" Descriptor facet (cryptocurrency, ai_related, …); null for crime types.
+    facet is xw.facet
+    #" How well this IC3 label matches its family.
+    match_quality is xw.match_quality
+    #" True when IC3 states that each complaint has one crime type (2024 onward).
+    additive_year is rules.crime_types_additive
+    #" What IC3 counted that year: 'victims' (2016-2022) or 'complaints' (2023 onward).
+    count_unit is rules.count_unit
+
+  measure:
+    #" Victims reporting this crime type or descriptor (2016-2022 only).
+    victims is pick victim_count.sum() { where: rules.count_unit = 'victims' } when count() { where: rules.count_unit = 'victims' and victim_count is not null } > 0 else null
+    #" Complaints of this crime type or descriptor (2023 onward only).
+    complaints is pick victim_count.sum() { where: rules.count_unit = 'complaints' } when count() { where: rules.count_unit = 'complaints' and victim_count is not null } > 0 else null
+    #" Reported losses, US dollars, excluding flagged values (loss_comparable = false).
+    victim_losses is pick victim_loss_usd.sum() { where: loss_comparable } when count() { where: victim_loss_usd is not null and loss_comparable } > 0 else null
+    #" Reported losses exactly as IC3 published them, flagged values included (for reproducibility).
+    victim_losses_as_published is pick victim_loss_usd.sum() when count() { where: victim_loss_usd is not null } > 0 else null
+    #" Rows whose losses are flagged as inconsistent and left out of victim_losses.
+    flagged_loss_rows is count() { where: not loss_comparable }
+    #" Subjects (alleged perpetrators) located in the state.
+    subjects is pick subject_count.sum() when count() { where: subject_count is not null } > 0 else null
+    #" Losses attributed to subjects located in the state, US dollars.
+    subject_losses is pick subject_loss_usd.sum() when count() { where: subject_loss_usd is not null } > 0 else null
+    #" Average comparable loss per victim (2016-2022).
+    loss_per_victim is (pick victim_loss_usd.sum() { where: loss_comparable and rules.count_unit = 'victims' and victim_count is not null } when count() { where: victim_loss_usd is not null and loss_comparable and rules.count_unit = 'victims' and victim_count is not null } > 0 else null)
+      / victim_count.sum() { where: loss_comparable and rules.count_unit = 'victims' and victim_loss_usd is not null }
+    #" Average comparable loss per complaint (2023 onward).
+    loss_per_complaint is (pick victim_loss_usd.sum() { where: loss_comparable and rules.count_unit = 'complaints' and victim_count is not null } when count() { where: victim_loss_usd is not null and loss_comparable and rules.count_unit = 'complaints' and victim_count is not null } > 0 else null)
+      / victim_count.sum() { where: loss_comparable and rules.count_unit = 'complaints' and victim_loss_usd is not null }
+
+  #" National victims and losses by crime type and year (each label on its own; no cross-label totals).
+  view: crime_types_by_year is {
+    where: label_kind = 'crime_type'
+    group_by: report_year, label
+    aggregate: victims, complaints, victim_losses, flagged_loss_rows
+    order_by: report_year desc, victim_losses desc
+  }
+  #" Descriptors (cryptocurrency, AI, …) by year: overlaps crime types, shown separately.
+  view: descriptors_by_year is {
+    where: label_kind = 'descriptor'
+    group_by: report_year, label, facet
+    aggregate: victims, complaints, victim_losses, flagged_loss_rows
+    order_by: report_year desc, victim_losses desc
+  }
+  #" Scam families by year, only for years where IC3 crime types do not overlap.
+  view: families_additive_years is {
+    where: label_kind = 'crime_type' and additive_year
+    group_by: report_year, scam_family
+    aggregate: complaints, victim_losses, flagged_loss_rows
+    order_by: report_year desc, victim_losses desc
+  }
+  #" Top crime types in one state (filter state and report_year).
+  view: state_profile is {
+    where: label_kind = 'crime_type'
+    group_by: label, scam_family
+    aggregate: victims, complaints, victim_losses, loss_per_victim, loss_per_complaint
+    order_by: victim_losses desc
+    limit: 15
+  }
+}
+
+#" FBI IC3 victims and losses by age band per state and year (age is optional: only complaints that gave one).
+source: ic3_age is ic3_state_age_t extend {
+  join_one: rules is ic3_year_rules with report_year
+  measure:
+    #" Victims giving an age (2016-2022).
+    victims is pick victim_count.sum() { where: rules.count_unit = 'victims' } when count() { where: rules.count_unit = 'victims' and victim_count is not null } > 0 else null
+    #" Complaints giving an age (2023 onward).
+    complaints is pick victim_count.sum() { where: rules.count_unit = 'complaints' } when count() { where: rules.count_unit = 'complaints' and victim_count is not null } > 0 else null
+    victim_losses is pick victim_loss_usd.sum() when count() { where: victim_loss_usd is not null } > 0 else null
+  #" National age profile by year.
+  view: by_age_year is {
+    group_by: report_year, age_band
+    aggregate: victims, complaints, victim_losses
+    order_by: report_year desc, age_band
+  }
+}
+
+// ---------------------------------------------------------------- 3. FTC Consumer Sentinel Data Book
+
+#" FTC Consumer Sentinel reports per year: total and by report type (types overlap slightly; never summed).
+#(agent) Use is_latest_edition = true unless studying revisions. Sentinel includes reports passed on by CFPB, BBB, IC3 and others.
+source: ftc_reports is ftc_reports_by_year_t extend {
+  dimension: ftc_year_key is concat(cast(edition as string), '|', cast(report_year as string))
+  primary_key: ftc_year_key
+  measure:
+    total_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    fraud_reports is pick fraud.sum() when count() { where: fraud is not null } > 0 else null
+    identity_theft_reports is pick identity_theft.sum() when count() { where: identity_theft is not null } > 0 else null
+    other_reports is pick `other`.sum() when count() { where: `other` is not null } > 0 else null
+  #" Reports per year from the newest edition.
+  view: by_year is {
+    where: is_latest_edition
+    group_by: report_year
+    aggregate: total_reports, fraud_reports, identity_theft_reports, other_reports
+    order_by: report_year
+  }
+  #" How each year's total changed between editions (later editions add late reports).
+  view: revisions is {
+    group_by: report_year, edition
+    aggregate: total_reports
+    order_by: report_year, edition
+  }
+}
+
+#" FTC report categories (ranked list) with share of all reports mentioning each; one report can name several.
+source: ftc_categories is ftc_categories_t extend {
+  join_one: xw is scam_family_xwalk on xw.source_id = 'ftc_sentinel' and xw.source_level = 'category' and xw.source_label = category
+  dimension: scam_family is xw.scam_family
+  measure:
+    category_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    #" Share of all Sentinel reports that mention the category, in percent (as published).
+    share_of_reports is pct_of_all_reports.max()
+  view: by_year is {
+    where: is_latest_edition
+    group_by: report_year, category, scam_family
+    aggregate: category_reports, share_of_reports
+    order_by: report_year desc, category_reports desc
+  }
+}
+
+#" FTC subcategories (incl. the catch-all categories missing from the ranked list), as published.
+source: ftc_subcategories is ftc_subcategories_t extend {
+  join_one: xw is scam_family_xwalk on xw.source_id = 'ftc_sentinel' and xw.source_level = 'subcategory' and xw.source_label = subcategory
+  dimension:
+    scam_family is xw.scam_family
+    match_quality is xw.match_quality
+  measure:
+    subcategory_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+  view: by_year is {
+    where: is_latest_edition
+    group_by: report_year, category, subcategory, scam_family
+    aggregate: subcategory_reports
+    order_by: report_year desc, subcategory_reports desc
+  }
+}
+
+#" FTC top fraud categories with losses (national; only the categories FTC lists).
+source: ftc_category_losses is ftc_fraud_category_losses_t extend {
+  measure:
+    fraud_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    losses is pick loss_usd.sum() when count() { where: loss_usd is not null } > 0 else null
+    median_loss is median_loss_usd.max()
+  view: by_year is {
+    group_by: report_year, loss_rank, category, loss_precision
+    aggregate: fraud_reports, losses, median_loss
+    order_by: report_year desc, loss_rank
+  }
+}
+
+#" FTC fraud reports and losses by payment method (only reports naming one: about 1 in 6).
+source: ftc_payment is ftc_payment_methods_t extend {
+  measure:
+    method_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    losses is pick loss_usd.sum() when count() { where: loss_usd is not null } > 0 else null
+    loss_per_report is (pick loss_usd.sum() { where: reports is not null } when count() { where: loss_usd is not null and reports is not null } > 0 else null) / reports.sum() { where: loss_usd is not null }
+  view: by_year is {
+    group_by: report_year, payment_method, loss_precision
+    aggregate: method_reports, losses, loss_per_report
+    order_by: report_year desc, losses desc
+  }
+}
+
+#" FTC fraud reports by how the scammer first made contact (only reports naming one).
+source: ftc_contact is ftc_contact_methods_t extend {
+  measure:
+    method_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    losses is pick loss_usd.sum() when count() { where: loss_usd is not null } > 0 else null
+    median_loss is median_loss_usd.max()
+    share_reporting_loss is pct_reporting_loss.max()
+  view: by_year is {
+    group_by: report_year, contact_method, loss_precision
+    aggregate: method_reports, losses, median_loss, share_reporting_loss
+    order_by: report_year desc, method_reports desc
+  }
+}
+
+#" FTC fraud reports and losses by age band (only reports giving an age: under half).
+source: ftc_age is ftc_age_t extend {
+  measure:
+    age_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    losses is pick loss_usd.sum() when count() { where: loss_usd is not null } > 0 else null
+    median_loss is median_loss_usd.max()
+    share_reporting_loss is pct_reporting_loss.max()
+  view: by_year is {
+    group_by: report_year, age_band, loss_precision
+    aggregate: age_reports, losses, median_loss, share_reporting_loss
+    order_by: report_year desc, age_band
+  }
+}
+
+#" FTC fraud reports and losses by state (only reports with a state), with residents for per-capita rates.
+source: ftc_states is ftc_state_fraud_t extend {
+  join_one: pop is radar_population on pop.state = state and pop.pop_year = report_year
+  measure:
+    fraud_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    losses is pick loss_usd.sum() when count() { where: loss_usd is not null } > 0 else null
+    median_loss is median_loss_usd.max()
+    fraud_per_100k is (pick reports.sum() { where: pop.population is not null } when count() { where: reports is not null and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: reports is not null } * 100000
+  view: state_rates is {
+    where: pop.population is not null
+    group_by: report_year, state, state_name
+    aggregate: fraud_reports, fraud_per_100k, losses, median_loss
+    order_by: report_year desc, fraud_per_100k desc
+  }
+}
+
+#" FTC: each state's ten most-reported categories (only the top ten per state are published).
+source: ftc_state_top_categories is ftc_state_top_categories_t extend {
+  measure:
+    category_reports is pick reports.sum() when count() { where: reports is not null } > 0 else null
+    share_of_state_reports is pct_of_state_reports.max()
+}
+
+// ---------------------------------------------------------------- 4. side by side: IC3 and FTC by state
+
+#" IC3 and FTC state figures for the same year, side by side (never added: Sentinel already includes IC3 reports).
+#(agent) IC3 counts complaints (2023+) or victims (to 2022); FTC counts fraud reports. Compare ranks and rates, not sums.
+source: state_side_by_side is ic3_state_totals_t extend {
+  join_one: ftc is ftc_state_fraud_t on ftc.state = state and ftc.report_year = report_year and ftc.is_latest_edition
+  join_one: pop is radar_population on pop.state = state and pop.pop_year = report_year
+  measure:
+    ic3_victims is pick reported_count.sum() { where: count_unit = 'victims' } when count() { where: count_unit = 'victims' and reported_count is not null } > 0 else null
+    ic3_complaints is pick reported_count.sum() { where: count_unit = 'complaints' } when count() { where: count_unit = 'complaints' and reported_count is not null } > 0 else null
+    ftc_fraud_reports is pick ftc.reports.sum() when count() { where: ftc.reports is not null } > 0 else null
+    ic3_victims_per_100k is (pick reported_count.sum() { where: count_unit = 'victims' and pop.population is not null } when count() { where: reported_count is not null and count_unit = 'victims' and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: count_unit = 'victims' and reported_count is not null } * 100000
+    ic3_complaints_per_100k is (pick reported_count.sum() { where: count_unit = 'complaints' and pop.population is not null } when count() { where: reported_count is not null and count_unit = 'complaints' and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: count_unit = 'complaints' and reported_count is not null } * 100000
+    ftc_fraud_per_100k is (pick ftc.reports.sum() { where: pop.population is not null } when count() { where: ftc.reports is not null and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: ftc.reports is not null } * 100000
+    ic3_losses is pick reported_loss_usd.sum() when count() { where: reported_loss_usd is not null } > 0 else null
+    ftc_losses is pick ftc.loss_usd.sum() when count() { where: ftc.loss_usd is not null } > 0 else null
+  view: compare_year is {
+    where: pop.population is not null and ftc.reports is not null
+    group_by: report_year, state, count_unit
+    aggregate: ic3_victims, ic3_victims_per_100k, ic3_complaints, ic3_complaints_per_100k, ftc_fraud_reports, ftc_fraud_per_100k, ic3_losses, ftc_losses
+    order_by: report_year desc, ftc_fraud_per_100k desc
+  }
+}
+
+// ---------------------------------------------------------------- 5. official warnings
+
+#" Official scam warnings: FBI IC3 PSAs, SEC investor alerts/bulletins and FTC consumer alerts, one row per item.
+#(agent) Titles and summaries are the agencies' own words. Items are deduplicated on (source, url).
+source: radar_alerts is alerts_t extend {
+  primary_key: url
+  dimension:
+    published_month is published.month
+    published_year is year(published)
+    source_label is
+      pick 'FBI IC3 public service announcement' when source_id = 'fbi_ic3_psa'
+      pick 'SEC Investor.gov alert or bulletin' when source_id = 'sec_investor_gov'
+      pick 'FTC consumer alert' when source_id = 'ftc_consumer_alerts'
+      else source_id
+  measure: warnings is count()
+  view: recent is {
+    group_by: published, source_label, title, url
+    order_by: published desc
+    limit: 25
+  }
+  view: by_year is {
+    group_by: published_year, source_label
+    aggregate: warnings
+    order_by: published_year desc
+  }
+}

@@ -1,0 +1,169 @@
+# Fraud Radar updates (Phase 8): daily official warnings, weekly annual-release and state-page check.
+# Plain-language overview: DATA_SOURCES.md §7 and PHASE8 notes.
+#
+# PREPARED, NOT ACTIVE. Nothing runs on a schedule until all of the following are true:
+#   1. this file is on main (GitHub runs scheduled workflows from the default branch only), and
+#   2. the repository variable FRAUDSIGNAL_RADAR = on         -> validated data and warnings are committed to main;
+#   3. optionally FRAUDSIGNAL_RADAR_PUBLISH = on (and the existing FRAUDSIGNAL_AUTOMATION = on)
+#                                                              -> the site is redeployed when published data changed.
+# Manual runs (Actions tab -> "Radar update" -> Run workflow) are practice runs unless "publish" is ticked.
+#
+# Living alongside the weekly CFPB update (update-data.yml, Tuesdays 14:23 UTC, up to 75 minutes):
+#   * different files: this job can only commit docs/radar/** and reference/radar/http_state.json, and it stops if
+#     anything else is staged; the CFPB job never writes those paths;
+#   * different times: daily 06:41 UTC and Mondays 05:11 UTC, far from the CFPB window;
+#   * before committing it waits while a CFPB update run is in progress (up to 90 minutes), then rebases on main
+#     and retries the push, so it never makes the CFPB job's own push fail;
+#   * deployments go through deploy-pages.yml, whose "pages" concurrency group already runs one deploy at a time.
+# A failed validation commits nothing: docs/radar/ keeps the last validated version.
+name: Radar update
+
+on:
+  schedule:
+    - cron: "41 6 * * *"        # daily: official warnings (IC3 PSAs; FTC and Investor.gov refusals are recorded)
+    - cron: "11 5 * * 1"        # Mondays: IC3 release check (conditional requests) + one year's state-page audit
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "alerts | alerts-backfill | annual | annual-audit-all"
+        default: alerts
+      publish:
+        description: "Commit the validated result (off = practice run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fraudsignal-radar-update
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    if: github.event_name == 'workflow_dispatch' || vars.FRAUDSIGNAL_RADAR == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: write             # commit docs/radar and http_state.json
+      actions: read               # see whether a CFPB update run is in progress
+    outputs:
+      data_changed: ${{ steps.commit.outputs.data_changed }}
+      exit_code: ${{ steps.run.outputs.exit_code }}
+      needs_review: ${{ steps.run.outputs.needs_review }}
+    env:
+      PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+      MODE: ${{ inputs.mode || (github.event.schedule == '11 5 * * 1' && 'annual' || 'alerts') }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Isolation guard (no restricted files in the checkout)
+        run: |
+          set -euo pipefail
+          if [ -e data_private ]; then echo "::error::data_private/ must never be in the repository"; exit 1; fi
+          if git ls-files | grep -Ei '\.(xlsx|xls|xlsm)$|factset|pricehistory'; then
+            echo "::error::restricted-looking files are tracked"; exit 1; fi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: python -m venv .venv && .venv/bin/pip install -q -r pipeline/requirements.txt
+      - name: Run
+        id: run
+        run: |
+          set +e
+          case "$MODE" in
+            alerts) .venv/bin/python pipeline/radar/update_radar.py alerts ;;
+            alerts-backfill) .venv/bin/python pipeline/radar/update_radar.py alerts --backfill ;;
+            annual) .venv/bin/python pipeline/radar/update_radar.py annual ;;
+            annual-audit-all) .venv/bin/python pipeline/radar/update_radar.py annual --audit-all ;;
+            *) echo "unknown mode $MODE"; false ;;
+          esac
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          review=$(jq -r '(.annual.needs_review // []) | length' build/radar_staging/radar_status.json 2>/dev/null || echo 0)
+          echo "needs_review=$([ "${review:-0}" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Public-safety checks
+        run: .venv/bin/python tests/check_public_safety.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-status-${{ github.run_id }}
+          path: |
+            build/radar_staging/radar_status.json
+            docs/radar/radar_status.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Commit validated result (waits for any CFPB update in progress)
+        id: commit
+        if: env.PUBLISH == 'true' && steps.run.outputs.exit_code == '0'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # publish data only when a table or the release records changed; the weekly run also keeps its
+          # audit position (radar_status.json) so the next run re-reads the next year's state pages
+          data_changed=false
+          # git status also sees new (untracked) tables, e.g. the first ic3_revisions.parquet
+          if [ -n "$(git status --porcelain -- 'docs/radar/*.parquet' reference/radar/http_state.json)" ]; then data_changed=true; fi
+          echo "data_changed=$data_changed" >> "$GITHUB_OUTPUT"
+          if [ "$data_changed" = "false" ] && [[ "$MODE" != annual* ]]; then echo "nothing to publish"; exit 0; fi
+          git add docs/radar reference/radar/http_state.json
+          if git diff --cached --name-only | grep -vE '^(docs/radar/|reference/radar/http_state\.json$)'; then
+            echo "::error::unexpected file staged"; exit 1; fi
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "Radar update ($MODE): validated"
+          for i in $(seq 1 90); do
+            busy=$(gh run list --workflow update-data.yml --status in_progress --json databaseId --jq length)
+            [ "$busy" = "0" ] && break
+            echo "CFPB update in progress; waiting ($i/90)"; sleep 60
+          done
+          for attempt in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            echo "push attempt $attempt failed; retrying"; sleep $((attempt * 20))
+          done
+          echo "::error::could not push after 5 attempts"; exit 1
+      - name: Fail the run if validation failed
+        if: steps.run.outputs.exit_code != '0'
+        run: |
+          echo "::error::Radar update failed validation; docs/radar keeps the last validated version."
+          exit 1
+
+  deploy:
+    needs: radar
+    if: needs.radar.outputs.data_changed == 'true' && vars.FRAUDSIGNAL_RADAR_PUBLISH == 'on' && vars.FRAUDSIGNAL_AUTOMATION == 'on'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
+
+  notify:
+    needs: [radar, deploy]
+    if: always() && needs.radar.result != 'skipped' && (needs.radar.result == 'failure' || needs.deploy.result == 'failure' || needs.radar.outputs.needs_review == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open or update the "radar-update" issue
+        run: |
+          set -euo pipefail
+          gh label create radar-update --color 5319E7 --description "Fraud Radar update needs attention" --force >/dev/null
+          if [ "${{ needs.radar.result }}" = "failure" ] || [ "${{ needs.deploy.result }}" = "failure" ]; then
+            title="Radar update failed: last validated data kept"
+          else
+            title="Radar update needs review (e.g. IC3 corrected a state page, or a flag may be resolved)"
+          fi
+          open=$(gh issue list --label radar-update --state open --json number --jq '.[0].number // empty')
+          body=$(printf '%s\n\nSee radar_status.json in the run artifacts.\n\nRun: %s\n' "$title" "$RUN_URL")
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --label radar-update --title "$title" --body "$body"; fi
