@@ -91,7 +91,7 @@ Every observed (`product`, `issue`, `sub_issue`) combination, with `product_grou
 `company_xwalk`, `corporate_events` and `regulatory_events` are Parquet copies of the CSVs in `reference/`
 (documented in [DATA_SOURCES.md](DATA_SOURCES.md)).
 
-## Fraud Radar tables (Phase 8, `docs/radar/`, branch `phase8-data`)
+## Fraud Radar tables (Phase 8, `docs/radar/`, on `main`)
 
 Built by `pipeline/radar/update_radar.py`, with a validation report in `docs/radar/radar_status.json`. Every count is a
 number of **reports made to an agency**. IC3, FTC and CFPB counts are never added together. Sources and rules:

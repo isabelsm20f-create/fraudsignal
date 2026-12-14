@@ -38,7 +38,7 @@ question into SQL and runs it with DuckDB on small Parquet files published with 
 | `dashboards/*.malloy` | One file per page: the **named queries** that page draws | — |
 | `site/pages/home.malloy` | The queries for the Home page | — |
 
-In total, the page files hold 82 named queries. The two model files define 31 sources (12 CFPB, 19 Fraud Radar).
+In total, the page files hold 82 named queries: 73 in the nine `dashboards/*.malloy` files and 9 in `site/pages/home.malloy`. The two model files define 31 sources (12 CFPB, 19 Fraud Radar).
 
 ## 3. The building blocks
 

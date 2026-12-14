@@ -90,11 +90,15 @@ offer no bulk export, so they are not included. CFPB content is public domain.
 
 The Data Book CSV editions for 2021–2024 are now part of Fraud Radar. Details are in section 7.2.
 
-## 6. Stock prices: not yet acquired (licensing unresolved)
+## 6. Stock prices: FactSet (Gonzaga academic licence), local and private only
 
-See [market/README.md](market/README.md) for the stock-return test (specified in advance) and the data contract. No price data has been downloaded or published.
+See [market/README.md](market/README.md) for the stock-return test (specified in advance) and the data contract.
+The monthly returns come from a FactSet workbook under Gonzaga's academic licence, with Kenneth French factor data,
+and are used **only on the local computer**. The workbook, every derived return file and the test's results stay in
+the git-ignored `data_private/`. Publication rights are unresolved, so **no price data, return or market result is in
+the repository or on the website**; `tests/check_public_safety.py` checks this on every build and every deployment.
 
-## 7. Fraud Radar sources (Phase 8, development branch `phase8-data`)
+## 7. Fraud Radar sources (Phase 8; on `main` and live since 14 December 2026)
 
 Independent pipeline: `pipeline/radar/`. Command: `update_radar.py annual|alerts`. It never reads or writes CFPB
 files. Outputs go to `docs/radar/*.parquet` with `radar_status.json`; the Malloy model is `radar.malloy`
@@ -169,7 +173,7 @@ and is reported in `radar_status.json`.
   unit's counts (victims vs complaints) come out empty, not $0 or 0.
 * Tests Z1–Z3, G8 and G9 in `tests/test_radar.py` check this.
 
-### 7.6 Automation and publication (prepared, not active)
+### 7.6 Automation and publication (active since 14 December 2026)
 
 `.github/workflows/radar-update.yml` runs daily at 06:41 UTC (warnings) and on Mondays at 05:11 UTC (IC3 release check
 and one year's state-page audit), once it is on main and the repository variable `FRAUDSIGNAL_RADAR=on` is set. It
@@ -178,8 +182,9 @@ The Monday run also commits its audit position. Before committing it waits while
 then rebases on main and retries the push, so it never makes the weekly CFPB job's push fail. The two jobs never write
 the same files. Redeploying the site needs a second switch, `FRAUDSIGNAL_RADAR_PUBLISH=on` (plus the existing
 `FRAUDSIGNAL_AUTOMATION=on`), and goes through `deploy-pages.yml`, whose `pages` concurrency group runs one deploy
-at a time. Failures and review requests open or update a GitHub issue labelled `radar-update`. Once Fraud Radar pages
-exist (Phase 9), a Radar publication must also rebuild and test the site, as the CFPB update does.
+at a time. Failures and review requests open or update a GitHub issue labelled `radar-update`. Since Phase 9, new
+annual data also rebuild and test the whole site through `site-build.yml`, as the CFPB update does; new warnings
+only need a redeploy. Both switches were set on 14 December 2026 (see AUTOMATION.md).
 
 FTC and Investor.gov cannot be automated (403 from every network tested). The FTC data are a dated historical set
 (`radar_status.json` → `ftc_dataset`; label `caveat.ftc_dated`) and are updated by hand.
