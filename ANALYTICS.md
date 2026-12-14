@@ -113,4 +113,25 @@ never inflate the visitor figures.
 
 ## Verification after deployment
 
-VERIFICATION_PENDING
+Checked on the live site on 14 December 2026, after deployment c8b45d8. A fresh headless Chrome profile loaded each
+page once, with nothing blocked:
+
+| Check | Result |
+|---|---|
+| Measured pages (home, trends) | Beacon script 200; page-view reports accepted by Cloudflare (`cdn-cgi/rum`, 200/204) |
+| Fraud-help page | **No request to Cloudflare at all** |
+| Cookies after the visits | **None** |
+| localStorage / sessionStorage on the site | **Empty** (the beacon stores nothing) |
+| Filter changes on a page (`spa: false`) | Not reported; one report per page load |
+| What a report contains | Page address, referrer, load timing, a random id for that single page load |
+| Snippet on the live pages | Exactly Cloudflare's `type='module'` snippet with the site token and `"spa": false`, on 10 pages; absent from `help.html` |
+
+**Answers to the earlier open questions:**
+- **Cookies:** none are set, and neither form of browser storage is used.
+- **Query string:** the report carries the full page address. A visitor who opens a shared link with filter choices
+  (for example `?~state=WA`) sends that address once. These are choices about public data, not personal data, and
+  later filter changes are not sent.
+- **Retention:** still not stated in the pages read. Check Cloudflare's privacy policy if this needs to be cited.
+
+The two verification visits (home and trends) are the only real reports sent by testing. All automated test runs
+block the reports.
