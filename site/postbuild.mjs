@@ -51,13 +51,13 @@ const PAGES = {
   scams: { title: I18N.scams.metaTitle, desc: I18N.scams.metaDesc },
   states: { title: I18N.states.metaTitle, desc: I18N.states.metaDesc },
   warnings: { title: I18N.warnings.metaTitle, desc: I18N.warnings.metaDesc },
-  corporate: { title: "Corporate Intelligence · FraudSignal", desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies, from CFPB complaints, to ${LAST_MONTH}.` },
-  compare: { title: "Compare institutions · FraudSignal", desc: `Put up to four of ${N_COS} U.S. banks and payment apps side by side: what their customers report to the CFPB, how it is changing, and any unusual activity.` },
-  trends: { title: "National trends · FraudSignal", desc: `The clearest rises and falls in CFPB complaints alleging fraud, by type, payment method, state and institution, to ${LAST_MONTH}.` },
-  research: { title: "Research Lab · FraudSignal", desc: "How FraudSignal measures what it shows: methods, national trends, case studies and the Malloy model behind every number." },
-  fraud_intelligence: { title: "National trends explorer · FraudSignal Research Lab", desc: "National trends in CFPB complaints alleging fraud, by fraud type and payment channel." },
-  "case-studies": { title: "Case studies and regulatory actions · FraudSignal Research Lab", desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
-  methods: { title: "Methods, sources and data status · FraudSignal Research Lab", desc: "How FraudSignal classifies complaints and reports, builds its indicators and handles the limits of each source." },
+  corporate: { title: I18N["corp"].metaTitle, desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies, from CFPB complaints, to ${LAST_MONTH}.` },
+  compare: { title: I18N["cmp"].metaTitle, desc: `Put up to four of ${N_COS} U.S. banks and payment apps side by side: what their customers report to the CFPB, how it is changing, and any unusual activity.` },
+  trends: { title: I18N["trd"].metaTitle, desc: `The clearest rises and falls in CFPB complaints alleging fraud, by type, payment method, state and institution, to ${LAST_MONTH}.` },
+  research: { title: I18N["lab"].metaTitle, desc: "How FraudSignal measures what it shows: methods, national trends, case studies and the Malloy model behind every number." },
+  fraud_intelligence: { title: I18N["fi"].metaTitle, desc: "National trends in CFPB complaints alleging fraud, by fraud type and payment channel." },
+  "case-studies": { title: I18N["cs"].metaTitle, desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
+  methods: { title: I18N["mt"].metaTitle, desc: "How FraudSignal classifies complaints and reports, builds its indicators and handles the limits of each source." },
 };
 // Addresses used up to Phase 8: each becomes a small page that forwards to the new one (query and fragment kept).
 const REDIRECTS = {

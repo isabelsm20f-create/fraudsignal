@@ -30,7 +30,7 @@ export function Home({ lang, d, img, status }) {
               <a className="btn text" href="./help.html">{T("home.ctaHelp")}</a>
             </div>
           </div>
-          <ImageSlot name="fs-hero-thread" lang={lang} manifest={img} eager sizes="(max-width: 960px) 100vw, 58vw" mobile="portrait" />
+          <ImageSlot name="fs-hero-thread" lang={lang} manifest={img} className="bleed" eager sizes="(max-width: 960px) 100vw, 64vw" mobile="portrait" />
         </section>
 
         <section className="band wrap" aria-labelledby={`facts-${lang}`} data-thread-stop>
@@ -78,7 +78,7 @@ export function Home({ lang, d, img, status }) {
           </div>
           <div className="areas-home">
             <div className="area area-main reveal">
-              <ImageSlot name="fs-radar-trap" lang={lang} manifest={img} sizes="(max-width: 960px) 100vw, 56vw" />
+              <ImageSlot name="fs-radar-trap" lang={lang} manifest={img} className="bleed" sizes="(max-width: 960px) 100vw, 56vw" />
               <p className="kicker">{T("home.radarTitle")}</p>
               <h3>{T("nav.radar.lede")}</h3>
               <ul className="qlist">
@@ -93,7 +93,7 @@ export function Home({ lang, d, img, status }) {
                 <p><a className="btn text arrow" href="./corporate.html">{T("home.corporateLink")}</a></p>
               </div>
               <div className="area reveal">
-                <ImageSlot name="fs-research-lens" lang={lang} manifest={img} sizes="(max-width: 960px) 100vw, 36vw" />
+                <ImageSlot name="fs-research-lens" lang={lang} manifest={img} className="bleed" sizes="(max-width: 960px) 100vw, 36vw" />
                 <p className="kicker">{T("home.researchTitle")}</p>
                 <h3>{T("nav.research.lede")}</h3>
                 <p>{T("home.researchText")}</p>
@@ -122,6 +122,18 @@ export function Home({ lang, d, img, status }) {
                 <button type="submit" className="btn arrow">{T("home.stateGo")}</button>
               </form>
             </div>
+          </div>
+        </section>
+
+        <section className="band wrap help-band" aria-labelledby={`helpb-${lang}`} data-thread-stop>
+          <div className="reveal">
+            <ImageSlot name="fs-help-hands" lang={lang} manifest={img} className="bleed" sizes="(max-width: 1320px) 100vw, 1240px" />
+          </div>
+          <div className="copy reveal">
+            <p className="kicker">{T("home.helpKicker")}</p>
+            <h2 id={`helpb-${lang}`}>{T("home.helpTitle").split("*").map((x, i) => (i % 2 ? <em key={i}>{x}</em> : x))}</h2>
+            <p>{T("home.helpText")}</p>
+            <div className="actions"><a className="btn arrow" href="./help.html">{T("home.helpLink")}</a></div>
           </div>
         </section>
 

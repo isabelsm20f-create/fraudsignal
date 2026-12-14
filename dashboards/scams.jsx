@@ -118,7 +118,7 @@ export default function Dashboard() {
           table={{
             caption: t("scams.chartTitle", { measure: measureWord, place, year }),
             columns: [
-              { key: "label", label: t("scams.typeCol") },
+              { key: "label", label: t("scams.typeCol"), render: (r) => <span lang="en">{r.label}</span> },  // official FBI descriptor, kept in English
               { key: "fam", label: t("scams.familyCol"), render: (r) => famLabel(r, lang) },
               { key: "n", label: t(`units.${unit}Cap`), numeric: true, render: (r) => f.int(countOf(r)) },
               { key: "l", label: t("units.losses"), numeric: true, render: (r) => (r.victim_losses != null ? f.usd(r.victim_losses) : r.flagged_loss_rows ? t("common.notPublished") : "–") },

@@ -60,8 +60,21 @@ export function initThread(svg) {
     let d;
     if (img && !narrow) {
       const r = rel(img);
-      const sx = r.x + r.w * 0.66, sy = r.y + r.h;                  // where the photographed thread leaves the frame
-      d = `M ${sx} ${sy - 2} C ${sx - 30} ${sy + 90}, ${gx + 140} ${sy + 40}, ${gx} ${sy + 170}`;
+      // where the photographed thread leaves the frame: data-thread-exit (0-1 in the original image), mapped through
+      // object-fit: cover and the focus point (object-position); falls back to two-thirds across the bottom
+      let sx = r.x + r.w * 0.66, sy = r.y + r.h;
+      const th = (img.dataset.threadExit || "").split(",").map(Number), ratio = Number(img.dataset.ratio);
+      if (th.length === 2 && th.every(isFinite) && ratio > 0) {
+        const pos = (getComputedStyle(img.querySelector("img") || img).objectPosition || "50% 50%").split(" ").map((v) => parseFloat(v) / 100);
+        const s = Math.max(r.w / ratio, r.h) / 1;                    // rendered image height under "cover"
+        const rw = s * ratio, rh = s;
+        const ox = (r.w - rw) * (isFinite(pos[0]) ? pos[0] : 0.5), oy = (r.h - rh) * (isFinite(pos[1]) ? pos[1] : 0.5);
+        sx = r.x + ox + th[0] * rw;
+        sy = r.y + Math.min(r.h, oy + th[1] * rh);
+      }
+      // starts just inside the image's faded bottom edge so the drawn and the photographed thread overlap
+      // then crosses to the margin inside the empty band padding below the hero, above the next heading
+      d = `M ${sx} ${sy - 60} C ${sx} ${sy + 10}, ${sx - 30} ${sy + 46}, ${(sx + gx) / 2} ${sy + 52} S ${gx} ${sy + 58}, ${gx} ${sy + 150}`;
     } else {
       // small screens: the thread starts below the hero text and stays in the left margin (never across text)
       const r = hero ? rel(hero) : { y: 0, h: 0 };

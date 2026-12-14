@@ -3,7 +3,7 @@
 //  - menus, fade-ins and the red thread (shared with the React pages: dashboards/_lib/behaviour.js)
 //  - the latest FBI warning and the data status, refreshed from the live validated exports, so the home page
 //    does not go stale between full site rebuilds
-import { initShell, initReveal, initThread } from "../../dashboards/_lib/behaviour.js";
+import { initShell, initReveal, initThread, initDrift } from "../../dashboards/_lib/behaviour.js";
 
 const KEY = "fs-lang";
 const html = document.documentElement;
@@ -99,6 +99,8 @@ initShell();
 document.querySelectorAll("[data-set-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === (html.dataset.lang || "en"))));
 initReveal();
 layoutThread();
+// slow parallax on the photographs (none under reduced motion; placeholders stay still)
+document.querySelectorAll(".area .img-slot.bleed:not(.is-placeholder), .help-band .img-slot.bleed:not(.is-placeholder)").forEach((el) => initDrift(el, 18));
 liveAlert();
 liveStatus();
 

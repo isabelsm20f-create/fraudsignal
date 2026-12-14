@@ -1,7 +1,14 @@
 // Number and date formatting. Malloy returns dates as ISO strings ("2026-10-01T00:00:00.000Z").
+// Every formatter follows the page language at the moment it is called (en-US or es-US), so a page that
+// re-renders after the language switch shows its dates and numbers in the new language.
+import { getLang } from "./i18n.js";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const loc = () => (getLang() === "es" ? "es-US" : "en-US");
+const _dtf = new Map();
+const dtf = (opts) => { const k = loc() + JSON.stringify(opts); if (!_dtf.has(k)) _dtf.set(k, new Intl.DateTimeFormat(loc(), { timeZone: "UTC", ...opts })); return _dtf.get(k); };
+const _nf = new Map();
+const nfmt = (opts) => { const k = loc() + JSON.stringify(opts); if (!_nf.has(k)) _nf.set(k, new Intl.NumberFormat(loc(), opts)); return _nf.get(k); };
+const monShort = (d) => dtf({ month: "short" }).format(d);
 
 /** ISO string / Date -> Date at UTC midnight (month data never needs local time). */
 export function toDate(v) {
@@ -12,18 +19,20 @@ export function toDate(v) {
   return isNaN(d) ? null : d;
 }
 export const monthKey = (v) => { const d = toDate(v); return d ? `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}` : ""; };
-export const fmtMonth = (v) => { const d = toDate(v); return d ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "–"; };
-export const fmtMonthLong = (v) => { const d = toDate(v); return d ? `${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "–"; };
-export const fmtDate = (v) => { const d = toDate(v); return d ? `${d.getUTCDate()} ${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "–"; };
-export const fmtDateShort = (v) => { const d = toDate(v); return d ? `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "–"; };
+/** "Sep 2026" / "sept 2026" */
+export const fmtMonth = (v) => { const d = toDate(v); return d ? dtf({ month: "short", year: "numeric" }).format(d) : "–"; };
+/** "September 2026" / "septiembre de 2026" */
+export const fmtMonthLong = (v) => { const d = toDate(v); return d ? dtf({ month: "long", year: "numeric" }).format(d) : "–"; };
+/** "December 5, 2026" / "5 de diciembre de 2026" */
+export const fmtDate = (v) => { const d = toDate(v); return d ? dtf({ day: "numeric", month: "long", year: "numeric" }).format(d) : "–"; };
+/** "Dec 5, 2026" / "5 dic 2026" */
+export const fmtDateShort = (v) => { const d = toDate(v); return d ? dtf({ day: "numeric", month: "short", year: "numeric" }).format(d) : "–"; };
 export const addMonths = (v, n) => { const d = toDate(v); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)); };
 /** "Nov 2025 – Oct 2026" for the 12 months ending at `last`. */
 export const window12 = (last, offset = 0) => `${fmtMonth(addMonths(last, -11 - offset))} – ${fmtMonth(addMonths(last, -offset))}`;
 
-const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const nf1 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-export const fmtInt = (v) => (v == null || !isFinite(v) ? "–" : nf0.format(v));
-export const fmt1 = (v) => (v == null || !isFinite(v) ? "–" : nf1.format(v));
+export const fmtInt = (v) => (v == null || !isFinite(v) ? "–" : nfmt({ maximumFractionDigits: 0 }).format(v));
+export const fmt1 = (v) => (v == null || !isFinite(v) ? "–" : nfmt({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v));
 export const fmtFixed = (v, d = 2) => (v == null || !isFinite(v) ? "–" : Number(v).toFixed(d).replace("-", "−"));
 export const fmtPct = (v, d = 1) => (v == null || !isFinite(v) ? "–" : `${(v * 100).toFixed(d)}%`);
 /** Signed percentage change, e.g. +31.0% / −6.8%. */
@@ -31,8 +40,9 @@ export const fmtChange = (v, d = 1) => { if (v == null || !isFinite(v)) return "
 /** Signed z-score with a true minus sign. */
 export const fmtZ = (v) => { if (v == null || !isFinite(v)) return "–"; const r = Math.round(v * 10) / 10; return r === 0 ? "0.0" : `${r > 0 ? "+" : "−"}${Math.abs(r).toFixed(1)}`; };
 /** Compact axis tick: 0, 500, 1,000, 10K. */
-export const fmtTick = (v) => (Math.abs(v) >= 10000 ? `${nf0.format(v / 1000)}K` : nf0.format(v));
+export const fmtTick = (v) => (Math.abs(v) >= 10000 ? `${fmtInt(v / 1000)}${getLang() === "es" ? " mil" : "K"}` : fmtInt(v));
 export const fmtTickPct = (v) => `${Math.round(v * 100)}%`;
+export { monShort };
 
 /** Short company names for running text (keys are issuer_id). */
 export const SHORT_NAME = {
@@ -45,8 +55,13 @@ export const SHORT_NAME = {
 export function rangeLabel(last, startBack, endBack = 0) {
   const a = addMonths(last, -startBack), b = addMonths(last, -endBack);
   if (+a === +b) return fmtMonth(a);
-  if (a.getUTCFullYear() === b.getUTCFullYear()) return `${MONTHS[a.getUTCMonth()]}–${MONTHS[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+  if (a.getUTCFullYear() === b.getUTCFullYear()) return `${monShort(a)}–${monShort(b)} ${b.getUTCFullYear()}`;
   return `${fmtMonth(a)} – ${fmtMonth(b)}`;
 }
-/** Plain-language change: "up 49%", "down 12%", "unchanged". */
-export const fmtUpDown = (v, d = 0) => (v == null || !isFinite(v) ? "–" : Math.abs(v) < 0.005 ? "unchanged" : `${v > 0 ? "up" : "down"} ${Math.abs(v * 100).toFixed(d)}%`);
+/** Plain-language change: "up 49%", "down 12%", "unchanged" (Spanish: "sube 49%", "baja 12%", "sin cambios"). */
+export const fmtUpDown = (v, d = 0) => {
+  if (v == null || !isFinite(v)) return "–";
+  const es = getLang() === "es";
+  if (Math.abs(v) < 0.005) return es ? "sin cambios" : "unchanged";
+  return `${v > 0 ? (es ? "sube" : "up") : (es ? "baja" : "down")} ${Math.abs(v * 100).toFixed(d)}%`;
+};

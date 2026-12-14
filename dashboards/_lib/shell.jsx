@@ -96,15 +96,6 @@ export function Header({ slug, lang }) {
   );
 }
 
-export function EnglishOnlyNotice({ slug, lang }) {
-  const area = AREA_OF[slug];
-  if (lang !== "es" || (area !== "corporate" && area !== "research")) return null;
-  return (
-    <div className="lang-notice" role="note">
-      <div className="wrap">{t("common.englishOnly", null, lang)}</div>
-    </div>
-  );
-}
 
 /** Footer. The attribution lines are fixed (not translated) by the project's rules. */
 /** Build-time data status (site/head.mjs statusData), inlined in every page as window.__FS_STATUS__. */
@@ -174,8 +165,11 @@ export function ImageSlot({ name, lang, className = "", sizes = "100vw", eager =
     const srcset = (fmt, variant) => (m.files[variant] || []).filter((f) => f.fmt === fmt).map((f) => `./${f.path} ${f.w}w`).join(", ");
     const fallback = (m.files.default || []).filter((f) => f.fmt === m.fallback).slice(-2)[0];
     const mob = mobile && m.files[mobile] ? mobile : null;
+    const pos = m.focus ? `${Math.round(m.focus[0] * 100)}% ${Math.round(m.focus[1] * 100)}%` : undefined;
     return (
-      <figure className={cls} data-img={name}>
+      <figure className={cls} data-img={name} style={pos ? { "--pos": pos } : undefined}
+        data-ratio={m.width && m.height ? (m.width / m.height).toFixed(4) : undefined}
+        data-thread-exit={m.thread ? m.thread.join(",") : undefined}>
         <picture>
           {mob && <source media="(max-width: 960px)" type="image/webp" srcSet={srcset("webp", mob)} sizes="100vw" />}
           <source type="image/webp" srcSet={srcset("webp", "default")} sizes={sizes} />

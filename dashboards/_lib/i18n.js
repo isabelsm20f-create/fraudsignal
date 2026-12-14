@@ -70,6 +70,17 @@ export function t(key, vars, lang = current) {
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m)) : s;
 }
 
+/** A data value's display label (labels.<kind> in the dictionaries: CFPB fraud types, products, channels,
+    peer groups, enforcement-action fields, classification rules...). Unknown values are shown as published. */
+export function label(kind, value, lang = current) {
+  if (value == null || value === "") return value;
+  const d = lookup(DICTS[lang], `labels.${kind}`);
+  const s = d && d[value];
+  if (s != null && s !== "") return s;
+  const e = lookup(en, `labels.${kind}`);
+  return (e && e[value]) || value;
+}
+
 export const localeOf = (lang = current) => (lang === "es" ? "es-US" : "en-US");
 
 // ---------------------------------------------------------------- formatting (missing values never become 0)

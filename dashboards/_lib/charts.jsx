@@ -7,7 +7,8 @@ import { geoAlbersUsa, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import usStates from "us-atlas/states-10m.json";
 import { C } from "./styles.js";
-import { fmtInt, fmtMonth, fmtTick, toDate } from "./format.js";
+import { fmtInt, fmtMonth, fmtTick, toDate, monShort } from "./format.js";
+import { t } from "./i18n.js";
 
 // ---------------------------------------------------------------- helpers
 
@@ -60,7 +61,7 @@ function timeTicks(t0, t1, width) {
     const every = [1, 2, 3, 6, 12].find((m) => months / m <= maxTicks) || 12;
     for (let i = 0; i <= months; i++) {
       const d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + i, 1));
-      if (d.getUTCMonth() % every === 0) out.push({ t: +d, label: d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : fmtMonth(d).slice(0, 3) });
+      if (d.getUTCMonth() % every === 0) out.push({ t: +d, label: d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : monShort(d) });
     }
   }
   return out;
@@ -93,8 +94,8 @@ function Tip({ x, y, width, children }) {
 /** Reserved-height placeholder while data loads, so the page does not jump when charts arrive. */
 export function Placeholder({ height = 200, loading = true, innerRef, text }) {
   return loading
-    ? <div ref={innerRef} className="placeholder" style={{ height }} aria-busy="true">{text || "Loading data…"}</div>
-    : <div ref={innerRef} className="empty">{text || "No data for this selection."}</div>;
+    ? <div ref={innerRef} className="placeholder" style={{ height }} aria-busy="true">{text || t("common.loadingData")}</div>
+    : <div ref={innerRef} className="empty">{text || t("common.noDataSel")}</div>;
 }
 
 export function TipRows({ title, rows, note }) {
@@ -245,8 +246,8 @@ export function LineChart({
             {prepared.map((s) => { const v = valueAt(s, hx); return v == null ? null : <circle key={s.key} cx={x(hx)} cy={y(v)} r="4" fill={s.color} stroke="#fff" strokeWidth="2" />; })}
           </g>
         )}
-        <rect x={mL} y={0} width={Math.max(0, W - mL - mR)} height={H - mB} fill="transparent" tabIndex={0} role="application" aria-roledescription="chart" className="focus-target"
-          aria-label={`${ariaLabel}. Use the left and right arrow keys to read values.`}
+        <rect x={mL} y={0} width={Math.max(0, W - mL - mR)} height={H - mB} fill="transparent" tabIndex={0} role="application" aria-roledescription={t("common.chartRole")} className="focus-target"
+          aria-label={`${ariaLabel}. ${t("common.chartKeys")}`}
           onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)} onKeyDown={onKey} onBlur={() => setHover(null)} style={{ cursor: "crosshair" }} />
       </svg>
       {hx != null && (
@@ -394,11 +395,11 @@ export function Choropleth({ values, breaks, colors, fmt, selected, onSelect, ar
   );
 }
 
-export function ClassLegend({ breaks, colors, fmt, noData = "No population data" }) {
+export function ClassLegend({ breaks, colors, fmt }) {
   const labels = colors.map((_, i) =>
-    i === 0 ? `under ${fmt(breaks[0])}` : i === colors.length - 1 ? `${fmt(breaks[i - 1])} or more` : `${fmt(breaks[i - 1])} – ${fmt(breaks[i])}`);
+    i === 0 ? t("common.under", { v: fmt(breaks[0]) }) : i === colors.length - 1 ? t("common.orMore", { v: fmt(breaks[i - 1]) }) : `${fmt(breaks[i - 1])} – ${fmt(breaks[i])}`);
   return (
-    <ul className="legend" aria-label="Map colour key">
+    <ul className="legend" aria-label={t("common.mapKey")}>
       {colors.map((c, i) => <li key={i}><i className="key-box" style={{ background: c }} />{labels[i]}</li>)}
     </ul>
   );

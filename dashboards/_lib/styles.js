@@ -319,13 +319,26 @@ details.more.fold > .body { padding: 0 0 28px; }
 
 /* ---------------------------------------------------------------- image slots (original art; placeholder until provided) */
 .img-slot { position: relative; overflow: hidden; background: #EFEBE1; margin: 0; }
-.img-slot picture, .img-slot img { width: 100%; height: 100%; object-fit: cover; }
+.img-slot picture, .img-slot img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); display: block; }
 .img-slot.contain { background: transparent; }
 .img-slot.contain img { object-fit: contain; }
 .img-slot .ph { position: absolute; inset: 0; display: block; }
 .img-slot .ph svg { width: 100%; height: 100%; display: block; }
 .img-slot .ph-label { position: absolute; left: 14px; bottom: 12px; font: 600 11px/1.3 ui-monospace, Menlo, monospace; letter-spacing: .04em; color: ${C.muted}; }
 .img-slot.drift img { transform: translateY(var(--drift, 0px)) scale(1.06); will-change: transform; }
+/* Editorial integration (Phase 9 images). The photographs share the site's warm light, so instead of framed boxes
+   they dissolve into the ivory page through soft masks on the edges that meet text; the red thread drawn on scroll
+   picks up where the photographed thread leaves the frame. Masks: --fade-l / --fade-b / --fade-t (0 = none). */
+.img-slot.bleed { background: transparent; --fade-l: 0%; --fade-r: 0%; --fade-t: 0%; --fade-b: 0%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%), linear-gradient(to bottom, transparent 0, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%), linear-gradient(to bottom, transparent 0, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent 100%);
+  mask-composite: intersect; }
+.img-slot.bleed.is-placeholder { -webkit-mask-image: none; mask-image: none; background: #EFEBE1; }
+/* reveal: the photograph opens like a curtain from the thread side, once, as it scrolls into view */
+html.js .reveal .img-slot.bleed:not(.is-placeholder) img, html.js .img-slot.bleed.reveal-self img { clip-path: inset(0 0 0 14%); opacity: .0; transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1), opacity .9s ease; }
+html.js .reveal.in .img-slot.bleed img, html.js .img-slot.bleed.reveal-self.in img { clip-path: inset(0 0 0 0); opacity: 1; }
+.img-credit { font-size: 12px; color: ${C.muted}; letter-spacing: .02em; }
 
 /* ---------------------------------------------------------------- static pages: both languages in the page */
 html[data-lang="es"] [data-lang-block="en"], html:not([data-lang="es"]) [data-lang-block="es"] { display: none; }
@@ -343,16 +356,18 @@ html[data-lang="es"] [data-lang-block="en"], html:not([data-lang="es"]) [data-la
 .hero .standfirst { max-width: 540px; }
 .hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 38px; }
 .hero .img-slot { min-height: 520px; }
+.hero .img-slot.bleed { --fade-l: 26%; --fade-b: 9%; margin-left: -6vw; }
 html.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
 html.js .reveal.in { opacity: 1; transform: none; }
 @media (max-width: 960px) {
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .hero .img-slot { min-height: 0; aspect-ratio: 4 / 5; max-height: 46vh; width: 100%; order: -1; }
+  .hero .img-slot { min-height: 0; aspect-ratio: 4 / 5; max-height: 52vh; width: 100%; order: -1; }
+  .hero .img-slot.bleed { --fade-l: 0%; --fade-b: 22%; margin-left: 0; }
   .hero-text { padding: 34px var(--gutter) 52px; }
 }
-.band { padding: 104px 0; }
+.band { padding-top: 104px; padding-bottom: 104px; }  /* vertical only: .wrap keeps the side gutters */
 .band.tight { padding-top: 72px; }
-@media (max-width: 760px) { .band { padding: 64px 0; } }
+@media (max-width: 760px) { .band { padding-top: 64px; padding-bottom: 64px; } }
 .band-head { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; margin-bottom: 44px; align-items: end; }
 .band-head h2 { font-size: clamp(30px, 3.2vw, 46px); margin: 0; }
 .band-head p { margin: 0; color: ${C.inkSoft}; font-size: 17px; max-width: 620px; }
@@ -382,6 +397,21 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .area-side { display: grid; gap: 56px; align-content: start; }
 .area-side .area { border-top: 2px solid ${C.ink}; padding-top: 24px; }
 .area-side .img-slot { aspect-ratio: 16 / 9; margin: 4px 0 20px; }
+.area-main .img-slot.bleed, .area-side .img-slot.bleed { --fade-b: 18%; --fade-r: 4%; --fade-l: 4%; --fade-t: 4%; }
+.area-main .img-slot.bleed + .kicker, .area-side .img-slot.bleed + .kicker { margin-top: -34px; position: relative; }
+/* "If it happened to you": the photograph of two hands sharing one thread, text set into the pale wall between them */
+.help-band { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.help-band .img-slot.bleed { aspect-ratio: 16 / 7; --fade-t: 14%; --fade-b: 30%; --fade-l: 14%; --fade-r: 12%; }
+.help-band .copy { max-width: 620px; margin: -3% auto 0; text-align: center; position: relative; }
+.help-band h2 { font-size: clamp(30px, 3.4vw, 50px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 16px; }
+.help-band h2 em { color: ${C.brick}; }
+.help-band p { color: ${C.inkSoft}; }
+.help-band .actions { display: flex; justify-content: center; gap: 14px 24px; flex-wrap: wrap; margin-top: 22px; }
+@media (max-width: 960px) {
+  .help-band .img-slot.bleed { aspect-ratio: 4 / 3; --fade-l: 0%; --fade-r: 0%; --pos: 50% 55%; }
+  .help-band .copy { margin-top: -2%; text-align: left; }
+  .help-band .actions { justify-content: flex-start; }
+}
 @media (max-width: 960px) { .areas-home { grid-template-columns: minmax(0, 1fr); gap: 64px; } }
 .state-band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; }
 .state-band .img-slot { aspect-ratio: 1 / 1; max-width: 500px; width: 100%; }
@@ -414,6 +444,11 @@ html.js .reveal.in { opacity: 1; transform: none; }
 /* ---------------------------------------------------------------- radar pages */
 .page-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: end; padding-top: 56px; padding-bottom: 40px; }
 .page-head .img-slot { aspect-ratio: 16 / 10; }
+/* page heads: the photograph runs to the edge of the window and up to the header line, dissolving to the left and below */
+.page-head:has(> .img-slot.bleed) { align-items: center; }
+.page-head .img-slot.bleed { --fade-l: 34%; --fade-b: 22%; align-self: stretch; aspect-ratio: auto; min-height: 360px;
+  margin: -56px calc(-1 * max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)))) -40px -40px; }
+.page-head .img-credit { grid-column: 2; margin: -28px 0 0; text-align: right; }
 .page-head.no-img { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 960px) { .page-head { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 32px; padding-bottom: 28px; } .page-head .img-slot { display: none; } }
 .rank { list-style: none; margin: 0; padding: 0; }
@@ -596,6 +631,7 @@ table.data td .few { color: ${C.muted}; font-size: 13px; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
   .img-slot.drift img { transform: none !important; }
+  html.js .img-slot.bleed img { clip-path: none !important; opacity: 1 !important; }
 }
 @media print { .filters, .areas, .bar-end, .chart-foot button, .status, .thread, .nav-toggle { display: none !important; } .site-header { position: static; } .site-footer { background: none; color: ${C.ink}; } }
 `;

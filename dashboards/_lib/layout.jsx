@@ -2,19 +2,28 @@
 import React, { useEffect, useRef, useState } from "react";
 import { filters, useGiven, useQuery } from "@malloyyo/dashboard";
 import { css } from "./styles.js";
-import { fmtInt } from "./format.js";
-import { Header, Footer as SiteFooter, EnglishOnlyNotice, useLang, REPO } from "./shell.jsx";
+import { fmtInt, monShort } from "./format.js";
+import { Header, Footer as SiteFooter, useLang, REPO } from "./shell.jsx";
 import { t } from "./i18n.js";
 import { initShell, initReveal } from "./behaviour.js";
 
 export { useLang } from "./shell.jsx";
-export { t, makeFmt, getLang } from "./i18n.js";
+export { t, makeFmt, getLang, label } from "./i18n.js";
 
-/** Pages inside the Research Lab, for the breadcrumb (English-only area at submission). */
+/** Interpolate React nodes into a translated string: rich("At {name}: {n}", { name: <b>X</b>, n: 3 }).
+    Keeps sentences whole in the dictionaries, so word order can differ between languages. */
+export function rich(str, vars = {}) {
+  const parts = String(str).split(/\{(\w+)\}/);
+  return parts.map((p, i) => (i % 2 ? <React.Fragment key={i}>{vars[p] != null ? vars[p] : `{${p}}`}</React.Fragment> : p));
+}
+/** t() + rich(): a dictionary sentence with React nodes in its placeholders. */
+export const tj = (key, vars) => rich(t(key), vars);
+
+/** Pages inside the Research Lab, for the breadcrumb (i18n keys). */
 export const LAB = {
-  fraud_intelligence: "National trends explorer",
-  "case-studies": "Case studies",
-  methods: "Methods and sources",
+  fraud_intelligence: "lab.crumbExplorer",
+  "case-studies": "lab.crumbCases",
+  methods: "lab.crumbMethods",
 };
 
 // ---------------------------------------------------------------- data status
@@ -111,28 +120,27 @@ export function Page({ slug, kicker, title, standfirst, filterBar, hero, head, p
       <StyleTag />
       <a className="skip" href="#main">{t("common.skip")}</a>
       <Header slug={slug} lang={lang} />
-      <EnglishOnlyNotice slug={lab ? "research" : slug} lang={lang} />
       <StatusBanner />
       <main id="main">
         {hero || head || (
           <div className="wrap intro">
             {lab ? (
-              <p className="kicker crumb"><a href="./research.html">{t("nav.research.title")}</a><span aria-hidden="true"> / </span>{lab}</p>
+              <p className="kicker crumb"><a href="./research.html">{t("nav.research.title")}</a><span aria-hidden="true"> / </span>{t(lab)}</p>
             ) : kicker && <p className="kicker">{kicker}</p>}
             <h1>{title}</h1>
             {standfirst && <p className="standfirst">{standfirst}</p>}
           </div>
         )}
         {pageNav && (
-          <nav className="pagenav" aria-label="On this page">
+          <nav className="pagenav" aria-label={t("common.onThisPage")}>
             <div className="wrap">
-              <span className="pn-label">On this page</span>
+              <span className="pn-label">{t("common.onThisPage")}</span>
               {pageNav.map((l) => <a key={l.href} href={l.href} className={l.strong ? "strong" : undefined}>{l.label}</a>)}
             </div>
           </nav>
         )}
         {filterBar && (
-          <section className="filters" aria-label="Filters">
+          <section className="filters" aria-label={t("common.filters")}>
             <div className="wrap">{filterBar}</div>
           </section>
         )}
@@ -250,9 +258,9 @@ export function ChartFrame({ title, sub, legend, source, table, error, children,
           </ul>
         )}
       </div>
-      {error ? <div className="err">This chart could not be loaded: {String(error).slice(0, 200)}</div> : children}
+      {error ? <div className="err">{t("common.chartError")} {String(error).slice(0, 200)}</div> : children}
       <figcaption className="chart-foot">
-        <span>{source || "Source: CFPB Consumer Complaint Database."}</span>
+        <span>{source || t("common.srcCfpb")}</span>
         <span className="acts">
           {table && (
             <button type="button" aria-expanded={show} onClick={() => setShow((s) => !s)}>
@@ -274,7 +282,7 @@ export function ChartFrame({ title, sub, legend, source, table, error, children,
 
 export function DataTable({ caption, columns, rows, maxHeight = 420, rowKey, selected, rowClass, minWidth }) {
   return (
-    <div className="table-wrap" style={{ maxHeight, overflowY: "auto" }} tabIndex={0} role="region" aria-label={caption || "Data table"}>
+    <div className="table-wrap" style={{ maxHeight, overflowY: "auto" }} tabIndex={0} role="region" aria-label={caption || t("common.dataTable")}>
       <table className="data" style={minWidth ? { minWidth } : undefined}>
         {caption && <caption>{caption}</caption>}
         <thead>
@@ -311,15 +319,15 @@ export const YEARS_ALL = ">= 2018";
 /** Year range bound to YEAR_RANGE. The list of years runs from `min` to the year of the latest complete month
     in the published snapshot, so a new year is offered as soon as its first month is complete. Choosing the
     latest year stores an open-ended filter (">= lo") that keeps including later years after future updates. */
-export function YearRange({ min = 2018, label = "Years" }) {
+export function YearRange({ min = 2018, label }) {
   const g = useGiven("YEAR_RANGE");
   const meta = useQ("site_meta").first;
   const lc = meta && toYM(meta.last_complete_month);
   const max = lc ? lc.y : new Date().getUTCFullYear();
   const partial = lc && lc.m < 12;                       // the latest year is not complete yet
   const v = g.value || YEARS_ALL;
-  const t = filters.threshold(v);
-  const r = filters.numberRange(v) || (t && (t.op === ">=" || t.op === ">") ? { lo: t.op === ">" ? t.n + 1 : t.n, hi: max } : { lo: min, hi: max });
+  const th = filters.threshold(v);
+  const r = filters.numberRange(v) || (th && (th.op === ">=" || th.op === ">") ? { lo: th.op === ">" ? th.n + 1 : th.n, hi: max } : { lo: min, hi: max });
   const lo = Math.max(min, Math.min(r.lo, max)), hi = Math.max(min, Math.min(r.hi, max));
   const years = [];
   for (let y = min; y <= max; y++) years.push(y);
@@ -329,25 +337,24 @@ export function YearRange({ min = 2018, label = "Years" }) {
   };
   return (
     <div className="field" role="group" aria-labelledby="yr-l">
-      <span className="label" id="yr-l">{label}</span>
+      <span className="label" id="yr-l">{label || t("common.years")}</span>
       <div className="range-pair">
-        <select aria-label="From year" value={lo} onChange={(e) => set(+e.target.value, hi)}>
+        <select aria-label={t("common.fromYear")} value={lo} onChange={(e) => set(+e.target.value, hi)}>
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
-        <span className="muted small">to</span>
-        <select aria-label="To year" value={hi} onChange={(e) => set(lo, +e.target.value)}>
-          {years.map((y) => <option key={y} value={y}>{y === max && partial ? `${y} (to ${MONTHS_SHORT[lc.m - 1]})` : y}</option>)}
+        <span className="muted small">{t("common.to")}</span>
+        <select aria-label={t("common.toYear")} value={hi} onChange={(e) => set(lo, +e.target.value)}>
+          {years.map((y) => <option key={y} value={y}>{y === max && partial ? t("common.yearTo", { y, m: monShort(new Date(Date.UTC(y, lc.m - 1, 1))) }) : y}</option>)}
         </select>
       </div>
     </div>
   );
 }
 
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const toYM = (v) => { const s = String(v); return /^\d{4}-\d{2}/.test(s) ? { y: +s.slice(0, 4), m: +s.slice(5, 7) } : null; };
 
 /** Single-value select for a filter<string> given; '' = no filter. options: [{ value, text }] */
-export function GivenSelect({ name, label, options, allLabel = "All", id }) {
+export function GivenSelect({ name, label, options, allLabel, id }) {
   const g = useGiven(name);
   const cur = (g.value && (filters.values(g.value) || [])[0]) || "";
   const fid = id || `f-${name}`;
@@ -355,7 +362,7 @@ export function GivenSelect({ name, label, options, allLabel = "All", id }) {
     <div className="field">
       <label htmlFor={fid}>{label}</label>
       <select id={fid} value={cur} onChange={(e) => g.set(e.target.value ? filters.oneOf(e.target.value) : "")}>
-        {allLabel != null && <option value="">{allLabel}</option>}
+        {allLabel !== null && <option value="">{allLabel || t("common.all")}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.text ?? o.value}</option>)}
       </select>
     </div>
@@ -376,7 +383,7 @@ export function ResetButton({ values }) {
   const setters = Object.keys(values).map((k) => [k, useGiven(k).set]);
   return (
     <button type="button" className="reset" onClick={() => setters.forEach(([k, set]) => set(values[k]))}>
-      Reset filters
+      {t("common.resetFilters")}
     </button>
   );
 }

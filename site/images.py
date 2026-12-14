@@ -75,9 +75,10 @@ def main():
         files = {}
         for variant, ratio in [("default", None), *c.get("variants", {}).items()]:
             base_im = im if ratio is None else crop_to(im, ratio, c["focus"])
-            ws = [w for w in widths if w <= base_im.width] or [base_im.width]
+            # configured widths below the original, plus the original width itself (never upscaled)
+            ws = [w for w in widths if w < base_im.width] + [base_im.width]
             files[variant] = [f for w in ws for f in save(base_im, OUT / f"{name}-{variant}", fb, w)]
-        entry.update(available=True, width=im.width, height=im.height, fallback=fb, files=files)
+        entry.update(available=True, width=im.width, height=im.height, fallback=fb, files=files, focus=c["focus"], thread=c.get("thread"))
         if c.get("og"):
             og = crop_to(im.convert("RGB"), (1200, 630), c["focus"]).resize((1200, 630), Image.LANCZOS)
             og.save(OG, "JPEG", quality=85, optimize=True)

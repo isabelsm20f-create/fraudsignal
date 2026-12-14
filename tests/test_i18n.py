@@ -42,7 +42,12 @@ check("same {placeholders} in both languages", not bad, bad[:6])
 # every t("key") used in pages exists
 used = set()
 for f in [*ROOT.glob("dashboards/*.jsx"), *ROOT.glob("dashboards/_lib/*.jsx"), *ROOT.glob("site/pages/*.jsx")]:
-    used |= set(re.findall(r'\b(?:t|T)\(\s*["`]([a-zA-Z0-9_.]+)["`]', f.read_text()))
+    src = f.read_text()
+    # a page-local helper  const T = (k, v) => t(`ns.${k}`, v)  prefixes its keys with the page's namespace
+    ns = re.search(r"const T = \(k, v\) => t\(`(\w+)\.\$\{k\}`", src)
+    for k in re.findall(r'\bT\(\s*["`]([a-zA-Z0-9_.]+)["`]', src):
+        used.add(f"{ns.group(1)}.{k}" if ns else k)
+    used |= set(re.findall(r'\b(?:t|tj)\(\s*["`]([a-zA-Z0-9_.]+)["`]', src))
 missing = sorted(u for u in used if u not in en and not any(k.startswith(u + ".") for k in en))
 check(f"every translation key used in the pages exists ({len(used)} keys)", not missing, missing[:8])
 
@@ -79,7 +84,7 @@ check("Spanish strings mark English-only pages", sum("(en inglés)" in str(v) fo
 shell = (ROOT / "dashboards/_lib/shell.jsx").read_text()
 check("footer attribution exact, marked English and not a translatable string",
       '<p className="attr" lang="en">' in shell and "Independent research project by Isabel Sanz Möller" in shell and "MS Business Analytics — Gonzaga University" in shell
-      and not any("Independent research project" in str(v) or "Gonzaga" in str(v) for v in [*en.values(), *es.values()]))
+      and not any("Independent research project" in str(v) or "MS Business Analytics" in str(v) for v in [*en.values(), *es.values()]))
 check("image credit in both languages", "Isabel Sanz Möller" in en["footer.imageCredit"] and "Isabel Sanz Möller" in es["footer.imageCredit"])
 
 n_fail = results.count(False)

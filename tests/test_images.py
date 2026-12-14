@@ -47,10 +47,10 @@ try:
     images.main()
     m = json.loads((tmp / "build/images.json").read_text())
     h = m["fs-hero-thread"]
-    check("hero: available, JPEG fallback, widths up to the original only", h["available"] and h["fallback"] == "jpg"
-          and sorted({f["w"] for f in h["files"]["default"]}) == [640, 1280, 1920], sorted({f["w"] for f in h["files"]["default"]}))
+    check("hero: available, JPEG fallback, configured widths below the original plus the original itself (never upscaled)", h["available"] and h["fallback"] == "jpg"
+          and sorted({f["w"] for f in h["files"]["default"]}) == [640, 1280, 1920, 2400], sorted({f["w"] for f in h["files"]["default"]}))
     check("hero: portrait (4:5) variant for small screens", all(abs(Image.open(tmp / "docs" / f["path"]).size[1] / Image.open(tmp / "docs" / f["path"]).size[0] - 1.25) < 0.01 for f in h["files"]["portrait"]))
-    check("hero: WebP for every size", sum(f["fmt"] == "webp" for f in h["files"]["default"]) == 3)
+    check("hero: WebP for every size", sum(f["fmt"] == "webp" for f in h["files"]["default"]) == 4)
     og = Image.open(tmp / "docs/og-image.jpg")
     check("social preview: 1200x630 JPEG from the hero composition", og.size == (1200, 630) and og.format == "JPEG" and h["og"] == "og-image.jpg")
     out = Image.open(tmp / "docs" / [f for f in h["files"]["default"] if f["fmt"] == "jpg"][0]["path"])

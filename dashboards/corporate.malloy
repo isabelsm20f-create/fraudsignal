@@ -59,6 +59,6 @@ query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, 
 #" CFPB enforcement actions naming the selected company (verified dates).
 query: cm_events is enforcement_actions -> {
   where: issuer_id ~ $ISSUER
-  group_by: event_date, title, subject, fraud_relevance, later_outcome, url
+  group_by: event_date, event_slug, title, subject, fraud_relevance, later_outcome, url
   order_by: event_date
 }

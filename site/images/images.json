@@ -1,35 +1,71 @@
 {
-  "_about": "The four original images (conceptual imagery created with generative AI and art-directed by Isabel Sanz Möller). Put the originals in site/images/src/; site/images.py makes responsive WebP + JPEG/PNG versions in docs/img/ and build/images.json. focus = the point [x, y] (0-1) kept in every crop. Alt texts must be checked against the final images.",
-  "widths": [640, 1280, 1920, 2560],
+  "_about": "Original conceptual images (created with generative AI and art-directed by Isabel Sanz Möller). Masters are in site/images/src/ (high-quality JPEG copies of the originals, renamed); site/images.py makes responsive WebP + JPEG/PNG versions in docs/img/ and build/images.json. focus = the point [x, y] (0-1) kept in every crop and used as the CSS object-position. thread = where a photographed red thread leaves the frame, so the page's drawn thread can continue it.",
+  "widths": [
+    640,
+    1280,
+    1920,
+    2560
+  ],
   "images": {
     "fs-hero-thread": {
       "file": "fs-hero-thread.jpg",
-      "focus": [0.62, 0.5],
-      "variants": { "portrait": [4, 5] },
+      "focus": [
+        0.5,
+        0.46
+      ],
+      "variants": {
+        "portrait": [
+          4,
+          5
+        ]
+      },
       "og": true,
-      "alt_en": "A single red thread running through a quiet, everyday scene.",
-      "alt_es": "Un solo hilo rojo que atraviesa una escena cotidiana y tranquila."
+      "alt_en": "A hand in a dark suit sleeve works a black payment card on red strings like a puppet, above another person's open, waiting hand.",
+      "alt_es": "Una mano con manga de traje oscuro maneja como a una marioneta una tarjeta de pago negra sujeta con hilos rojos, sobre la mano abierta de otra persona que espera.",
+      "thread": [
+        0.492,
+        1.0
+      ]
     },
     "fs-radar-trap": {
       "file": "fs-radar-trap.jpg",
-      "focus": [0.5, 0.5],
+      "focus": [
+        0.56,
+        0.5
+      ],
       "variants": {},
-      "alt_en": "An ordinary object concealing a trap, picked out by a red thread.",
-      "alt_es": "Un objeto corriente que esconde una trampa, señalado por un hilo rojo."
+      "alt_en": "A fishing hook on a red line hangs over a smartphone showing an email alert.",
+      "alt_es": "Un anzuelo atado a un hilo rojo cuelga sobre un teléfono inteligente que muestra una alerta de correo electrónico."
     },
     "fs-geo-globe-us": {
       "file": "fs-geo-globe-us.png",
-      "focus": [0.5, 0.5],
+      "focus": [
+        0.5,
+        0.5
+      ],
       "variants": {},
       "alt_en": "A still globe turned toward the United States.",
       "alt_es": "Un globo terráqueo inmóvil orientado hacia Estados Unidos."
     },
     "fs-research-lens": {
       "file": "fs-research-lens.jpg",
-      "focus": [0.5, 0.5],
+      "focus": [
+        0.42,
+        0.5
+      ],
       "variants": {},
-      "alt_en": "A lens bringing a red thread into focus.",
-      "alt_es": "Una lente que enfoca un hilo rojo."
+      "alt_en": "A magnifying glass over financial charts and papers, with a red thread running beneath the lens.",
+      "alt_es": "Una lupa sobre gráficos y documentos financieros, con un hilo rojo que pasa bajo el cristal."
+    },
+    "fs-help-hands": {
+      "file": "fs-help-hands.jpg",
+      "focus": [
+        0.52,
+        0.55
+      ],
+      "variants": {},
+      "alt_en": "Two hands, reaching from opposite sides, hold either end of a single red thread.",
+      "alt_es": "Dos manos que se acercan desde lados opuestos sostienen los extremos de un mismo hilo rojo."
     }
   }
 }

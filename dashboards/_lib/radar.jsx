@@ -13,7 +13,7 @@ export function RadarHead({ kicker, title, standfirst, image, lang, children }) 
         {standfirst && <p className="standfirst">{standfirst}</p>}
         {children}
       </div>
-      {image && <ImageSlot name={image} lang={lang} sizes="(max-width: 960px) 100vw, 40vw" eager />}
+      {image && <ImageSlot name={image} lang={lang} className="bleed reveal reveal-self" sizes="(max-width: 960px) 100vw, 44vw" eager />}
     </div>
   );
 }

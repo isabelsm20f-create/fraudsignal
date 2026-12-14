@@ -1,16 +1,27 @@
 // Corporate Risk Monitor (centrepiece): three separate indicators for 14 companies; never combined.
 import React from "react";
 import { filters, useGiven } from "@malloyyo/dashboard";
-import { Page, Section, ChartFrame, Note, DataTable, Figures, More, useQ, selectedValue } from "./_lib/layout.jsx";
+import { Page, Section, ChartFrame, Note, DataTable, Figures, More, useQ, selectedValue, useLang, t, tj, label } from "./_lib/layout.jsx";
 import { LineChart, BarChart, Heatmap, TipRows } from "./_lib/charts.jsx";
 import { C } from "./_lib/styles.js";
 import { fmtInt, fmt1, fmtPct, fmtChange, fmtZ, fmtMonth, fmtMonthLong, fmtDateShort, fmtTickPct, toDate } from "./_lib/format.js";
 
-const RELIABILITY = { ok: "", low_volume: "Low volume", insufficient_history: "Short history" };
+const T = (k, v) => t(`corp.${k}`, v);
+const REL = (r) => (r === "ok" ? "" : T(`rel.${r}`));
 const pctFromLog = (v) => (v == null ? null : Math.exp(v) - 1);
 
+/** Company labels from the data keep their official names; only "(private)" is translated. */
+const issuerLabel = (s) => (s ? String(s).replace("(private)", `(${T("privateLc")})`) : s);
+/** Later outcome of an enforcement action, translated; dates in it follow the page language. */
+export function outcomeText(o) {
+  if (!o) return o;
+  const m = String(o).match(/^(.*?),?\s*(\d{4}-\d{2}-\d{2})$/);
+  if (m) return t("labels.outcomeDated", { what: label("outcome", m[1].trim()), date: fmtDateShort(m[2]) });
+  return label("outcome", o);
+}
+
 function FlagList({ r }) {
-  const f = [r.flag_volume && "Volume", r.flag_share && "Share", r.flag_peer && "Peers"].filter(Boolean);
+  const f = [r.flag_volume && T("flagVolume"), r.flag_share && T("flagShare"), r.flag_peer && T("flagPeers")].filter(Boolean);
   if (!f.length) return <span className="dim">–</span>;
   return <span className="flag">{f.join(", ")}</span>;
 }
@@ -22,10 +33,10 @@ function CompanySelect({ list }) {
   const groups = [...new Set(list.map((r) => r.peer_group_label))];
   return (
     <div className="field big">
-      <label htmlFor="f-issuer">Company</label>
+      <label htmlFor="f-issuer">{T("company")}</label>
       <select id="f-issuer" value={cur} onChange={(e) => g.set(filters.oneOf(e.target.value))}>
         {groups.map((gr) => (
-          <optgroup key={gr} label={gr}>
+          <optgroup key={gr} label={label("peerGroup", gr)}>
             {list.filter((r) => r.peer_group_label === gr).map((r) => (
               <option key={r.issuer_id} value={r.issuer_id}>{r.issuer_name}{r.ticker ? ` (${r.ticker})` : ""}</option>
             ))}
@@ -46,6 +57,7 @@ function zColor(z, c) {
 }
 
 export default function Dashboard({ givens }) {
+  useLang();
   const issuerGiven = useGiven("ISSUER");
   const selectIssuer = (id) => { issuerGiven.set(filters.oneOf(id)); const el = document.getElementById("company"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
@@ -63,156 +75,161 @@ export default function Dashboard({ givens }) {
   const name = info ? info.issuer_name : "";
   const proforma = s.some((r) => r.baseline_regime === "proforma");
   const flagged = s.filter((r) => r.flag_volume || r.flag_share || r.flag_peer).slice().reverse();
-  const vlines = events.rows.map((e) => ({ x: new Date(Date.UTC(toDate(e.event_date).getUTCFullYear(), toDate(e.event_date).getUTCMonth(), 1)), label: "CFPB action" }));
+  const vlines = events.rows.map((e) => ({ x: new Date(Date.UTC(toDate(e.event_date).getUTCFullYear(), toDate(e.event_date).getUTCMonth(), 1)), label: T("cfpbAction") }));
   const labelOf = Object.fromEntries(list.rows.map((r) => [r.issuer_id, `${r.issuer_name}${r.ticker ? ` (${r.ticker})` : ""}`]));
   const shortOf = Object.fromEntries(list.rows.map((r) => [r.issuer_id, r.ticker || r.issuer_id]));
-  const groupOf = Object.fromEntries(list.rows.map((r) => [r.issuer_id, r.peer_group_label]));
+  const groupOf = Object.fromEntries(list.rows.map((r) => [r.issuer_id, label("peerGroup", r.peer_group_label)]));
 
   const byPeer = {};
   card.rows.forEach((r) => { (byPeer[r.peer_group_label] = byPeer[r.peer_group_label] || []).push(r); });
   const scoreRows = [];
-  Object.entries(byPeer).forEach(([g, rs]) => { scoreRows.push({ group: g }); rs.slice().sort((a, b) => (b.volume_z ?? -99) - (a.volume_z ?? -99)).forEach((r) => scoreRows.push(r)); });
+  Object.entries(byPeer).forEach(([g, rs]) => { scoreRows.push({ group: label("peerGroup", g) }); rs.slice().sort((a, b) => (b.volume_z ?? -99) - (a.volume_z ?? -99)).forEach((r) => scoreRows.push(r)); });
 
   const heatCols = [...new Set(heat.rows.map((r) => String(r.received_month)))].sort();
   const heatRows = list.rows.map((r) => ({ key: r.issuer_id, label: labelOf[r.issuer_id], short: shortOf[r.issuer_id] }));
   const heatCells = heat.rows.map((r) => ({
     row: r.issuer_id, col: r.received_month, value: r.volume_z, flag: r.flag_volume, reliability: r.reliability,
     tip: <TipRows title={`${labelOf[r.issuer_id] || r.issuer_id}, ${fmtMonth(r.received_month)}`} rows={[
-      { k: "Volume z-score", v: r.reliability === "ok" ? fmtZ(r.volume_z) : "not assessed" },
-      { k: "Complaints alleging fraud", v: fmtInt(r.direct_n) },
-    ]} note={[r.flag_volume && "Volume flag", r.flag_share && "Share flag", r.flag_peer && "Peer flag"].filter(Boolean).join(" · ") || (r.reliability !== "ok" ? RELIABILITY[r.reliability] : null)} />,
+      { k: T("volumeZ"), v: r.reliability === "ok" ? fmtZ(r.volume_z) : T("notAssessedLc") },
+      { k: T("complaintsFraud"), v: fmtInt(r.direct_n) },
+    ]} note={[r.flag_volume && T("volumeFlag"), r.flag_share && T("shareFlag"), r.flag_peer && T("peerFlag")].filter(Boolean).join(" · ") || (r.reliability !== "ok" ? REL(r.reliability) : null)} />,
   }));
 
   const cur = s.length ? s[s.length - 1] : null;
   const ok = cur && cur.reliability === "ok";
-  const notAssessed = cur && !ok ? `Not assessed this month (${RELIABILITY[cur.reliability].toLowerCase()})` : null;
+  const notAssessed = cur && !ok ? T("notAssessedWhy", { why: REL(cur.reliability).toLowerCase() }) : null;
+  const flaggedTag = (on) => (on ? ` · ${T("flaggedLc")}` : "");
   const glance = [
-    { tone: "blue", label: cur ? `Complaints alleging fraud, ${fmtMonthLong(cur.received_month)}` : "Complaints alleging fraud",
+    { tone: "blue", label: cur ? T("glanceCount", { month: fmtMonthLong(cur.received_month) }) : T("complaintsFraud"),
       value: cur ? fmtInt(cur.direct_n) : "…",
-      context: cur ? (cur.baseline_upper_direct_n != null ? `Expected range ${fmtInt(cur.baseline_lower_direct_n)}–${fmtInt(cur.baseline_upper_direct_n)}; 12-month average ${fmt1(cur.baseline_mean_direct_n)}` : "No baseline yet") : "" },
-    { tone: cur && cur.flag_volume ? "rose" : "sage", flagged: cur && cur.flag_volume, label: "1 · Volume indicator",
-      value: cur ? fmtZ(cur.volume_z) : "…", unit: "SD",
-      context: cur ? (notAssessed || (cur.flag_volume ? "Flagged: +2 or more above the company's own baseline" : "Within the usual range (flag at +2)")) : "" },
-    { tone: cur && cur.flag_share ? "rose" : "lavender", flagged: cur && cur.flag_share, label: "2 · Fraud share",
+      context: cur ? (cur.baseline_upper_direct_n != null ? T("glanceRange", { lo: fmtInt(cur.baseline_lower_direct_n), hi: fmtInt(cur.baseline_upper_direct_n), avg: fmt1(cur.baseline_mean_direct_n) }) : T("noBaseline")) : "" },
+    { tone: cur && cur.flag_volume ? "rose" : "sage", flagged: cur && cur.flag_volume, label: T("ind1"),
+      value: cur ? fmtZ(cur.volume_z) : "…", unit: T("sd"),
+      context: cur ? (notAssessed || (cur.flag_volume ? T("volFlagged") : T("volUsual"))) : "" },
+    { tone: cur && cur.flag_share ? "rose" : "lavender", flagged: cur && cur.flag_share, label: T("ind2"),
       value: cur ? fmtPct(cur.fraud_share) : "…",
-      context: cur ? `${fmtPct(cur.baseline_pooled_share)} in the previous 12 months; share z ${fmtZ(cur.share_z)}${cur.flag_share ? " · flagged" : ""}` : "" },
-    { tone: cur && cur.flag_peer ? "rose" : "sand", flagged: cur && cur.flag_peer, label: "3 · Growth against peers",
+      context: cur ? T("shareCtx", { prev: fmtPct(cur.baseline_pooled_share), z: fmtZ(cur.share_z) }) + flaggedTag(cur.flag_share) : "" },
+    { tone: cur && cur.flag_peer ? "rose" : "sand", flagged: cur && cur.flag_peer, label: T("ind3"),
       value: cur ? fmtChange(pctFromLog(cur.peer_rel_growth_log), 0) : "…",
-      context: cur ? (cur.peer_rel_growth_log == null ? "Not assessed this month" : `Relative to the peer median (${cur.n_peers} peers); flag at +100%${cur.flag_peer ? " · flagged" : ""}`) : "" },
+      context: cur ? (cur.peer_rel_growth_log == null ? T("notAssessedMonth") : T("peerCtx", { n: cur.n_peers }) + flaggedTag(cur.flag_peer)) : "" },
   ];
 
   const mixRows = mix ? [
-    ["Unauthorized transaction", mix.unauthorized_complaints], ["Scam", mix.scam_complaints],
-    ["Account or loan opened without consent", mix.new_account_complaints], ["Debt from identity theft", mix.identity_theft_complaints],
-    ["Impersonation", mix.impersonation_complaints],
-  ].map(([label, value]) => ({ key: label, label, value })).sort((a, b) => b.value - a.value) : [];
+    ["unauthorized_transaction", mix.unauthorized_complaints], ["scam", mix.scam_complaints],
+    ["new_account_fraud", mix.new_account_complaints], ["identity_theft", mix.identity_theft_complaints],
+    ["impersonation", mix.impersonation_complaints],
+  ].map(([k, value]) => ({ key: k, label: label("fraudType", k), value })).sort((a, b) => b.value - a.value) : [];
 
   return (
     <Page
       slug="corporate"
-      kicker="Corporate Risk Monitor"
-      title={`Unusual fraud-complaint activity at ${list.rows.length ? list.rows.length + " " : ""}banks and payment companies`}
-      standfirst="Each company is compared with its own previous 12 months and with its peers on three separate indicators. A flag marks unusual complaint activity; it is not evidence of misconduct."
+      meta="corp"
+      kicker={T("kicker")}
+      title={list.rows.length ? T("titleN", { n: list.rows.length }) : T("title")}
+      standfirst={T("standfirst")}
       filterBar={<>
         <CompanySelect list={list.rows} />
         <p className="filter-note" style={{ flexBasis: "auto", margin: 0, alignSelf: "center", maxWidth: 520 }}>
-          {latest ? `Latest complete month: ${fmtMonthLong(latest)}. ` : ""}You can also choose a company from the table or the grid further down.
+          {latest ? T("latestMonth", { month: fmtMonthLong(latest) }) + " " : ""}{T("chooseHint")}
         </p>
       </>}
     >
       <Section id="company">
         <div className="co-title">
           <h2>{name || "…"}</h2>
-          {info && <span className="peer">{info.ticker ? `${info.ticker} · ` : "Private company · "}{info.peer_group_label}</span>}
+          {info && <span className="peer">{info.ticker ? `${info.ticker} · ` : `${T("private")} · `}{label("peerGroup", info.peer_group_label)}</span>}
         </div>
-        {info && <p className="small muted" style={{ margin: "0 0 18px" }}>CFPB company names: {info.cfpb_names}{info.sec_cik ? ` · SEC CIK ${info.sec_cik}` : ""}</p>}
+        {info && <p className="small muted" style={{ margin: "0 0 18px" }}>{T("cfpbNames")} <span lang="en">{info.cfpb_names}</span>{info.sec_cik ? ` · SEC CIK ${info.sec_cik}` : ""}</p>}
         <Figures items={glance} />
         {proforma && (
-          <Note title="Change in how complaints are recorded">
-            <p>The CFPB stopped attributing complaints to Discover Bank after March 2026, and Capital One's complaints rose by a similar amount from April 2026. From April 2026 this series and its baseline combine Capital One and Discover Bank.</p>
+          <Note title={T("recTitle")}>
+            <p>{T("recText")}</p>
           </Note>
         )}
 
         <ChartFrame
-          title="1 · Complaints alleging fraud, per month, and the expected range"
-          sub="Number of complaints. The shaded band is the range the previous 12 months would lead us to expect (volume z between −2 and +2)."
+          title={T("c1Title")}
+          sub={T("c1Sub")}
+          query={["cm_series"]}
           legend={[
-            { color: C.blue, label: "Complaints alleging fraud" },
-            { type: "box", color: C.pastel.blue, label: "Expected range" },
-            { type: "dot", color: C.rose, label: "Volume flag" },
-            ...(vlines.length ? [{ color: C.axis, label: "CFPB enforcement action naming the company" }] : []),
+            { color: C.blue, label: T("complaintsFraud") },
+            { type: "box", color: C.pastel.blue, label: T("expected") },
+            { type: "dot", color: C.rose, label: T("volumeFlag") },
+            ...(vlines.length ? [{ color: C.axis, label: T("actionLegend") }] : []),
           ]}
           error={series.error}
           table={{
             columns: [
-              { key: "m", label: "Month", render: (r) => fmtMonth(r.received_month) },
-              { key: "direct_n", label: "Complaints", numeric: true, fmt: fmtInt },
-              { key: "lo", label: "Expected range", numeric: true, render: (r) => r.baseline_upper_direct_n == null ? "–" : `${fmtInt(r.baseline_lower_direct_n)} – ${fmtInt(r.baseline_upper_direct_n)}` },
-              { key: "volume_z", label: "Volume z", numeric: true, fmt: fmtZ },
-              { key: "f", label: "Flag", render: (r) => r.flag_volume ? "Volume" : "" },
+              { key: "m", label: T("month"), render: (r) => fmtMonth(r.received_month) },
+              { key: "direct_n", label: T("complaints"), numeric: true, fmt: fmtInt },
+              { key: "lo", label: T("expected"), numeric: true, render: (r) => r.baseline_upper_direct_n == null ? "–" : `${fmtInt(r.baseline_lower_direct_n)} – ${fmtInt(r.baseline_upper_direct_n)}` },
+              { key: "volume_z", label: T("volZ"), numeric: true, fmt: fmtZ },
+              { key: "f", label: T("flag"), render: (r) => r.flag_volume ? T("flagVolume") : "" },
             ],
             rows: s,
           }}
         >
           <LineChart
             height={360} loading={series.loading} vlines={vlines}
-            ariaLabel={`Monthly complaints alleging fraud for ${name}, with the expected range and flagged months`}
-            series={[{ key: "n", label: "Complaints", color: C.blue, values: s.map((r) => ({ x: r.received_month, y: r.direct_n })) }]}
-            band={{ label: "Expected range", color: C.pastel.blue, values: s.map((r) => ({ x: r.received_month, y0: r.baseline_lower_direct_n, y1: r.baseline_upper_direct_n })) }}
+            ariaLabel={T("c1Aria", { name })}
+            series={[{ key: "n", label: T("complaints"), color: C.blue, values: s.map((r) => ({ x: r.received_month, y: r.direct_n })) }]}
+            band={{ label: T("expected"), color: C.pastel.blue, values: s.map((r) => ({ x: r.received_month, y0: r.baseline_lower_direct_n, y1: r.baseline_upper_direct_n })) }}
             markers={s.filter((r) => r.flag_volume).map((r) => ({ x: r.received_month, y: r.direct_n, color: C.rose }))}
-            tipExtra={(t) => { const r = s.find((x) => +toDate(x.received_month) === t); return r ? `Volume z ${fmtZ(r.volume_z)}${r.reliability !== "ok" ? ` · ${RELIABILITY[r.reliability]}` : ""}${r.flag_volume ? " · flagged" : ""}` : null; }}
+            tipExtra={(t) => { const r = s.find((x) => +toDate(x.received_month) === t); return r ? `${T("volZ")} ${fmtZ(r.volume_z)}${r.reliability !== "ok" ? ` · ${REL(r.reliability)}` : ""}${flaggedTag(r.flag_volume)}` : null; }}
           />
         </ChartFrame>
 
         <div className="grid-2">
           <ChartFrame
-            title="2 · Share of complaints that allege fraud"
-            sub="Percentage of the company's complaints outside credit reporting"
-            legend={[{ color: C.blue, label: "This month" }, { type: "dash", color: C.sand, label: "Previous 12 months" }, { type: "dot", color: C.rose, label: "Share flag" }]}
+            title={T("c2Title")}
+            sub={T("c2Sub")}
+            query={["cm_series"]}
+            legend={[{ color: C.blue, label: T("thisMonth") }, { type: "dash", color: C.sand, label: T("prev12") }, { type: "dot", color: C.rose, label: T("shareFlag") }]}
             error={series.error}
             table={{
               columns: [
-                { key: "m", label: "Month", render: (r) => fmtMonth(r.received_month) },
-                { key: "fraud_share", label: "Share", numeric: true, fmt: fmtPct },
-                { key: "baseline_pooled_share", label: "Previous 12 months", numeric: true, fmt: fmtPct },
-                { key: "share_z", label: "Share z", numeric: true, fmt: fmtZ },
-                { key: "eligible_n", label: "All complaints", numeric: true, fmt: fmtInt },
+                { key: "m", label: T("month"), render: (r) => fmtMonth(r.received_month) },
+                { key: "fraud_share", label: T("share"), numeric: true, fmt: fmtPct },
+                { key: "baseline_pooled_share", label: T("prev12"), numeric: true, fmt: fmtPct },
+                { key: "share_z", label: T("shareZ"), numeric: true, fmt: fmtZ },
+                { key: "eligible_n", label: T("allComplaints"), numeric: true, fmt: fmtInt },
               ],
               rows: s,
             }}
           >
             <LineChart
               height={270} loading={series.loading} yFmt={fmtTickPct} valueFmt={fmtPct}
-              ariaLabel={`Monthly share of ${name}'s complaints that allege fraud, with the previous 12-month share`}
+              ariaLabel={T("c2Aria", { name })}
               series={[
-                { key: "s", label: "Share alleging fraud", color: C.blue, values: s.map((r) => ({ x: r.received_month, y: r.fraud_share })) },
-                { key: "b", label: "Previous 12 months", color: C.sand, dash: true, values: s.map((r) => ({ x: r.received_month, y: r.baseline_pooled_share })) },
+                { key: "s", label: T("shareAlleging"), color: C.blue, values: s.map((r) => ({ x: r.received_month, y: r.fraud_share })) },
+                { key: "b", label: T("prev12"), color: C.sand, dash: true, values: s.map((r) => ({ x: r.received_month, y: r.baseline_pooled_share })) },
               ]}
               markers={s.filter((r) => r.flag_share).map((r) => ({ x: r.received_month, y: r.fraud_share, color: C.rose }))}
-              tipExtra={(t) => { const r = s.find((x) => +toDate(x.received_month) === t); return r ? `Share z ${fmtZ(r.share_z)} · ${fmtInt(r.eligible_n)} complaints in total` : null; }}
+              tipExtra={(t) => { const r = s.find((x) => +toDate(x.received_month) === t); return r ? T("c2Tip", { z: fmtZ(r.share_z), n: fmtInt(r.eligible_n) }) : null; }}
             />
           </ChartFrame>
           <ChartFrame
-            title="3 · Growth compared with peers"
-            sub="Change in complaints alleging fraud against each company's own 12-month baseline"
-            legend={[{ color: C.blue, label: name ? (info && info.ticker) || name : "Company" }, { color: C.sand, label: "Peer median" }, { type: "dot", color: C.rose, label: "Peer flag" }]}
+            title={T("c3Title")}
+            sub={T("c3Sub")}
+            query={["cm_series"]}
+            legend={[{ color: C.blue, label: name ? (info && info.ticker) || name : T("company") }, { color: C.sand, label: T("peerMedian") }, { type: "dot", color: C.rose, label: T("peerFlag") }]}
             error={series.error}
             table={{
               columns: [
-                { key: "m", label: "Month", render: (r) => fmtMonth(r.received_month) },
-                { key: "g", label: "Company", numeric: true, render: (r) => fmtChange(pctFromLog(r.growth_log), 0) },
-                { key: "p", label: "Peer median", numeric: true, render: (r) => fmtChange(pctFromLog(r.peer_median_growth_log), 0) },
-                { key: "n_peers", label: "Peers", numeric: true, fmt: fmtInt },
+                { key: "m", label: T("month"), render: (r) => fmtMonth(r.received_month) },
+                { key: "g", label: T("company"), numeric: true, render: (r) => fmtChange(pctFromLog(r.growth_log), 0) },
+                { key: "p", label: T("peerMedian"), numeric: true, render: (r) => fmtChange(pctFromLog(r.peer_median_growth_log), 0) },
+                { key: "n_peers", label: T("peers"), numeric: true, fmt: fmtInt },
               ],
               rows: s,
             }}
           >
             <LineChart
               height={270} loading={series.loading} yFmt={fmtTickPct} valueFmt={(v) => fmtChange(v, 0)}
-              ariaLabel={`Growth in complaints alleging fraud at ${name} compared with the peer median`}
+              ariaLabel={T("c3Aria", { name })}
               series={[
-                { key: "c", label: "Company", color: C.blue, values: s.map((r) => ({ x: r.received_month, y: pctFromLog(r.growth_log) })) },
-                { key: "p", label: "Peer median", color: C.sand, values: s.map((r) => ({ x: r.received_month, y: pctFromLog(r.peer_median_growth_log) })) },
+                { key: "c", label: T("company"), color: C.blue, values: s.map((r) => ({ x: r.received_month, y: pctFromLog(r.growth_log) })) },
+                { key: "p", label: T("peerMedian"), color: C.sand, values: s.map((r) => ({ x: r.received_month, y: pctFromLog(r.peer_median_growth_log) })) },
               ]}
               markers={s.filter((r) => r.flag_peer).map((r) => ({ x: r.received_month, y: pctFromLog(r.growth_log), color: C.rose }))}
             />
@@ -221,29 +238,29 @@ export default function Dashboard({ givens }) {
 
         <div className="grid-3-2">
           <div>
-            <h3 style={{ marginBottom: 10 }}>Flagged months</h3>
+            <h3 style={{ marginBottom: 10 }}>{T("flaggedMonths")}</h3>
             {flagged.length ? (
               <DataTable
                 maxHeight={360}
                 columns={[
-                  { key: "m", label: "Month", render: (r) => fmtMonth(r.received_month) },
-                  { key: "direct_n", label: "Complaints", numeric: true, fmt: fmtInt },
-                  { key: "volume_z", label: "Volume z", numeric: true, fmt: fmtZ },
-                  { key: "share_z", label: "Share z", numeric: true, fmt: fmtZ },
-                  { key: "p", label: "vs peers", numeric: true, render: (r) => fmtChange(pctFromLog(r.peer_rel_growth_log), 0) },
-                  { key: "f", label: "Flags", render: (r) => <FlagList r={r} /> },
+                  { key: "m", label: T("month"), render: (r) => fmtMonth(r.received_month) },
+                  { key: "direct_n", label: T("complaints"), numeric: true, fmt: fmtInt },
+                  { key: "volume_z", label: T("volZ"), numeric: true, fmt: fmtZ },
+                  { key: "share_z", label: T("shareZ"), numeric: true, fmt: fmtZ },
+                  { key: "p", label: T("vsPeers"), numeric: true, render: (r) => fmtChange(pctFromLog(r.peer_rel_growth_log), 0) },
+                  { key: "f", label: T("flags"), render: (r) => <FlagList r={r} /> },
                 ]}
                 rows={flagged}
               />
-            ) : <p className="muted small">{series.loading ? "Loading…" : "No flagged months."}</p>}
+            ) : <p className="muted small">{series.loading ? t("common.loading") : T("noFlagged")}</p>}
             {events.rows.length > 0 && (
               <>
-                <h3 style={{ margin: "26px 0 10px" }}>CFPB enforcement actions naming this company</h3>
+                <h3 style={{ margin: "26px 0 10px" }}>{T("actionsTitle")}</h3>
                 <DataTable
                   columns={[
-                    { key: "d", label: "Date", render: (r) => fmtDateShort(r.event_date) },
-                    { key: "t", label: "Subject", render: (r) => <a href={r.url}>{r.subject}</a> },
-                    { key: "o", label: "Later outcome", render: (r) => r.later_outcome },
+                    { key: "d", label: T("date"), render: (r) => fmtDateShort(r.event_date) },
+                    { key: "t", label: T("subject"), render: (r) => <a href={r.url}>{label("eventSubject", r.event_slug) === r.event_slug ? r.subject : label("eventSubject", r.event_slug)}</a> },
+                    { key: "o", label: T("outcome"), render: (r) => outcomeText(r.later_outcome) },
                   ]}
                   rows={events.rows}
                 />
@@ -251,18 +268,19 @@ export default function Dashboard({ givens }) {
             )}
           </div>
           <ChartFrame
-            title="What the complaints allege"
-            sub="Complaints alleging fraud by type, latest 12 complete months"
-            source={mix ? `Source: CFPB Consumer Complaint Database. Also ${fmtInt(mix.security_complaints)} security-related complaints (fraud alerts, freezes, lost cards) with no fraud loss alleged.` : undefined}
+            title={T("mixTitle")}
+            sub={T("mixSub")}
+            query={["cm_mix"]}
+            source={mix ? T("mixSource", { n: fmtInt(mix.security_complaints) }) : undefined}
           >
-            <BarChart rows={mixRows} loading={!mix} ariaLabel={`Complaints alleging fraud at ${name} by type, latest 12 months`} />
+            <BarChart rows={mixRows} loading={!mix} ariaLabel={T("mixAria", { name })} />
           </ChartFrame>
         </div>
       </Section>
 
-      <Section id="scorecard" title={latest ? `All 14 companies, ${fmtMonthLong(latest)}` : "All 14 companies"}
-        intro="The three indicators for every company in the latest month. Values of +2 or more are in bold; flags apply only to months that can be assessed. Select a name to show that company above.">
-        {card.error ? <div className="err">This table could not be loaded: {String(card.error).slice(0, 200)}</div> : (
+      <Section id="scorecard" title={latest ? T("scoreTitleM", { n: list.rows.length || 14, month: fmtMonthLong(latest) }) : T("scoreTitle", { n: list.rows.length || 14 })}
+        intro={T("scoreIntro")}>
+        {card.error ? <div className="err">{T("tableError")} {String(card.error).slice(0, 200)}</div> : (
           <DataTable
             maxHeight={9999}
             rowKey={(r) => r.group || r.issuer_id}
@@ -270,82 +288,75 @@ export default function Dashboard({ givens }) {
             rowClass={(r) => (r.group ? "group" : "")}
             minWidth={820}
             columns={[
-              { key: "c", label: "Company", render: (r) => r.group ? r.group : <button type="button" className="link" style={{ whiteSpace: "nowrap" }} onClick={() => selectIssuer(r.issuer_id)}>{r.issuer_label}</button> },
-              { key: "direct_n", label: "Complaints alleging fraud", numeric: true, render: (r) => r.group ? "" : fmtInt(r.direct_n) },
-              { key: "b", label: "Baseline average", numeric: true, render: (r) => r.group ? "" : fmt1(r.baseline_mean_direct_n) },
-              { key: "volume_z", label: "Volume z", numeric: true, render: (r) => r.group ? "" : zCell(r.volume_z, r.reliability === "ok") },
-              { key: "fraud_share", label: "Fraud share", numeric: true, render: (r) => r.group ? "" : <>{fmtPct(r.fraud_share)} <span className="dim">vs {fmtPct(r.baseline_pooled_share)}</span></> },
-              { key: "share_z", label: "Share z", numeric: true, render: (r) => r.group ? "" : zCell(r.share_z, r.reliability === "ok") },
-              { key: "p", label: "Growth vs peer median", numeric: true, render: (r) => r.group ? "" : fmtChange(pctFromLog(r.peer_rel_growth_log), 0) },
-              { key: "f", label: "Flags", render: (r) => r.group ? "" : (r.reliability !== "ok" ? <span className="dim">{RELIABILITY[r.reliability]}</span> : <FlagList r={r} />) },
+              { key: "c", label: T("company"), render: (r) => r.group ? r.group : <button type="button" className="link" style={{ whiteSpace: "nowrap" }} onClick={() => selectIssuer(r.issuer_id)}>{issuerLabel(r.issuer_label)}</button> },
+              { key: "direct_n", label: T("complaintsFraud"), numeric: true, render: (r) => r.group ? "" : fmtInt(r.direct_n) },
+              { key: "b", label: T("baselineAvg"), numeric: true, render: (r) => r.group ? "" : fmt1(r.baseline_mean_direct_n) },
+              { key: "volume_z", label: T("volZ"), numeric: true, render: (r) => r.group ? "" : zCell(r.volume_z, r.reliability === "ok") },
+              { key: "fraud_share", label: T("fraudShare"), numeric: true, render: (r) => r.group ? "" : <>{fmtPct(r.fraud_share)} <span className="dim">{T("vs")} {fmtPct(r.baseline_pooled_share)}</span></> },
+              { key: "share_z", label: T("shareZ"), numeric: true, render: (r) => r.group ? "" : zCell(r.share_z, r.reliability === "ok") },
+              { key: "p", label: T("growthVsPeer"), numeric: true, render: (r) => r.group ? "" : fmtChange(pctFromLog(r.peer_rel_growth_log), 0) },
+              { key: "f", label: T("flags"), render: (r) => r.group ? "" : (r.reliability !== "ok" ? <span className="dim">{REL(r.reliability)}</span> : <FlagList r={r} />) },
             ]}
             rows={card.loading && !card.rows.length ? [] : scoreRows}
           />
         )}
-        <p className="small muted" style={{ marginTop: 10 }}>Growth against peers is a ratio: +100% means the company's complaints, relative to its own baseline, were double what the peer median growth would give. That is the flag threshold.</p>
+        <p className="small muted" style={{ marginTop: 10 }}>{T("ratioNote")}</p>
       </Section>
 
-      <Section id="grid" title="All companies, latest 24 months"
-        intro="Volume z-scores by company and month. Click a company name to show it above.">
+      <Section id="grid" title={T("gridTitle")}
+        intro={T("gridIntro")}>
         <ChartFrame
-          title="Volume indicator by company and month"
-          sub="Standard deviations from each company's own previous 12 months"
+          title={T("heatTitle")}
+          sub={T("heatSub")}
+          query={["cm_heatmap"]}
           legend={[
-            { type: "box", color: C.div.lo2, label: "−2 or lower" },
-            { type: "box", color: C.div.lo1, label: "−2 to −1" },
-            { type: "box", color: C.div.mid, label: "−1 to +1" },
-            { type: "box", color: C.div.hi1, label: "+1 to +2" },
-            { type: "box", color: C.div.hi2, label: "+2 or higher" },
-            { type: "box", color: "#FFFFFF", label: "Not assessed (blank)" },
+            { type: "box", color: C.div.lo2, label: T("k1") },
+            { type: "box", color: C.div.lo1, label: T("k2") },
+            { type: "box", color: C.div.mid, label: T("k3") },
+            { type: "box", color: C.div.hi1, label: T("k4") },
+            { type: "box", color: C.div.hi2, label: T("k5") },
+            { type: "box", color: "#FFFFFF", label: T("k6") },
           ]}
           error={heat.error}
           table={{
             columns: [
-              { key: "i", label: "Company", render: (r) => labelOf[r.issuer_id] || r.issuer_id },
-              { key: "m", label: "Month", render: (r) => fmtMonth(r.received_month) },
-              { key: "direct_n", label: "Complaints", numeric: true, fmt: fmtInt },
-              { key: "volume_z", label: "Volume z", numeric: true, render: (r) => r.reliability === "ok" ? fmtZ(r.volume_z) : "not assessed" },
+              { key: "i", label: T("company"), render: (r) => labelOf[r.issuer_id] || r.issuer_id },
+              { key: "m", label: T("month"), render: (r) => fmtMonth(r.received_month) },
+              { key: "direct_n", label: T("complaints"), numeric: true, fmt: fmtInt },
+              { key: "volume_z", label: T("volZ"), numeric: true, render: (r) => r.reliability === "ok" ? fmtZ(r.volume_z) : T("notAssessedLc") },
             ],
             rows: heat.rows,
           }}
         >
           <Heatmap rows={heatRows} cols={heatCols} cells={heatCells} colorFor={zColor} selectedRow={curId}
             groupOf={(k) => groupOf[k]} onRowSelect={selectIssuer} loading={heat.loading}
-            ariaLabel="Grid of volume z-scores for 14 companies over the latest 24 months. The table view lists every value." />
-          <p className="small muted" style={{ marginTop: 6 }}>A white dot marks a volume flag.</p>
+            ariaLabel={T("heatAria", { n: list.rows.length || 14 })} />
+          <p className="small muted" style={{ marginTop: 6 }}>{T("whiteDot")}</p>
         </ChartFrame>
       </Section>
 
-      <Section id="method" title="How to read the monitor">
-        <More title="How the three indicators are calculated" id="indicators">
+      <Section id="method" title={T("methodTitle")}>
+        <More title={T("indTitle")} id="indicators">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "8px 40px" }} className="prose small wide">
-            <div>
-              <h3>1 · Volume</h3>
-              <p className="muted" style={{ margin: "2px 0 8px" }}>Is the company receiving more complaints alleging fraud than usual?</p>
-              <p>How far this month's count sits from the company's own previous 12 months, in standard deviations (a z-score on a log scale). Flagged at +2 or more.</p>
-            </div>
-            <div>
-              <h3>2 · Fraud share</h3>
-              <p className="muted" style={{ margin: "2px 0 8px" }}>Are the company's complaints more often about fraud than usual?</p>
-              <p>The share of its complaints (outside credit reporting) that allege fraud, against the previous 12 months. Flagged at +2 standard deviations or more.</p>
-            </div>
-            <div>
-              <h3>3 · Growth against peers</h3>
-              <p className="muted" style={{ margin: "2px 0 8px" }}>Is the company's increase larger than its peers'?</p>
-              <p>The company's growth over its own baseline minus the median growth of the other companies in its peer group. Flagged when the company's complaints, measured against its own baseline, are at least double what the peer median growth would give.</p>
-            </div>
+            {[1, 2, 3].map((k) => (
+              <div key={k}>
+                <h3>{T(`m${k}h`)}</h3>
+                <p className="muted" style={{ margin: "2px 0 8px" }}>{T(`m${k}q`)}</p>
+                <p>{T(`m${k}t`)}</p>
+              </div>
+            ))}
           </div>
-          <p className="small muted" style={{ maxWidth: 860, margin: 0 }}>Months are not assessed when a company averaged fewer than five complaints alleging fraud a month in the baseline, or has less than 12 months of history. Banks and card issuers are compared with each other; payment and fintech companies with each other. The indicators are kept separate and never combined into a single score. Full formulas are on the <a href="./methods.html#indicators">methodology page</a>.</p>
+          <p className="small muted" style={{ maxWidth: 860, margin: 0 }}>{tj("corp.mNote", { link: <a href="./methods.html#indicators">{T("mNoteLink")}</a> })}</p>
         </More>
-        <More title="What a flag does and does not mean" id="limits">
+        <More title={T("limTitle")} id="limits">
           <div className="grid-2 prose">
             <div>
-              <p>A flag says that complaints alleging fraud were unusually high for that company in that month, judged against its own recent history or its peers. It does not show that fraud happened, that the company did anything wrong, or that the company handled complaints poorly.</p>
-              <p>Thresholds of two standard deviations, and twice the peer median, are display conventions chosen in advance. They are not significance tests, and with {list.rows.length || "several"} companies checked every month some flags are expected by chance.</p>
+              <p>{T("lim1")}</p>
+              <p>{T("lim2", { n: list.rows.length || T("several") })}</p>
             </div>
             <div>
-              <p>Complaint counts follow customer numbers, news coverage, product launches, and changes in how the CFPB records company names. Mergers are handled explicitly (Capital One and Discover); other reporting changes may not be.</p>
-              <p>Comparing peers removes shared shocks only in part. A peer median does not remove reporting bias that affects a whole group.</p>
+              <p>{T("lim3")}</p>
+              <p>{T("lim4")}</p>
             </div>
           </div>
         </More>

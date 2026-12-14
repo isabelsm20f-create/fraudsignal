@@ -77,7 +77,7 @@ async function settle(max = 45000) {
   while (Date.now() - t0 < max) {
     await sleep(500);
     const txt = await ev("document.body ? document.body.innerText : ''");
-    const loading = /Loading(?: data)?…/.test(txt) || (await ev("document.querySelectorAll('.loading, [aria-busy=true]').length")) > 0;
+    const loading = /(?:Loading(?: data)?|Cargando(?: datos)?)…/.test(txt) || (await ev("document.querySelectorAll('.loading, [aria-busy=true]').length")) > 0;
     if (txt !== last) { last = txt; stableSince = Date.now(); }
     const ids = (m) => new Set(events.filter((e) => e.method === m).map((e) => e.params.requestId));
     const started = new Set(events.filter((e) => e.method === "Network.requestWillBeSent" && /\.(parquet|wasm|js|json)(\?|$)/.test(e.params.request.url)).map((e) => e.params.requestId)), done = new Set([...ids("Network.loadingFinished"), ...ids("Network.loadingFailed")]);
@@ -239,11 +239,93 @@ await open(BASE + "scams.html");
 record("i18n", "language choice is remembered on the next page", (await ev("document.documentElement.lang")) === "es" && (await hasText("Estafas")), await ev("document.title"));
 await shot("scams_es_desktop_top.png", false);
 await open(BASE + "corporate.html");
-record("i18n", "Corporate page in Spanish mode: English-only notice", await ev("!!document.querySelector('.lang-notice')"));
+record("i18n", "no English-only notice is left (every page is translated)", await ev("!document.querySelector('.lang-notice')"));
 await open(BASE + "warnings.html");
 record("i18n", "warnings in Spanish mode are marked 'En inglés'", await ev("document.querySelectorAll('.warn-list .badge.lang-en').length > 0"));
 await open(BASE + "?lang=en");
 record("i18n", "?lang=en switches back and is saved", (await ev("document.documentElement.lang")) === "en" && (await ev("localStorage.getItem('fs-lang')")) === "en");
+
+// ---------------------------------------------------------------- photographs (Phase 9): real images, alt text, blended edges
+await open(BASE + "?lang=en");
+const imgs = await ev(`[...document.querySelectorAll('[data-lang-block=en] figure.img-slot')].map((f) => { const i = f.querySelector('img'); return { n: f.dataset.img, ok: !!i && i.complete && i.naturalWidth > 0, alt: i ? i.alt : '', mask: getComputedStyle(f).maskImage || getComputedStyle(f).webkitMaskImage || '' }; })`);
+const want = ["fs-hero-thread", "fs-radar-trap", "fs-research-lens", "fs-help-hands"];
+record("images", "home: the four photographs load (no placeholder), each with alt text", want.every((n) => imgs.some((i) => i.n === n && i.alt.length > 20)), JSON.stringify(imgs.map((i) => i.n)));
+record("images", "home: photographs blend into the page (soft-edge mask, not a box)", imgs.filter((i) => want.includes(i.n)).every((i) => /gradient/.test(i.mask)));
+record("images", "home: the Earth image is still a placeholder (original not provided yet)", await ev("!!document.querySelector('[data-lang-block=en] .is-placeholder[data-img=fs-geo-globe-us]')"));
+const exitPt = await ev(`(() => { const p = document.querySelector('[data-lang-block=en] [data-thread] path'); const d = p && p.getAttribute('d'); const f = document.querySelector('[data-lang-block=en] .hero figure').getBoundingClientRect(); const m = d && d.match(/^M ([\\d.]+) ([\\d.]+)/); return m ? { x: +m[1], fx: f.left, fw: f.width } : null; })()`);
+record("images", "home: the drawn red thread starts on the photographed thread", !!exitPt && exitPt.x > exitPt.fx + exitPt.fw * 0.3 && exitPt.x < exitPt.fx + exitPt.fw * 0.7, JSON.stringify(exitPt));
+await open(BASE + "?lang=es");
+record("images", "home in Spanish: alt text in Spanish", await ev("(document.querySelector('[data-lang-block=es] [data-img=fs-hero-thread] img') || {}).alt.includes('tarjeta')"));
+for (const [pg, n] of [["scams.html", "fs-radar-trap"], ["research.html", "fs-research-lens"]]) {
+  await open(BASE + pg);
+  record("images", `${pg}: ${n} in the page head, alt text in Spanish`, await ev(`(() => { const i = document.querySelector('.page-head [data-img=${n}] img'); return !!i && i.naturalWidth > 0 && /[áéíóúñ]|una |un /.test(i.alt); })()`));
+}
+await open(BASE + "?lang=en");
+
+// ---------------------------------------------------------------- full Spanish coverage (every page, including content
+// that appears only after a filter changes). Visible text is scanned for English words; text that is English on purpose
+// is marked lang="en" (official names and titles, CFPB category labels, Malloy code, the footer attribution) and skipped.
+const EN_SCAN = `(() => {
+  document.querySelectorAll('main details').forEach((d) => { d.open = true; });
+  const NAMES = /Bank of America|District of Columbia|Wells Fargo & Company|JPMorgan Chase & Co\\.|Early Warning(?: Services)?|United States Minor Outlying Islands|[\\w/-]+\\.malloy|Capital One Financial Corp|Citigroup Inc|Block Inc|American Express|Synchrony|PayPal|Coinbase|Chime|Ally Financial|U\\.S\\. Bancorp|Cash App|Kenneth French|SEC EDGAR|DuckDB-WASM|malloyyo|FraudSignal|Consumer Sentinel|Mkt-RF \\+ RF|update_history\\.json/g;
+  const WORDS = /\\b(the|and|of|with|for|from|this|that|which|against|complaints?|months?|share|company|companies|loading|show|hide|change|flagged|flags?|latest|previous|year|years|type|source|sources|per|not|all|by|more|than|unusual|rate|reported|state|states|warning|warnings)\\b/i;
+  const skip = (el) => el.closest('[lang="en"], pre, code, script, style, [aria-hidden="true"], svg title');
+  const hits = new Set();
+  const look = (s, el) => { const t = s.replace(NAMES, ' ').trim(); if (t.length > 2 && WORDS.test(t)) hits.add(t.slice(0, 90) + '  ‹' + el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '') + '›'); };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const el = n.parentElement; if (!el || skip(el)) continue;
+    if (!el.getClientRects().length) continue;
+    look(n.textContent, el);
+  }
+  // accessible names and placeholders too
+  document.querySelectorAll('[aria-label], [placeholder], [title], option, optgroup[label]').forEach((el) => {
+    if (skip(el)) return;
+    for (const v of [el.getAttribute('aria-label'), el.getAttribute('placeholder'), el.getAttribute('title'), el.tagName === 'OPTION' ? el.textContent : null, el.tagName === 'OPTGROUP' ? el.getAttribute('label') : null]) if (v) look(v, el);
+  });
+  return [...hits];
+})()`;
+const showAll = () => ev(`(() => { document.querySelectorAll('.chart-foot .acts button[aria-expanded=false], main button.reset[aria-expanded=false]').forEach((b) => b.click()); return true; })()`);
+const scanEs = async (page, step) => {
+  await showAll(); await sleep(400);
+  const hits = await ev(EN_SCAN);
+  record("i18n-es", `${page}: no English left in Spanish${step ? ` (${step})` : ""}`, hits.length === 0, hits.slice(0, 6).join(" | "));
+  return hits;
+};
+await open(BASE + "corporate.html?lang=en");
+const h1en = await ev("document.querySelector('h1').innerText");
+await click("header [data-set-lang=es]"); await sleep(600);
+const h1es = await ev("document.querySelector('h1').innerText");
+record("i18n-es", "switching to Spanish on a Corporate page translates it in place (no reload)", h1en !== h1es && /empresas/.test(h1es), `${h1en} → ${h1es}`);
+const esSteps = {
+  corporate: [["company PayPal (live query)", async () => { await setSelect("#f-issuer", "PYPL"); await settle(60000); }]],
+  compare: [["quick pick + share view", async () => { await click(".presets button:nth-of-type(2)"); await sleep(300); await click('input[name=view][value=share]'); await sleep(300); }]],
+  trends: [["12-month window", async () => { await click('input[name=w][value="12"]'); await sleep(500); }]],
+  fraud_intelligence: [["channel filter (live query)", async () => { await setSelect("#f-CHANNEL", "Virtual currency"); await settle(60000); }],
+                       ["share measure", async () => { await click('input[name=measure][value=share]'); await sleep(400); }]],
+  "case-studies": [["Cash App action", async () => { await setSelect("#ev", "block-inc"); await sleep(500); }]],
+  scams: [["state chosen (live query)", async () => { await setSelect("#f-state", "WA"); await settle(60000); }]],
+  states: [["Washington chosen", async () => { await setSelect("#f-state", "WA"); await settle(); }],
+           ["FTC map", async () => { await clickText("button, label", "Reportes a la FTC"); await sleep(500); }]],
+  warnings: [["search", async () => { await ev(`(() => { const el = document.querySelector('#f-q'); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(el, 'crypto'); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`); await sleep(400); }]],
+};
+let esAll = 0;
+for (const [name, path] of PAGES) {
+  await open(BASE + path);                              // no ?lang: the choice made above must carry over
+  const lang = await ev("document.documentElement.lang");
+  record("i18n-es", `${name}: Spanish remembered while navigating`, lang === "es", lang);
+  esAll += (await scanEs(name)).length;
+  for (const [step, run] of esSteps[name] || []) { await run(); esAll += (await scanEs(name, step)).length; }
+}
+// a real link click keeps the language too
+await open(BASE + "research.html");
+await click('a.tile[href="./methods.html"]'); await settle();
+record("i18n-es", "following a link keeps Spanish", (await ev("document.documentElement.lang")) === "es" && /Cómo funciona/.test(await ev("document.querySelector('h1').innerText")));
+await shot("corporate_es_desktop_full.png", true);
+await open(BASE + "corporate.html"); await shot("corporate_es_desktop_top.png", false);
+await open(BASE + "case-studies.html"); await shot("case-studies_es_desktop_top.png", false);
+await open(BASE + "?lang=en");
 
 // Redirects from the Phase 1-8 addresses (subpath-safe)
 for (const [old, to] of [["overview.html", ""], ["geographic_intelligence.html?~state=AL", "states.html"], ["report.html", "help.html"], ["corporate_risk_monitor.html", "corporate.html"], ["methodology.html#indicators", "methods.html"], ["alternative_data_research.html", "case-studies.html"]]) {
@@ -449,7 +531,7 @@ const nAct = await ev("document.querySelectorAll('#actions table.data tbody tr')
 record("case-studies", "12 enforcement actions listed", nAct === 12, `${nAct} rows`);
 const evSet = await setSelect("#ev", "block-inc"); await settle();
 const evTitle = await ev("(document.querySelector('#windows figure h3, #windows .chart-title') || {}).textContent || ''");
-record("case-studies", "event selector switches the chart", await hasText("around the action of 16 January 2025"), `${evSet}; ${evTitle}`);
+record("case-studies", "event selector switches the chart", await hasText("around the action of January 16, 2025"), `${evSet}; ${evTitle}`);
 const isPrivate = await ev("!!window.__FS_MARKET__");
 const pn = await ev("[...document.querySelectorAll('nav.pagenav a')].map(a => a.getAttribute('href'))");
 const allTargets = await ev("[...document.querySelectorAll('nav.pagenav a')].every(a => !!document.querySelector(a.getAttribute('href')))");
