@@ -26,13 +26,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Two jobs, as in GitHub's own Pages workflow: the upload must be registered before deploy-pages looks it up.
+  # In one job the lookup came 0.4 s after the upload and GitHub sometimes answered "No artifacts named
+  # github-pages" (14 Dec 2026, twice; both re-runs succeeded).
+  build:
     if: vars.FRAUDSIGNAL_AUTOMATION == 'on'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -48,5 +48,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs
+
+  deploy:
+    needs: build                    # deploys only what passed the public-safety check above
+    if: vars.FRAUDSIGNAL_AUTOMATION == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

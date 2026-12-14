@@ -53,6 +53,14 @@ def tree_hash(folder):
 # ---------------------------------------------------------------- part A: static rules
 W = {p.name: load(p.name) for p in sorted(WF.glob("*.yml"))}
 upd, rad, site, dep = W["update-data.yml"], W["radar-update.yml"], W["site-build.yml"], W["deploy-pages.yml"]
+# deploy-pages.yml: the safety check and the upload run in "build"; "deploy" needs build and only deploys
+dp_steps = dep["jobs"]["build"]["steps"]
+dp_names = [st.get("name", st.get("uses", "")) for st in dp_steps]
+record("A13", "deploy-pages.yml: safety check before upload, upload in its own job, deploy only after it",
+       dp_names.index("Public-safety check") < next(i for i, n in enumerate(dp_names) if "upload-pages-artifact" in n)
+       and dep["jobs"]["deploy"].get("needs") == "build"
+       and [st.get("uses", "") for st in dep["jobs"]["deploy"]["steps"]] == ["actions/deploy-pages@v4"]
+       and all(dep["jobs"][j].get("if") == "vars.FRAUDSIGNAL_AUTOMATION == 'on'" for j in ("build", "deploy")), dp_names)
 
 sched = {n: d for n, d in W.items() if "schedule" in (d["on"] or {})}
 gates = {"update-data.yml": "vars.FRAUDSIGNAL_AUTOMATION == 'on'", "radar-update.yml": "vars.FRAUDSIGNAL_RADAR == 'on'"}
