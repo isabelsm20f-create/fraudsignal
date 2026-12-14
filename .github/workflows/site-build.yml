@@ -103,7 +103,11 @@ jobs:
           .venv/bin/python tests/test_i18n.py
           .venv/bin/python tests/test_images.py
           .venv/bin/python tests/check_public_safety.py
-          .venv/bin/python tests/test_radar.py
+          # tests/test_radar.py tests the FBI/FTC parsers on the downloaded PDFs in data_raw/, which are kept out of git.
+          # It runs whenever they are present; otherwise the skip is reported. New Radar data are always validated by
+          # update_radar.py (104 checks) in radar-update.yml before that workflow asks for a rebuild.
+          if [ -d data_raw/radar/ic3/2025/states ]; then .venv/bin/python tests/test_radar.py
+          else echo "::notice::tests/test_radar.py skipped: the downloaded FBI PDFs (data_raw/, not in git) are not in this checkout."; fi
           npx malloyyo lint
           node site/serve.mjs 8765 >/tmp/serve.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/fraudsignal/ >/dev/null && break; sleep 1; done
