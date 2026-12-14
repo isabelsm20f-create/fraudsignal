@@ -1,0 +1,62 @@
+// Home page (static HTML generated at build time by site/static.mjs; no Malloy runtime in the browser).
+// Each figure on the home page comes from one of these queries, run by site/prerender.mjs.
+import "../../fraudsignal.malloy"
+import "../../radar.malloy"
+
+#" FBI IC3: national sum of the state figures by year, with the counting unit (victims to 2022, complaints from 2023).
+query: home_ic3 is ic3_states -> {
+  group_by: report_year, unit_label
+  aggregate: reported_victims, reported_complaints, reported_losses, locations_missing
+  order_by: report_year desc
+}
+
+#" FBI IC3: crime type with the largest reported losses each year (crime types overlap and are never added).
+query: home_top_type is ic3_crime -> {
+  where: label_kind = 'crime_type'
+  group_by: report_year
+  nest: top is {
+    group_by: label
+    aggregate: victim_losses
+    order_by: victim_losses desc
+    limit: 3
+  }
+  order_by: report_year desc
+}
+
+#" The newest FBI warning in the published data (the page then reads radar/alerts_latest.json for anything newer).
+query: home_latest_alert is radar_alerts -> {
+  where: source_id = 'fbi_ic3_psa'
+  group_by: published, title, url
+  order_by: published desc
+  limit: 1
+}
+
+#" Coverage of each source, for the data-status table.
+query: home_coverage is radar_alerts -> {
+  where: source_id = 'fbi_ic3_psa'
+  aggregate: first_warning is min(published), last_warning is max(published), warnings is count()
+}
+
+#" FBI IC3 annual reports held (first and last year).
+query: home_ic3_years is ic3_states -> {
+  aggregate: first_year is min(report_year), last_year is max(report_year)
+}
+
+#" FTC Data Book editions held (first and last data year).
+query: home_ftc is ftc_states -> {
+  aggregate: first_year is min(report_year), last_year is max(report_year)
+}
+
+#" States and territories for the "check your state" menu (all three sources' locations).
+query: home_states is ic3_states -> {
+  group_by: state, state_name
+  order_by: state_name
+}
+
+#" Number of monitored banks and payment companies (Corporate Intelligence).
+query: home_issuers is issuers -> {
+  aggregate: companies is count()
+}
+
+#" CFPB snapshot metadata.
+query: home_cfpb is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints }

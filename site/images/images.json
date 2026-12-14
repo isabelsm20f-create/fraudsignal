@@ -1,0 +1,35 @@
+{
+  "_about": "The four original images (conceptual imagery created with generative AI and art-directed by Isabel Sanz Möller). Put the originals in site/images/src/; site/images.py makes responsive WebP + JPEG/PNG versions in docs/img/ and build/images.json. focus = the point [x, y] (0-1) kept in every crop. Alt texts must be checked against the final images.",
+  "widths": [640, 1280, 1920, 2560],
+  "images": {
+    "fs-hero-thread": {
+      "file": "fs-hero-thread.jpg",
+      "focus": [0.62, 0.5],
+      "variants": { "portrait": [4, 5] },
+      "og": true,
+      "alt_en": "A single red thread running through a quiet, everyday scene.",
+      "alt_es": "Un solo hilo rojo que atraviesa una escena cotidiana y tranquila."
+    },
+    "fs-radar-trap": {
+      "file": "fs-radar-trap.jpg",
+      "focus": [0.5, 0.5],
+      "variants": {},
+      "alt_en": "An ordinary object concealing a trap, picked out by a red thread.",
+      "alt_es": "Un objeto corriente que esconde una trampa, señalado por un hilo rojo."
+    },
+    "fs-geo-globe-us": {
+      "file": "fs-geo-globe-us.png",
+      "focus": [0.5, 0.5],
+      "variants": {},
+      "alt_en": "A still globe turned toward the United States.",
+      "alt_es": "Un globo terráqueo inmóvil orientado hacia Estados Unidos."
+    },
+    "fs-research-lens": {
+      "file": "fs-research-lens.jpg",
+      "focus": [0.5, 0.5],
+      "variants": {},
+      "alt_en": "A lens bringing a red thread into focus.",
+      "alt_es": "Una lente que enfoca un hilo rojo."
+    }
+  }
+}

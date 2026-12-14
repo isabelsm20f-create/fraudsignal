@@ -25,7 +25,10 @@ for p in ["PHASE5_SUMMARY.md", "FINAL_ANALYTICAL_REVIEW.md", "data_private/marke
 docs = ROOT / "docs"
 html = {f.name: f.read_text() for f in docs.glob("*.html")}
 check("public pages carry no injected market results", not any("__FS_MARKET__ =" in t for t in html.values()))
-check("public pages are not the private preview", not any("PRIVATE PREVIEW" in t or "noindex" in t for t in html.values()))
+REDIRECT_PAGES = {"overview.html", "geographic_intelligence.html", "report.html", "corporate_risk_monitor.html", "methodology.html", "alternative_data_research.html"}
+check("public pages are not the private preview (noindex only on the redirect pages)",
+      not any("PRIVATE PREVIEW" in t or ("noindex" in t and n not in REDIRECT_PAGES) for n, t in html.items()))
+check("redirect pages contain nothing but the forward", all(len(html[n]) < 1500 and "location.replace" in html[n] for n in REDIRECT_PAGES if n in html))
 bad_cols = []
 con = duckdb.connect()
 for f in docs.glob("*.parquet"):

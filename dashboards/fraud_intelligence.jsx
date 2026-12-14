@@ -114,7 +114,7 @@ export default function Dashboard({ givens }) {
           />
         </ChartFrame>
         <Note title="January 2025">
-          <p>{janText} See the <a href="./alternative_data_research.html">research page</a>.</p>
+          <p>{janText} See the <a href="./case-studies.html">research page</a>.</p>
         </Note>
       </Section>
 

@@ -2,23 +2,113 @@
 
 Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · desktop 1440×900 and mobile 390×844
 
-**269 checks: 269 pass, 0 fail.**
+**349 checks: 349 pass, 0 fail.**
 
 | | Page | Check | Detail |
 |---|---|---|---|
-| ✅ | index | desktop: loads and all queries finish | 2636 ms |
+| ✅ | index | desktop: loads and all queries finish | 2080 ms |
 | ✅ | index | desktop: no console errors |  |
 | ✅ | index | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | index | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | index | desktop: no requests to any other server |  |
-| ✅ | index | desktop: data status banner not shown | ok |
 | ✅ | index | desktop: appears without downloading the database engine (build-time results) |  |
+| ✅ | index | desktop: static page without the Malloy runtime |  |
 | ✅ | index | desktop: no chart errors on page |  |
 | ✅ | index | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | index | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | FraudSignal — what Americans report about financial fraud · current: (home) |
-| ✅ | index | footer shows last successful update and coverage |  |
+| ✅ | index | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | FraudSignal — fraud hides in plain sight. We make it visible. · area: (none) · current: - |
+| ✅ | index | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
 | ✅ | index | footer attribution |  |
-| ✅ | compare | desktop: loads and all queries finish | 2037 ms |
+| ✅ | scams | desktop: loads and all queries finish | 2072 ms |
+| ✅ | scams | desktop: no console errors |  |
+| ✅ | scams | desktop: no failed or 4xx/5xx requests |  |
+| ✅ | scams | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
+| ✅ | scams | desktop: no requests to any other server |  |
+| ✅ | scams | desktop: data status banner not shown | ok |
+| ✅ | scams | desktop: appears without downloading the database engine (build-time results) |  |
+| ✅ | scams | desktop: no chart errors on page |  |
+| ✅ | scams | accessibility: axe-core WCAG 2.1 A/AA |  |
+| ✅ | scams | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Which scams are people reporting? · FraudSignal · area: Fraud Radar · current: Which scams are people reporting? |
+| ✅ | scams | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
+| ✅ | scams | footer attribution |  |
+| ✅ | states | desktop: loads and all queries finish | 2028 ms |
+| ✅ | states | desktop: no console errors |  |
+| ✅ | states | desktop: no failed or 4xx/5xx requests |  |
+| ✅ | states | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
+| ✅ | states | desktop: no requests to any other server |  |
+| ✅ | states | desktop: data status banner not shown | ok |
+| ✅ | states | desktop: appears without downloading the database engine (build-time results) |  |
+| ✅ | states | desktop: no chart errors on page |  |
+| ✅ | states | accessibility: axe-core WCAG 2.1 A/AA |  |
+| ✅ | states | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | What is happening in my state? · FraudSignal · area: Fraud Radar · current: What is happening in my state? |
+| ✅ | states | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
+| ✅ | states | footer attribution |  |
+| ✅ | warnings | desktop: loads and all queries finish | 2023 ms |
+| ✅ | warnings | desktop: no console errors |  |
+| ✅ | warnings | desktop: no failed or 4xx/5xx requests |  |
+| ✅ | warnings | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
+| ✅ | warnings | desktop: no requests to any other server |  |
+| ✅ | warnings | desktop: data status banner not shown | ok |
+| ✅ | warnings | desktop: appears without downloading the database engine (build-time results) |  |
+| ✅ | warnings | desktop: no chart errors on page |  |
+| ✅ | warnings | accessibility: axe-core WCAG 2.1 A/AA |  |
+| ✅ | warnings | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Latest FBI warnings · FraudSignal · area: Fraud Radar · current: Latest FBI warnings |
+| ✅ | warnings | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
+| ✅ | warnings | footer attribution |  |
+| ✅ | help | desktop: loads and all queries finish | 2036 ms |
+| ✅ | help | desktop: no console errors |  |
+| ✅ | help | desktop: no failed or 4xx/5xx requests |  |
+| ✅ | help | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
+| ✅ | help | desktop: no requests to any other server |  |
+| ✅ | help | desktop: appears without downloading the database engine (build-time results) |  |
+| ✅ | help | desktop: static page without the Malloy runtime |  |
+| ✅ | help | desktop: no chart errors on page |  |
+| ✅ | help | accessibility: axe-core WCAG 2.1 A/AA |  |
+| ✅ | help | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Protect yourself and report fraud · FraudSignal · area: Fraud Radar · current: Protect yourself and report fraud |
+| ✅ | help | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
+| ✅ | help | footer attribution |  |
+| ✅ | corporate | desktop: loads and all queries finish | 4943 ms |
+| ✅ | corporate | desktop: no console errors |  |
+| ✅ | corporate | desktop: no failed or 4xx/5xx requests |  |
+| ✅ | corporate | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
+| ✅ | corporate | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
+| ✅ | corporate | desktop: data status banner not shown | ok |
+| ✅ | corporate | filtered queries still start the database engine (detection works) |  |
+| ✅ | corporate | desktop: no chart errors on page |  |
+| ✅ | corporate | accessibility: axe-core WCAG 2.1 A/AA |  |
+| ✅ | corporate | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Corporate Intelligence · FraudSignal · area: Corporate Intelligence · current: Which institutions show unusual activity? |
+| ✅ | corporate | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
+| ✅ | corporate | footer attribution |  |
+| ✅ | compare | desktop: loads and all queries finish | 2086 ms |
 | ✅ | compare | desktop: no console errors |  |
 | ✅ | compare | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | compare | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -27,22 +117,15 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | compare | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | compare | desktop: no chart errors on page |  |
 | ✅ | compare | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | compare | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Compare institutions · FraudSignal · current: Compare institutions |
-| ✅ | compare | footer shows last successful update and coverage |  |
+| ✅ | compare | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Compare institutions · FraudSignal · area: Corporate Intelligence · current: Compare institutions |
+| ✅ | compare | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
 | ✅ | compare | footer attribution |  |
-| ✅ | geographic_intelligence | desktop: loads and all queries finish | 2024 ms |
-| ✅ | geographic_intelligence | desktop: no console errors |  |
-| ✅ | geographic_intelligence | desktop: no failed or 4xx/5xx requests |  |
-| ✅ | geographic_intelligence | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
-| ✅ | geographic_intelligence | desktop: no requests to any other server |  |
-| ✅ | geographic_intelligence | desktop: data status banner not shown | ok |
-| ✅ | geographic_intelligence | desktop: appears without downloading the database engine (build-time results) |  |
-| ✅ | geographic_intelligence | desktop: no chart errors on page |  |
-| ✅ | geographic_intelligence | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | geographic_intelligence | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Fraud by state · FraudSignal · current: Fraud by state |
-| ✅ | geographic_intelligence | footer shows last successful update and coverage |  |
-| ✅ | geographic_intelligence | footer attribution |  |
-| ✅ | trends | desktop: loads and all queries finish | 2081 ms |
+| ✅ | trends | desktop: loads and all queries finish | 2033 ms |
 | ✅ | trends | desktop: no console errors |  |
 | ✅ | trends | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | trends | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -51,10 +134,15 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | trends | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | desktop: no chart errors on page |  |
 | ✅ | trends | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | trends | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Emerging trends · FraudSignal · current: Emerging trends |
-| ✅ | trends | footer shows last successful update and coverage |  |
+| ✅ | trends | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | National trends · FraudSignal · area: Research Lab · current: National trends |
+| ✅ | trends | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
 | ✅ | trends | footer attribution |  |
-| ✅ | research | desktop: loads and all queries finish | 2018 ms |
+| ✅ | research | desktop: loads and all queries finish | 2123 ms |
 | ✅ | research | desktop: no console errors |  |
 | ✅ | research | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | research | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -62,22 +150,15 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | research | desktop: data status banner not shown | ok |
 | ✅ | research | desktop: no chart errors on page |  |
 | ✅ | research | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | research | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Research Lab · FraudSignal · current: Research Lab |
-| ✅ | research | footer shows last successful update and coverage |  |
+| ✅ | research | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Research Lab · FraudSignal · area: Research Lab · current: Research Lab overview |
+| ✅ | research | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
 | ✅ | research | footer attribution |  |
-| ✅ | report | desktop: loads and all queries finish | 2024 ms |
-| ✅ | report | desktop: no console errors |  |
-| ✅ | report | desktop: no failed or 4xx/5xx requests |  |
-| ✅ | report | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
-| ✅ | report | desktop: no requests to any other server |  |
-| ✅ | report | desktop: data status banner not shown | ok |
-| ✅ | report | desktop: appears without downloading the database engine (build-time results) |  |
-| ✅ | report | desktop: no chart errors on page |  |
-| ✅ | report | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | report | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Report fraud and get help · FraudSignal · current: Report fraud |
-| ✅ | report | footer shows last successful update and coverage |  |
-| ✅ | report | footer attribution |  |
-| ✅ | fraud_intelligence | desktop: loads and all queries finish | 4704 ms |
+| ✅ | fraud_intelligence | desktop: loads and all queries finish | 5162 ms |
 | ✅ | fraud_intelligence | desktop: no console errors |  |
 | ✅ | fraud_intelligence | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | fraud_intelligence | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -85,57 +166,98 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | fraud_intelligence | desktop: data status banner not shown | ok |
 | ✅ | fraud_intelligence | desktop: no chart errors on page |  |
 | ✅ | fraud_intelligence | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | fraud_intelligence | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | National trends explorer · FraudSignal Research Lab · current: Research Lab |
+| ✅ | fraud_intelligence | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | National trends explorer · FraudSignal Research Lab · area: Research Lab · current: - |
 | ✅ | fraud_intelligence | Research Lab page: breadcrumb and Research Lab marked in the navigation | Research Lab / National trends explorer |
-| ✅ | fraud_intelligence | footer shows last successful update and coverage |  |
+| ✅ | fraud_intelligence | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
 | ✅ | fraud_intelligence | footer attribution |  |
-| ✅ | corporate_risk_monitor | desktop: loads and all queries finish | 3041 ms |
-| ✅ | corporate_risk_monitor | desktop: no console errors |  |
-| ✅ | corporate_risk_monitor | desktop: no failed or 4xx/5xx requests |  |
-| ✅ | corporate_risk_monitor | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
-| ✅ | corporate_risk_monitor | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
-| ✅ | corporate_risk_monitor | desktop: data status banner not shown | ok |
-| ✅ | corporate_risk_monitor | filtered queries still start the database engine (detection works) |  |
-| ✅ | corporate_risk_monitor | desktop: no chart errors on page |  |
-| ✅ | corporate_risk_monitor | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | corporate_risk_monitor | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Corporate Risk Monitor · FraudSignal Research Lab · current: Research Lab |
-| ✅ | corporate_risk_monitor | Research Lab page: breadcrumb and Research Lab marked in the navigation | Research Lab / Corporate Risk Monitor |
-| ✅ | corporate_risk_monitor | footer shows last successful update and coverage |  |
-| ✅ | corporate_risk_monitor | footer attribution |  |
-| ✅ | alternative_data_research | desktop: loads and all queries finish | 2029 ms |
-| ✅ | alternative_data_research | desktop: no console errors |  |
-| ✅ | alternative_data_research | desktop: no failed or 4xx/5xx requests |  |
-| ✅ | alternative_data_research | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
-| ✅ | alternative_data_research | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
-| ✅ | alternative_data_research | desktop: data status banner not shown | ok |
-| ✅ | alternative_data_research | desktop: no chart errors on page |  |
-| ✅ | alternative_data_research | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | alternative_data_research | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Enforcement actions and market research · FraudSignal Research Lab · current: Research Lab |
-| ✅ | alternative_data_research | Research Lab page: breadcrumb and Research Lab marked in the navigation | Research Lab / Enforcement actions and market research |
-| ✅ | alternative_data_research | footer shows last successful update and coverage |  |
-| ✅ | alternative_data_research | footer attribution |  |
-| ✅ | methodology | desktop: loads and all queries finish | 2028 ms |
-| ✅ | methodology | desktop: no console errors |  |
-| ✅ | methodology | desktop: no failed or 4xx/5xx requests |  |
-| ✅ | methodology | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
-| ✅ | methodology | desktop: no requests to any other server |  |
-| ✅ | methodology | desktop: data status banner not shown | ok |
-| ✅ | methodology | desktop: appears without downloading the database engine (build-time results) |  |
-| ✅ | methodology | desktop: no chart errors on page |  |
-| ✅ | methodology | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | methodology | structure: one h1, lang, title, nav (4 sections + Report fraud) with current page | Methods and sources · FraudSignal Research Lab · current: Research Lab |
-| ✅ | methodology | Research Lab page: breadcrumb and Research Lab marked in the navigation | Research Lab / Methods and sources |
-| ✅ | methodology | footer shows last successful update and coverage |  |
-| ✅ | methodology | footer attribution |  |
-| ✅ | index | mobile: loads and all queries finish | 2060 ms |
+| ✅ | case-studies | desktop: loads and all queries finish | 2144 ms |
+| ✅ | case-studies | desktop: no console errors |  |
+| ✅ | case-studies | desktop: no failed or 4xx/5xx requests |  |
+| ✅ | case-studies | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
+| ✅ | case-studies | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
+| ✅ | case-studies | desktop: data status banner not shown | ok |
+| ✅ | case-studies | desktop: no chart errors on page |  |
+| ✅ | case-studies | accessibility: axe-core WCAG 2.1 A/AA |  |
+| ✅ | case-studies | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Case studies and regulatory actions · FraudSignal Research Lab · area: Research Lab · current: Case studies |
+| ✅ | case-studies | Research Lab page: breadcrumb and Research Lab marked in the navigation | Research Lab / Case studies |
+| ✅ | case-studies | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
+| ✅ | case-studies | footer attribution |  |
+| ✅ | methods | desktop: loads and all queries finish | 2048 ms |
+| ✅ | methods | desktop: no console errors |  |
+| ✅ | methods | desktop: no failed or 4xx/5xx requests |  |
+| ✅ | methods | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
+| ✅ | methods | desktop: no requests to any other server |  |
+| ✅ | methods | desktop: data status banner not shown | ok |
+| ✅ | methods | desktop: appears without downloading the database engine (build-time results) |  |
+| ✅ | methods | desktop: no chart errors on page |  |
+| ✅ | methods | accessibility: axe-core WCAG 2.1 A/AA |  |
+| ✅ | methods | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Methods, sources and data status · FraudSignal Research Lab · area: Research Lab · current: Methods, sources and data status |
+| ✅ | methods | Research Lab page: breadcrumb and Research Lab marked in the navigation | Research Lab / Methods and sources |
+| ✅ | methods | footer shows last successful update and coverage | FraudSignal
+
+Independent research project by Isabel Sanz Möller
+MS Business Analytics — Gonzaga University
+
+Reports and complaints are what people told an agenc |
+| ✅ | methods | footer attribution |  |
+| ✅ | index | mobile: loads and all queries finish | 2035 ms |
 | ✅ | index | mobile: no console errors |  |
 | ✅ | index | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | index | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | index | mobile: no requests to any other server |  |
-| ✅ | index | mobile: data status banner not shown | ok |
 | ✅ | index | mobile: appears without downloading the database engine (build-time results) |  |
+| ✅ | index | mobile: static page without the Malloy runtime |  |
 | ✅ | index | mobile: no chart errors on page |  |
-| ✅ | compare | mobile: loads and all queries finish | 2162 ms |
+| ✅ | scams | mobile: loads and all queries finish | 2129 ms |
+| ✅ | scams | mobile: no console errors |  |
+| ✅ | scams | mobile: no failed or 4xx/5xx requests |  |
+| ✅ | scams | mobile: no horizontal page overflow | 390px content in 390px viewport |
+| ✅ | scams | mobile: no requests to any other server |  |
+| ✅ | scams | mobile: data status banner not shown | ok |
+| ✅ | scams | mobile: appears without downloading the database engine (build-time results) |  |
+| ✅ | scams | mobile: no chart errors on page |  |
+| ✅ | states | mobile: loads and all queries finish | 2023 ms |
+| ✅ | states | mobile: no console errors |  |
+| ✅ | states | mobile: no failed or 4xx/5xx requests |  |
+| ✅ | states | mobile: no horizontal page overflow | 390px content in 390px viewport |
+| ✅ | states | mobile: no requests to any other server |  |
+| ✅ | states | mobile: data status banner not shown | ok |
+| ✅ | states | mobile: appears without downloading the database engine (build-time results) |  |
+| ✅ | states | mobile: no chart errors on page |  |
+| ✅ | warnings | mobile: loads and all queries finish | 2042 ms |
+| ✅ | warnings | mobile: no console errors |  |
+| ✅ | warnings | mobile: no failed or 4xx/5xx requests |  |
+| ✅ | warnings | mobile: no horizontal page overflow | 390px content in 390px viewport |
+| ✅ | warnings | mobile: no requests to any other server |  |
+| ✅ | warnings | mobile: data status banner not shown | ok |
+| ✅ | warnings | mobile: appears without downloading the database engine (build-time results) |  |
+| ✅ | warnings | mobile: no chart errors on page |  |
+| ✅ | help | mobile: loads and all queries finish | 2017 ms |
+| ✅ | help | mobile: no console errors |  |
+| ✅ | help | mobile: no failed or 4xx/5xx requests |  |
+| ✅ | help | mobile: no horizontal page overflow | 390px content in 390px viewport |
+| ✅ | help | mobile: no requests to any other server |  |
+| ✅ | help | mobile: appears without downloading the database engine (build-time results) |  |
+| ✅ | help | mobile: static page without the Malloy runtime |  |
+| ✅ | help | mobile: no chart errors on page |  |
+| ✅ | corporate | mobile: loads and all queries finish | 4738 ms |
+| ✅ | corporate | mobile: no console errors |  |
+| ✅ | corporate | mobile: no failed or 4xx/5xx requests |  |
+| ✅ | corporate | mobile: no horizontal page overflow | 390px content in 390px viewport |
+| ✅ | corporate | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
+| ✅ | corporate | mobile: data status banner not shown | ok |
+| ✅ | corporate | mobile: no chart errors on page |  |
+| ✅ | compare | mobile: loads and all queries finish | 2071 ms |
 | ✅ | compare | mobile: no console errors |  |
 | ✅ | compare | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | compare | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -143,15 +265,7 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | compare | mobile: data status banner not shown | ok |
 | ✅ | compare | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | compare | mobile: no chart errors on page |  |
-| ✅ | geographic_intelligence | mobile: loads and all queries finish | 2128 ms |
-| ✅ | geographic_intelligence | mobile: no console errors |  |
-| ✅ | geographic_intelligence | mobile: no failed or 4xx/5xx requests |  |
-| ✅ | geographic_intelligence | mobile: no horizontal page overflow | 390px content in 390px viewport |
-| ✅ | geographic_intelligence | mobile: no requests to any other server |  |
-| ✅ | geographic_intelligence | mobile: data status banner not shown | ok |
-| ✅ | geographic_intelligence | mobile: appears without downloading the database engine (build-time results) |  |
-| ✅ | geographic_intelligence | mobile: no chart errors on page |  |
-| ✅ | trends | mobile: loads and all queries finish | 2030 ms |
+| ✅ | trends | mobile: loads and all queries finish | 2031 ms |
 | ✅ | trends | mobile: no console errors |  |
 | ✅ | trends | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | trends | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -159,63 +273,99 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | trends | mobile: data status banner not shown | ok |
 | ✅ | trends | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | mobile: no chart errors on page |  |
-| ✅ | research | mobile: loads and all queries finish | 2027 ms |
+| ✅ | research | mobile: loads and all queries finish | 2086 ms |
 | ✅ | research | mobile: no console errors |  |
 | ✅ | research | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | research | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | research | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
 | ✅ | research | mobile: data status banner not shown | ok |
 | ✅ | research | mobile: no chart errors on page |  |
-| ✅ | report | mobile: loads and all queries finish | 2031 ms |
-| ✅ | report | mobile: no console errors |  |
-| ✅ | report | mobile: no failed or 4xx/5xx requests |  |
-| ✅ | report | mobile: no horizontal page overflow | 390px content in 390px viewport |
-| ✅ | report | mobile: no requests to any other server |  |
-| ✅ | report | mobile: data status banner not shown | ok |
-| ✅ | report | mobile: appears without downloading the database engine (build-time results) |  |
-| ✅ | report | mobile: no chart errors on page |  |
-| ✅ | fraud_intelligence | mobile: loads and all queries finish | 4962 ms |
+| ✅ | fraud_intelligence | mobile: loads and all queries finish | 3924 ms |
 | ✅ | fraud_intelligence | mobile: no console errors |  |
 | ✅ | fraud_intelligence | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | fraud_intelligence | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | fraud_intelligence | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
 | ✅ | fraud_intelligence | mobile: data status banner not shown | ok |
 | ✅ | fraud_intelligence | mobile: no chart errors on page |  |
-| ✅ | corporate_risk_monitor | mobile: loads and all queries finish | 3041 ms |
-| ✅ | corporate_risk_monitor | mobile: no console errors |  |
-| ✅ | corporate_risk_monitor | mobile: no failed or 4xx/5xx requests |  |
-| ✅ | corporate_risk_monitor | mobile: no horizontal page overflow | 390px content in 390px viewport |
-| ✅ | corporate_risk_monitor | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
-| ✅ | corporate_risk_monitor | mobile: data status banner not shown | ok |
-| ✅ | corporate_risk_monitor | mobile: no chart errors on page |  |
-| ✅ | alternative_data_research | mobile: loads and all queries finish | 2032 ms |
-| ✅ | alternative_data_research | mobile: no console errors |  |
-| ✅ | alternative_data_research | mobile: no failed or 4xx/5xx requests |  |
-| ✅ | alternative_data_research | mobile: no horizontal page overflow | 390px content in 390px viewport |
-| ✅ | alternative_data_research | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
-| ✅ | alternative_data_research | mobile: data status banner not shown | ok |
-| ✅ | alternative_data_research | mobile: no chart errors on page |  |
-| ✅ | methodology | mobile: loads and all queries finish | 2058 ms |
-| ✅ | methodology | mobile: no console errors |  |
-| ✅ | methodology | mobile: no failed or 4xx/5xx requests |  |
-| ✅ | methodology | mobile: no horizontal page overflow | 390px content in 390px viewport |
-| ✅ | methodology | mobile: no requests to any other server |  |
-| ✅ | methodology | mobile: data status banner not shown | ok |
-| ✅ | methodology | mobile: appears without downloading the database engine (build-time results) |  |
-| ✅ | methodology | mobile: no chart errors on page |  |
+| ✅ | case-studies | mobile: loads and all queries finish | 2113 ms |
+| ✅ | case-studies | mobile: no console errors |  |
+| ✅ | case-studies | mobile: no failed or 4xx/5xx requests |  |
+| ✅ | case-studies | mobile: no horizontal page overflow | 390px content in 390px viewport |
+| ✅ | case-studies | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
+| ✅ | case-studies | mobile: data status banner not shown | ok |
+| ✅ | case-studies | mobile: no chart errors on page |  |
+| ✅ | methods | mobile: loads and all queries finish | 2024 ms |
+| ✅ | methods | mobile: no console errors |  |
+| ✅ | methods | mobile: no failed or 4xx/5xx requests |  |
+| ✅ | methods | mobile: no horizontal page overflow | 390px content in 390px viewport |
+| ✅ | methods | mobile: no requests to any other server |  |
+| ✅ | methods | mobile: data status banner not shown | ok |
+| ✅ | methods | mobile: appears without downloading the database engine (build-time results) |  |
+| ✅ | methods | mobile: no chart errors on page |  |
+| ✅ | navigation | link ./scams.html | 200 |
+| ✅ | navigation | link ./states.html | 200 |
+| ✅ | navigation | link ./warnings.html | 200 |
+| ✅ | navigation | link ./help.html | 200 |
+| ✅ | navigation | link ./corporate.html | 200 |
 | ✅ | navigation | link ./compare.html | 200 |
-| ✅ | navigation | link ./geographic_intelligence.html | 200 |
-| ✅ | navigation | link ./trends.html | 200 |
+| ✅ | navigation | link ./case-studies.html#actions | 200 |
 | ✅ | navigation | link ./research.html | 200 |
-| ✅ | navigation | link ./report.html | 200 |
-| ✅ | navigation | home page says what the site is for |  |
-| ✅ | index | three task cards: compare, state, trends |  |
-| ✅ | index | the three tools start within the first screen (desktop) | task cards start at 475px |
-| ✅ | index | trend card shows the top change found by the trend rules | +111% vs PayPal +111% |
+| ✅ | navigation | link ./trends.html | 200 |
+| ✅ | navigation | link ./case-studies.html | 200 |
+| ✅ | navigation | link ./methods.html | 200 |
+| ✅ | navigation | link ./ | 200 |
+| ✅ | navigation | link ./update_history.json | 200 |
+| ✅ | navigation | link ./#status | 200 |
+| ✅ | index | headline: 'Fraud hides in plain sight. / We make it visible.' |  |
+| ✅ | index | fact 1 = sum of FBI state losses for the latest year | 2025: 18926050872 |
+| ✅ | index | fact 2 = crime type with the largest reported losses | Investment |
+| ✅ | index | fact 3 = newest FBI warning from the live export | 2026-12-05 |
+| ✅ | index | data status lists the four sources |  |
+| ✅ | index | the three calls to action are within the first screen (desktop) | 665px |
 | ✅ | index | choosing a state on the home page opens that state |  |
-| ✅ | navigation | navigation stays visible when scrolling (sticky) | {"top":0,"h":61,"pos":"sticky"} |
+| ✅ | navigation | header stays visible when scrolling (sticky) | {"top":0,"pos":"sticky"} |
+| ✅ | navigation | area menu opens and lists its questions |  |
+| ✅ | navigation | Escape closes the menu |  |
 | ✅ | index | social preview uses absolute public URLs | https://isabelsm20f-create.github.io/fraudsignal/og-image.png |
-| ✅ | index | social preview: og/twitter tags present and image is a 1200x630 PNG | https://isabelsm20f-create.github.io/fraudsignal/og-image.png 1200x630 |
+| ✅ | index | social preview: og/twitter tags present and image is 1200x630 | https://isabelsm20f-create.github.io/fraudsignal/og-image.png 1200x630 |
+| ✅ | i18n | EN|ES switch shows the Spanish page |  |
+| ✅ | i18n | Spanish uses es-US formatting (mil millones de dólares) |  |
+| ✅ | i18n | footer attribution stays in English in Spanish mode |  |
+| ✅ | i18n | language choice is remembered on the next page | ¿Qué estafas se están denunciando? · FraudSignal |
+| ✅ | i18n | Corporate page in Spanish mode: English-only notice |  |
+| ✅ | i18n | warnings in Spanish mode are marked 'En inglés' |  |
+| ✅ | i18n | ?lang=en switches back and is saved |  |
+| ✅ | redirects | overview.html → ./ | ./ |
+| ✅ | redirects | geographic_intelligence.html?~state=AL → ./states.html | ./states.html?~state=AL |
+| ✅ | redirects | report.html → ./help.html | ./help.html |
+| ✅ | redirects | corporate_risk_monitor.html → ./corporate.html | ./corporate.html |
+| ✅ | redirects | methodology.html#indicators → ./methods.html | ./methods.html |
+| ✅ | redirects | alternative_data_research.html → ./case-studies.html | ./case-studies.html |
+| ✅ | scams | answer sentence names the crime type with the largest losses | Investment |
+| ✅ | scams | first ranked row is that crime type |  |
+| ✅ | scams | no total across crime types is shown |  |
+| ✅ | scams | measure switch ranks by count | Phishing/Spoofing |
+| ✅ | scams | 2024: Oregon's flagged losses noted (left out, never shown as $0) |  |
+| ✅ | scams | database engine starts only when a state is chosen |  |
+| ✅ | scams | state view shows Washington |  |
+| ✅ | scams | victims and complaints are two separate series |  |
+| ✅ | states | map draws states | 51 shapes |
+| ✅ | states | choosing a state shows the three sources separately |  |
+| ✅ | states | state choice is kept in the URL |  |
+| ✅ | states | CFPB rate = complaints / person-years × 100,000 (Alabama, latest 12 months) | 52.1 |
+| ✅ | states | CFPB comparison with the national rate is shown | 21.2 |
+| ✅ | states | what-you-can-do links to official services |  |
+| ✅ | states | FBI panel count matches the published state table | 9936 |
+| ✅ | states | map source and period switch (CFPB, 2019) | FBI complaints per 100,000 residents, 2025 → CFPB complaints alleging fraud per 100,000 residents a year, 2019 |
+| ✅ | states | table of all states (in an expandable section) | 52 rows |
+| ✅ | states | choosing a state from the table updates the page |  |
+| ✅ | states | territory (Guam): FBI figures, FTC and CFPB marked not available |  |
+| ✅ | warnings | list comes from the live export (newest first) |  |
+| ✅ | warnings | search filters the titles | 13 matches |
+| ✅ | warnings | if the live export cannot be read, the build-time list is shown with a notice |  |
+| ✅ | help | links go only to official U.S. government sites | www.consumerfinance.gov, reportfraud.ftc.gov, www.ic3.gov, www.identitytheft.gov, www.usa.gov, consumidor.ftc.gov, reportefraude.ftc.gov, www.robodeidentidad.gov |
+| ✅ | help | states that FraudSignal is not affiliated and cannot take reports |  |
+| ✅ | help | Spanish version uses the FTC's Spanish services |  |
 | ✅ | fraud_intelligence | year filter changes the period total | 291,604 → 39,524 |
 | ✅ | fraud_intelligence | latest-12-month KPI ignores the year filter (Phase 3 fix) | 73,693 / +31.0% → 73,693 / +31.0% |
 | ✅ | fraud_intelligence | product filter (value containing '&') changes figures | 39,524 → 7,533; latest 73,693 → 18,922 |
@@ -225,20 +375,10 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | fraud_intelligence | view state is kept in the URL | ?%24YEAR_RANGE=%3E%3D+2018&%24INCLUDE_BUREAUS=false&%7Emeasure=share |
 | ✅ | fraud_intelligence | 'Show data' opens a table view |  |
 | ✅ | fraud_intelligence | chart is keyboard-readable (focus + End shows the tooltip) |  |
-| ✅ | geographic_intelligence | map draws states | 51 shapes |
-| ✅ | geographic_intelligence | no state chosen: national rate and a prompt |  |
-| ✅ | geographic_intelligence | choosing a state shows its card |  |
-| ✅ | geographic_intelligence | state choice is kept in the URL |  |
-| ✅ | geographic_intelligence | state card rate = complaints / person-years × 100,000 (Alabama, latest 12 months) | 52.1 |
-| ✅ | geographic_intelligence | comparison with the national rate is shown | 21.2 |
-| ✅ | geographic_intelligence | what-you-can-do links to official services |  |
-| ✅ | geographic_intelligence | map period selector changes the map | Complaints alleging fraud per 100,000 residents a year, Nov 2025 – Oct 2026 → Complaints alleging fraud per 100,000 residents a year, 2019 |
-| ✅ | geographic_intelligence | table of all states (in an expandable section) | 52 rows |
-| ✅ | geographic_intelligence | choosing a state from the table updates the card |  |
 | ✅ | compare | default comparison: three institutions side by side | JPMorgan Chase, Bank of America, Wells Fargo |
 | ✅ | compare | card figures match the monthly data (JPMorgan Chase, latest 12 months) | 3219 |
 | ✅ | compare | key differences are written out |  |
-| ✅ | compare | removing one institution keeps the others' colours | rgb(202, 121, 108) → rgb(202, 121, 108) |
+| ✅ | compare | removing one institution keeps the others' colours | rgb(154, 107, 191) → rgb(154, 107, 191) |
 | ✅ | compare | up to four institutions; the rest are disabled when four are chosen | 4 cards, 10 disabled |
 | ✅ | compare | selection is kept in the URL (shareable) | ?~cmp=JPM,PYPL,WFC,CHYM |
 | ✅ | compare | quick pick: payment apps |  |
@@ -253,25 +393,25 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 | ✅ | trends | cards state both periods and the counts |  |
 | ✅ | trends | 12-month comparison | 42 rises |
 | ✅ | trends | every category listed with its result (expandable) |  |
-| ✅ | trends | cards link to the institution or state | http://127.0.0.1:8765/fraudsignal/geographic_intelligence.html?~state=AL |
-| ✅ | report | links go only to official U.S. government sites | www.consumerfinance.gov, reportfraud.ftc.gov, www.ic3.gov, www.identitytheft.gov, www.usa.gov |
-| ✅ | report | states that FraudSignal is not affiliated and cannot take reports |  |
-| ✅ | research | Research Lab links to the four detailed areas | ./corporate_risk_monitor.html, ./fraud_intelligence.html, ./alternative_data_research.html, ./methodology.html |
-| ✅ | methodology | sections start closed; a link to a section opens it | 6 closed |
-| ✅ | corporate_risk_monitor | scorecard lists every monitored company |  |
-| ✅ | corporate_risk_monitor | company key figures match the all-company table (Block, latest month) | 604 vs 604 |
-| ✅ | corporate_risk_monitor | company selection is kept in the URL |  |
-| ✅ | corporate_risk_monitor | methodology is in expandable sections (closed, opens on click) |  |
-| ✅ | corporate_risk_monitor | company selector switches the detail (Block) | Block Inc |
-| ✅ | corporate_risk_monitor | flagged months table present |  |
-| ✅ | corporate_risk_monitor | enforcement actions for the company listed |  |
-| ✅ | corporate_risk_monitor | 24-month grid drawn | 336 cells |
-| ✅ | corporate_risk_monitor | Capital One shows the series-break note |  |
-| ✅ | alternative_data_research | 12 enforcement actions listed | 12 rows |
-| ✅ | alternative_data_research | event selector switches the chart | ok; Volume indicator around the action of 16 January 2025 |
-| ✅ | alternative_data_research | on-page navigation links to every section, incl. stock returns, and lands below the sticky header | 6 links; #market top at 76px |
-| ✅ | alternative_data_research | key finding 04 links to the stock-return section |  |
-| ✅ | alternative_data_research | wording: 'specified in advance', no claim of formal pre-registration |  |
-| ✅ | alternative_data_research | public build: no market results; publication status explained |  |
+| ✅ | trends | cards link to the institution or state | http://127.0.0.1:8765/fraudsignal/states.html?~state=AL |
+| ✅ | research | Research Lab links to the four detailed areas | ./corporate.html, ./fraud_intelligence.html, ./case-studies.html, ./methods.html |
+| ✅ | methods | sections start closed; a link to a section opens it | 6 closed |
+| ✅ | corporate | scorecard lists every monitored company |  |
+| ✅ | corporate | company key figures match the all-company table (Block, latest month) | 604 vs 604 |
+| ✅ | corporate | company selection is kept in the URL |  |
+| ✅ | corporate | methodology is in expandable sections (closed, opens on click) |  |
+| ✅ | corporate | company selector switches the detail (Block) | Block Inc |
+| ✅ | corporate | flagged months table present |  |
+| ✅ | corporate | enforcement actions for the company listed |  |
+| ✅ | corporate | 24-month grid drawn | 336 cells |
+| ✅ | corporate | Capital One shows the series-break note |  |
+| ✅ | case-studies | 12 enforcement actions listed | 12 rows |
+| ✅ | case-studies | event selector switches the chart | ok; Volume indicator around the action of 16 January 2025 |
+| ✅ | case-studies | on-page navigation links to every section, incl. stock returns, and lands below the sticky header | 6 links; #market top at 84px |
+| ✅ | case-studies | key finding 04 links to the stock-return section |  |
+| ✅ | case-studies | wording: 'specified in advance', no claim of formal pre-registration |  |
+| ✅ | case-studies | public build: no market results; publication status explained |  |
+| ✅ | motion | reduced motion: every section visible at once, thread drawn in full, no transitions | {"hidden":0,"n":13,"off":0,"tr":"0s"} |
+| ✅ | navigation | mobile: menu hidden until 'Menu' is pressed, then lists the three areas | none → {"d":"flex","h":238} |
 | ✅ | reliability | cold cache with jsDelivr/unpkg blocked: a page that runs queries in the browser still loads every query |  |
 | ✅ | reliability | engine download fails: page shows an error message with a reload button | states seen: ok → slow → failed |

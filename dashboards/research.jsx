@@ -11,16 +11,16 @@ export default function Dashboard() {
   const meta = useQ("site_meta").first;
   const dots = "…";
   const tiles = [
-    { tone: "rose", href: "./corporate_risk_monitor.html", t: "Corporate Risk Monitor",
+    { tone: "rose", href: "./corporate.html", t: "Corporate Risk Monitor",
       d: "Three separate indicators of unusual fraud-complaint activity for every monitored institution, with expected ranges, flags and a 24-month grid.",
       k: r ? `${r.flagged} of ${r.institutions}` : dots, kl: meta ? `institutions flagged in ${fmtMonthLong(meta.last_complete_month)}` : "" },
     { tone: "blue", href: "./fraud_intelligence.html", t: "National trends explorer",
       d: "Complaints alleging fraud since 2018 by type of fraud, payment channel and product, with filters for years, products and credit bureaus.",
       k: meta ? `2018–${String(meta.last_complete_month).slice(0, 4)}` : dots, kl: meta ? `monthly, to ${fmtMonthLong(meta.last_complete_month)}` : "" },
-    { tone: "sand", href: "./alternative_data_research.html", t: "Enforcement actions and market research",
+    { tone: "sand", href: "./case-studies.html", t: "Enforcement actions and market research",
       d: "Complaint activity before and after CFPB enforcement actions, case studies, and the status of the stock-return test (results pending licence review).",
       k: acts ? acts.actions : dots, kl: "CFPB enforcement actions, dates checked" },
-    { tone: "lavender", href: "./methodology.html", t: "Methods and sources",
+    { tone: "lavender", href: "./methods.html", t: "Methods and sources",
       d: "How complaints are classified, how the indicators and rates are calculated, which companies are covered, and the limits of the data.",
       k: rules ? rules.rules : dots, kl: "reviewed classification rules" },
   ];

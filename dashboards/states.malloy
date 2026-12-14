@@ -1,0 +1,118 @@
+// Fraud Radar · States: what three agencies record for each state, each on its own terms and never added up.
+//   FBI IC3: annual state tables (victims 2016-2022, complaints from 2023; losses).
+//   FTC Consumer Sentinel: annual state fraud reports, losses, median loss, ten most-reported categories.
+//   CFPB: weekly complaint data; complaints alleging fraud per 100,000 residents (the former "Fraud by state").
+// Every query is run at build time (site/prerender.mjs); the chosen state, source and year are page
+// view-state kept in the URL. Missing published values stay missing (never zero).
+import "../fraudsignal.malloy"
+import "../radar.malloy"
+
+// ---------------------------------------------------------------- FBI IC3 and FTC (annual)
+
+#" FBI IC3: every state and territory, every year: counts (victims or complaints), losses, rates.
+query: st_ic3 is ic3_states -> {
+  group_by: report_year, state, state_name, unit_label, has_population
+  aggregate: reported_victims, reported_complaints, reported_losses, victims_per_100k, complaints_per_100k, loss_per_resident
+  order_by: report_year desc, state_name
+}
+
+#" FBI IC3: national sum of the state figures by year (with the unit and locations missing).
+query: st_ic3_us is ic3_states -> {
+  group_by: report_year, unit_label
+  aggregate: reported_victims, reported_complaints, reported_losses, victims_per_100k, complaints_per_100k, loss_per_resident, locations_missing
+  order_by: report_year desc
+}
+
+#" FBI IC3: each state's five crime types with the largest comparable reported losses, by year.
+query: st_ic3_types is ic3_crime -> {
+  where: label_kind = 'crime_type' and victim_loss_usd is not null and loss_comparable
+  group_by: report_year, state
+  nest: top is {
+    group_by: label
+    aggregate: victim_losses
+    order_by: victim_losses desc
+    limit: 5
+  }
+}
+
+#" FBI IC3: complaints (or victims) by age band in each state and year, as published.
+query: st_ic3_age is ic3_age -> {
+  group_by: report_year, state, age_band
+  aggregate: victims, complaints
+  order_by: report_year desc, state, age_band
+}
+
+#" FTC: each state's fraud reports, rate, losses and median loss (newest edition of each year).
+query: st_ftc is ftc_states -> {
+  where: is_latest_edition
+  group_by: report_year, state, state_name
+  aggregate: fraud_reports, fraud_per_100k, losses, median_loss
+  order_by: report_year desc, state_name
+}
+
+#" FTC: each state's most-reported categories (only the top ten per state are published).
+query: st_ftc_top is ftc_state_top_categories extend {
+  join_one: lbl is radar_labels on lbl.label_key = concat('ftc_category.', category)
+} -> {
+  where: is_latest_edition
+  group_by: report_year, state, category, label_en is lbl.en, label_es is lbl.es
+  aggregate: category_reports, share_of_state_reports
+  order_by: report_year desc, state, category_reports desc
+}
+
+// ---------------------------------------------------------------- CFPB (weekly), from the former Fraud by state page
+
+source: geo is population_rates extend {
+  measure:
+    n is cases.complaints.sum() { where: cases.fraud_class = 'direct_fraud' and not cases.respondent_is_credit_bureau }
+}
+
+#" CFPB: each state, latest 12 complete months: complaints alleging fraud and person-years (rate = n / person_years x 100,000).
+# artifact { title="What is happening in your state?" }
+query: geo_12m is geo -> {
+  where: is_complete_month and received_month > snap.last_complete_month - 12 months
+  group_by: state, state_name
+  aggregate: n, person_years_total
+  order_by: state_name
+}
+
+#" Each state and calendar year (complete months only): complaints alleging fraud and person-years.
+query: geo_years is geo -> {
+  where: is_complete_month and received_year >= 2018
+  group_by: state, state_name, received_year
+  aggregate: n, person_years_total, month_count is count(received_month)
+  order_by: state_name, received_year
+}
+
+#" Each state and month, latest 24 complete months: complaints alleging fraud and person-years.
+query: geo_monthly is geo -> {
+  where: is_complete_month and received_month > snap.last_complete_month - 24 months
+  group_by: state, received_month
+  aggregate: n, person_years_total
+  order_by: state, received_month
+}
+
+#" What each state's complaints allege, latest 12 complete months: type of fraud.
+query: geo_types is state_rates -> {
+  where: has_population and fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 11
+  group_by: state, fraud_type, fraud_type_label
+  aggregate: n is direct_fraud_complaints
+  order_by: state, n desc, fraud_type
+}
+
+#" What each state's complaints allege, latest 12 complete months: product.
+query: geo_products is state_rates -> {
+  where: has_population and fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 11
+  group_by: state, product_group
+  aggregate: n is direct_fraud_complaints
+  order_by: state, n desc, product_group
+}
+
+#" Complaints alleging fraud with no usable state (other territories, military addresses, blank), latest 12 complete months.
+query: geo_unlocated is state_rates -> {
+  where: fraud_class = 'direct_fraud' and not respondent_is_credit_bureau and months_before_cutoff >= 0 and months_before_cutoff <= 11
+  aggregate: all_complaints is direct_fraud_complaints, unlocated is direct_fraud_complaints { where: not has_population }
+}
+
+#" Snapshot metadata.
+query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, total_complaints, last_updated, date_received_min, date_received_max }

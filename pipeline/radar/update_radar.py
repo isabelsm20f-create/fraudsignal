@@ -213,6 +213,27 @@ def annual(offline, log=print, inject_failure=False, audit_all=False):
 
 
 # ---------------------------------------------------------------- alerts
+ALERTS_JSON = "alerts_latest.json"
+
+
+def alerts_json(rows, run_at, status):
+    """Small export read by the site when a page opens (Home's latest warning, the Warnings page), so a daily
+    warnings update reaches visitors without rebuilding the site. Only validated rows; the agency's own titles."""
+    return {
+        "generated": run_at,
+        "checked": run_at,
+        "sources": {k: v.get("status") for k, v in status.items()},
+        "total": len(rows),
+        "first_date": str(min(r["published"] for r in rows)) if rows else None,
+        "items": [{"date": str(r["published"]), "title": r["title"], "url": r["url"], "source": r["source"],
+                   "category": r.get("source_category"), "lang": r.get("lang") or "en"} for r in rows],
+    }
+
+
+def write_alerts_json(rows, run_at, status, folder):
+    (Path(folder) / ALERTS_JSON).write_text(json.dumps(alerts_json(rows, run_at, status), ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
 def alerts(backfill, log=print):
     old = store.read("alerts", OUT)
     items, status = alerts_mod.collect(backfill, log=log)
@@ -232,12 +253,14 @@ def alerts(backfill, log=print):
          "detail": f"{len(old)} -> {len(rows)}"}]
     store.write("alerts", rows, STAGE)
     report = read_status()
-    report["alerts"] = {"run_at": now(), "backfill": backfill, "sources": status, "added": added, "total": len(rows),
+    run_at = now()
+    report["alerts"] = {"run_at": run_at, "backfill": backfill, "sources": status, "added": added, "total": len(rows),
                         "checks": checks}
+    write_alerts_json(rows, run_at, status, STAGE)
     if any(c["level"] == "fail" and not c["passed"] for c in checks):
         log("ALERTS VALIDATION FAILED: archive kept as it was")
         return 1
-    store.promote(STAGE, OUT, ["alerts"], report)
+    store.promote(STAGE, OUT, ["alerts"], report, files=[ALERTS_JSON])
     log(f"alerts: +{added} new, {len(rows)} in archive; sources: " + ", ".join(f"{k}={v['status']}" for k, v in status.items()))
     return 0
 

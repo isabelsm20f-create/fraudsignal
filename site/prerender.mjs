@@ -19,6 +19,7 @@ import { DuckDBConnection } from "@malloydata/db-duckdb";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(root, "build", "prerender.json");
+const OUT_Q = join(root, "build", "queries.json");   // query texts for the "Show the Malloy query" viewer
 
 // --- row shaping: mirror of @malloydata/malloyyo dist/shared/json-rows.ts (MIT, The Malloy Foundation)
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER), MIN_SAFE = -MAX_SAFE;
@@ -62,13 +63,33 @@ const urlReader = { readURL: async (url) => readFileSync(fileURLToPath(url), "ut
 const connection = new DuckDBConnection({ name: "duckdb", databasePath: ":memory:", workingDirectory: root });
 const runtime = new SingleConnectionRuntime({ connection, urlReader });
 
-const pages = readdirSync(join(root, "dashboards")).filter((f) => f.endsWith(".malloy")).sort();
+/** For each named query, its text plus the text of the page's own sources it uses (what the viewer shows). */
+function queryTexts(text, rel) {
+  const st = statements(text);
+  const local = st.filter((s) => s.kind === "source");
+  const out = {};
+  for (const q of st.filter((s) => s.kind === "query")) {
+    const used = local.filter((s) => new RegExp(`\\b${s.name}\\b`).test(q.body));
+    out[q.name] = { text: [...used.map((s) => s.body.trim()), q.body.trim()].join("\n\n"), file: rel };
+  }
+  return out;
+}
+
+// dashboards/<slug>.malloy (React pages) and site/pages/<slug>.malloy (static pages: home)
+const pages = [
+  ...readdirSync(join(root, "dashboards")).filter((f) => f.endsWith(".malloy")).sort().map((f) => ["dashboards", f]),
+  ...readdirSync(join(root, "site/pages")).filter((f) => f.endsWith(".malloy")).sort().map((f) => ["site/pages", f]),
+];
 const out = {};
+const texts = {};
 const t0 = Date.now();
-for (const f of pages) {
+for (const [dir, f] of pages) {
   const slug = f.replace(/\.malloy$/, "");
-  const file = join(root, "dashboards", f);
-  const names = filterFreeQueries(readFileSync(file, "utf8"));
+  if (out[slug]) throw new Error(`prerender: two pages named ${slug}`);
+  const file = join(root, dir, f);
+  const source = readFileSync(file, "utf8");
+  texts[slug] = queryTexts(source, `${dir}/${f}`);
+  const names = filterFreeQueries(source);
   const model = runtime.loadModel(pathToFileURL(file));
   out[slug] = {};
   for (const q of names) {
@@ -83,4 +104,5 @@ for (const f of pages) {
 await connection.close?.();
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(out));
+writeFileSync(OUT_Q, JSON.stringify(texts));
 console.log(`prerender: ${pages.length} pages in ${((Date.now() - t0) / 1000).toFixed(1)} s → build/prerender.json`);

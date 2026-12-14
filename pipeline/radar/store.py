@@ -97,12 +97,15 @@ def read(name, folder):
     return rows
 
 
-def promote(stage, out, names, report):
-    """Copy validated staged tables into the published folder (only called when every check passed)."""
+def promote(stage, out, names, report, files=()):
+    """Copy validated staged tables (and any extra staged files, e.g. alerts_latest.json) into the published
+    folder (only called when every check passed)."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for n in names:
         shutil.copy2(Path(stage) / f"{n}.parquet", out / f"{n}.parquet")
+    for f in files:
+        shutil.copy2(Path(stage) / f, out / f)
     (out / "radar_status.json").write_text(json.dumps(report, indent=1, default=str) + "\n")
 
 

@@ -16,7 +16,7 @@ const STATUS = {
 };
 const linkFor = (t) =>
   t.dimension === "issuer" ? `./compare.html?~cmp=${encodeURIComponent(t.key)}`
-    : t.dimension === "state" ? `./geographic_intelligence.html?~state=${encodeURIComponent(t.key)}`
+    : t.dimension === "state" ? `./states.html?~state=${encodeURIComponent(t.key)}`
       : "./fraud_intelligence.html";
 const span = (lo, hi) => `${fmtChange(lo, 0)} to ${fmtChange(hi, 0)}`;
 

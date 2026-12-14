@@ -1,0 +1,22 @@
+// Fraud Radar · Warnings: the FBI's public service announcements (ic3.gov), newest first.
+// The page reads the validated export radar/alerts_latest.json when it loads, so new warnings appear as soon as
+// the daily Radar run publishes them, without waiting for a full site rebuild. These build-time queries are the
+// fallback if that file cannot be read, and give the archive counts.
+import "../radar.malloy"
+
+#" The 40 newest FBI warnings (build-time fallback for the live list).
+# artifact { title="Latest FBI warnings" }
+query: warn_recent is radar_alerts -> {
+  where: source_id = 'fbi_ic3_psa'
+  group_by: published, title, url, lang
+  order_by: published desc
+  limit: 40
+}
+
+#" FBI warnings per year since 2003.
+query: warn_by_year is radar_alerts -> {
+  where: source_id = 'fbi_ic3_psa'
+  group_by: published_year
+  aggregate: warnings, latest is max(published)
+  order_by: published_year desc
+}

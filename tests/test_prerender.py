@@ -33,7 +33,7 @@ con = duckdb.connect()
 lc = str(con.execute(f"SELECT last_complete_month FROM '{D}/snapshot.parquet'").fetchone()[0])
 
 # ---- 1. fresh and inlined
-meta = pre["overview"]["site_meta"][0]
+meta = pre["states"]["site_meta"][0]
 check("prerendered snapshot is the published one", meta["last_complete_month"][:10] == lc
       and meta["snapshot_date"][:10] == json.loads((D / "cfpb_snapshot.json").read_text())["snapshot_date"], meta["last_complete_month"][:10])
 def same(a, b, path="$"):
@@ -56,13 +56,22 @@ def same(a, b, path="$"):
     return None if a == b else f"{path}: {a!r} vs {b!r}"
 
 
+STATIC_PAGES = {"home": "index"}   # site/pages/*.malloy: figures are rendered into the static HTML, not inlined
 for slug, rows in pre.items():
+    if slug in STATIC_PAGES:
+        continue
     html = (D / f"{slug}.html").read_text()
     m = re.search(r"<script>window\.__FS_PRE__ = (.*?);</script>", html)
     inl = json.loads(m.group(1)) if m else None
     diff = "no inlined results" if inl is None else same(rows, inl)
     check(f"{slug}.html carries its build-time results (floats to 1e-9)", diff is None, f"{len(rows)} queries" + (f"; {diff}" if diff else ""))
-check("index.html is the home page with its results", (D / "index.html").read_text() == (D / "overview.html").read_text())
+home = (D / "index.html").read_text()
+check("index.html is the static home page (no Malloy runtime) with its build-time figures",
+      "assets/chunk-" not in home and 'data-lang-block="en"' in home and 'data-lang-block="es"' in home
+      and pre["home"]["home_latest_alert"][0]["title"].replace("&", "&amp;") in home)
+for old, new in {"overview": "./", "geographic_intelligence": "./states.html", "report": "./help.html", "corporate_risk_monitor": "./corporate.html",
+                 "methodology": "./methods.html", "alternative_data_research": "./case-studies.html"}.items():
+    check(f"{old}.html redirects to {new} (relative, keeps query and fragment)", f'location.replace({json.dumps(new)}+s+location.hash)' in (D / f"{old}.html").read_text())
 
 # ---- 2. no filter-dependent query prerendered
 for f in sorted((ROOT / "dashboards").glob("*.malloy")):

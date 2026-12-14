@@ -2,14 +2,17 @@
 //  - replaces malloyyo's generic navigation shell with nothing (each page renders its own header),
 //  - inlines the FraudSignal stylesheet in <head> (no flash of unstyled content) and drops site.css,
 //  - adds page descriptions, a favicon, social-preview metadata and a <noscript> message,
-//  - makes the Overview page the site's index.html,
+//  - copies the fonts, inlines each page's Malloy query texts (build/queries.json) and the image list
+//    (build/images.json), sets the page language before it is drawn (site/head.mjs),
+//  - writes redirect pages for the Phase 1-8 addresses (index.html and help.html come from site/static.mjs),
 //  - inlines each page's build-time query results (build/prerender.json, written by site/prerender.mjs),
 //    so pages without filters appear without starting the in-browser database,
 //  - checks the self-hosted DuckDB-WASM engine (`--duckdb bundled`) and keeps only the build that
 //    current browsers use (exception-handling "eh"), with a licence notice.
 // Open Graph URLs come from site/site.config.json: set "publicUrl" (e.g. https://<user>.github.io/fraudsignal/)
 // before publishing so LinkedIn gets absolute og:url / og:image links.
-import { readFileSync, writeFileSync, readdirSync, copyFileSync, existsSync, rmSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, copyFileSync, existsSync, rmSync, statSync, mkdirSync } from "node:fs";
+import { LANG_BOOT, FONT_PRELOAD, FAVICON_SVG, statusData } from "./head.mjs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -43,18 +46,28 @@ const N_COS = new Set(xwalk.slice(1).map((l) => csvRow(l)[xcol])).size;
 const SNAP = JSON.parse(readFileSync(join(root, "docs/cfpb_snapshot.json"), "utf8"));
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAST_MONTH = `${MONTHS_LONG[+SNAP.last_complete_month.slice(5, 7) - 1]} ${SNAP.last_complete_month.slice(0, 4)}`;
+const I18N = JSON.parse(readFileSync(join(root, "i18n/en.json"), "utf8"));
 const PAGES = {
-  overview: { title: "FraudSignal — what Americans report about financial fraud", desc: `Compare complaints about ${N_COS} U.S. banks and payment apps, check fraud reports in your state, and see emerging complaint trends. Built from CFPB consumer complaints and updated weekly.` },
+  scams: { title: I18N.scams.metaTitle, desc: I18N.scams.metaDesc },
+  states: { title: I18N.states.metaTitle, desc: I18N.states.metaDesc },
+  warnings: { title: I18N.warnings.metaTitle, desc: I18N.warnings.metaDesc },
+  corporate: { title: "Corporate Intelligence · FraudSignal", desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies, from CFPB complaints, to ${LAST_MONTH}.` },
   compare: { title: "Compare institutions · FraudSignal", desc: `Put up to four of ${N_COS} U.S. banks and payment apps side by side: what their customers report to the CFPB, how it is changing, and any unusual activity.` },
-  geographic_intelligence: { title: "Fraud by state · FraudSignal", desc: "How often people in each U.S. state report fraud to the CFPB, per 100,000 residents, what they report, and where to get help." },
-  trends: { title: "Emerging trends · FraudSignal", desc: `The clearest rises and falls in CFPB complaints alleging fraud, by type, payment method, state and institution, to ${LAST_MONTH}.` },
-  research: { title: "Research Lab · FraudSignal", desc: "The detailed analysis behind FraudSignal: company indicators, national trends, enforcement-action research and methods." },
-  report: { title: "Report fraud and get help · FraudSignal", desc: "Where to report fraud, scams and identity theft in the United States: the CFPB, the FTC, IdentityTheft.gov and the FBI's IC3." },
+  trends: { title: "National trends · FraudSignal", desc: `The clearest rises and falls in CFPB complaints alleging fraud, by type, payment method, state and institution, to ${LAST_MONTH}.` },
+  research: { title: "Research Lab · FraudSignal", desc: "How FraudSignal measures what it shows: methods, national trends, case studies and the Malloy model behind every number." },
   fraud_intelligence: { title: "National trends explorer · FraudSignal Research Lab", desc: "National trends in CFPB complaints alleging fraud, by fraud type and payment channel." },
-  corporate_risk_monitor: { title: "Corporate Risk Monitor · FraudSignal Research Lab", desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies.` },
-  alternative_data_research: { title: "Enforcement actions and market research · FraudSignal Research Lab", desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
-  methodology: { title: "Methods and sources · FraudSignal Research Lab", desc: "How FraudSignal classifies CFPB complaints, builds its indicators and handles the limits of the data." },
+  "case-studies": { title: "Case studies and regulatory actions · FraudSignal Research Lab", desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
+  methods: { title: "Methods, sources and data status · FraudSignal Research Lab", desc: "How FraudSignal classifies complaints and reports, builds its indicators and handles the limits of each source." },
 };
+// Addresses used up to Phase 8: each becomes a small page that forwards to the new one (query and fragment kept).
+const REDIRECTS = {
+  overview: "./", geographic_intelligence: "./states.html", report: "./help.html",
+  corporate_risk_monitor: "./corporate.html", methodology: "./methods.html", alternative_data_research: "./case-studies.html",
+};
+const QUERIES = existsSync(join(root, "build/queries.json")) ? JSON.parse(readFileSync(join(root, "build/queries.json"), "utf8")) : {};
+const IMG = existsSync(join(root, "build/images.json")) ? JSON.parse(readFileSync(join(root, "build/images.json"), "utf8")) : {};
+const ogImage = IMG["fs-hero-thread"]?.og || null;
+const STATUS = statusData(SNAP, JSON.parse(readFileSync(join(root, "docs/radar/radar_status.json"), "utf8")));
 // Build-time query results (site/prerender.mjs). Required: without them every page would fall back to the
 // in-browser engine, which works but is slower, so a missing file means the build was run incompletely.
 const prePath = join(root, "build/prerender.json");
@@ -63,7 +76,7 @@ const PRE = JSON.parse(readFileSync(prePath, "utf8"));
 const cfg = JSON.parse(readFileSync(join(root, "site/site.config.json"), "utf8"));
 const pub = (cfg.publicUrl || "").replace(/\/?$/, cfg.publicUrl ? "/" : "");
 if (!pub) console.warn("postbuild: site/site.config.json has no publicUrl yet; og:image and og:url are relative (fine locally, set it before publishing).");
-const OG_ALT = `FraudSignal: monthly CFPB complaints alleging fraud, January 2018 to ${LAST_MONTH}, with key figures.`;
+const OG_ALT = ogImage ? IMG["fs-hero-thread"].alt_en : `FraudSignal: monthly CFPB complaints alleging fraud, January 2018 to ${LAST_MONTH}, with key figures.`;
 const absUrl = (path) => (pub ? pub + path : "./" + path);
 
 // ---- self-hosted DuckDB-WASM
@@ -85,12 +98,19 @@ console.log(`postbuild: DuckDB-WASM ${duckPkg.version} self-hosted (${(statSync(
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-writeFileSync(join(docs, "favicon.svg"),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="3" fill="#263543"/><text x="16" y="23.5" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#FFFFFF" text-anchor="middle">F</text></svg>\n`);
+writeFileSync(join(docs, "favicon.svg"), FAVICON_SVG);
+// fonts (subset WOFF2 files made by site/fonts/make_fonts.py, with their OFL licences)
+mkdirSync(join(docs, "fonts"), { recursive: true });
+for (const f of readdirSync(join(root, "site/fonts")).filter((f) => /\.(woff2|txt)$/.test(f) && !/requirements/.test(f))) copyFileSync(join(root, "site/fonts", f), join(docs, "fonts", f));
+if (PRIVATE && existsSync(join(root, "docs/img"))) {
+  mkdirSync(join(docs, "img"), { recursive: true });
+  for (const f of readdirSync(join(root, "docs/img"))) copyFileSync(join(root, "docs/img", f), join(docs, "img", f));
+}
 
 let n = 0;
-for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "index.html")) {
+for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "index.html" && f !== "help.html")) {
   const slug = f.replace(/\.html$/, "");
+  if (REDIRECTS[slug]) continue;
   const page = PAGES[slug];
   if (!page) { console.warn(`postbuild: no metadata for ${f} (left as is)`); continue; }
   let html = readFileSync(join(docs, f), "utf8");
@@ -104,21 +124,25 @@ for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "in
     `<meta property="og:description" content="${esc(page.desc)}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${esc(cfg.siteName)}">`,
-    `<meta property="og:url" content="${esc(absUrl(slug === "overview" ? "" : f))}">`,
-    `<meta property="og:image" content="${esc(absUrl(cfg.ogImage))}">`,
+    `<meta property="og:url" content="${esc(absUrl(f))}">`,
+    `<meta property="og:image" content="${esc(absUrl(ogImage || cfg.ogImage))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${esc(OG_ALT)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    ...(pub ? [`<link rel="canonical" href="${esc(absUrl(slug === "overview" ? "" : f))}">`] : []),
-    `<meta name="theme-color" content="#FFFFFF">`,
+    ...(pub ? [`<link rel="canonical" href="${esc(absUrl(f))}">`] : []),
+    `<meta name="theme-color" content="#F5F2EA">`,
     `<link rel="icon" href="./favicon.svg" type="image/svg+xml">`,
+    FONT_PRELOAD,
     `<style id="fs-css">${css}</style>`,
     `<script>window.__FS_PRE__ = ${JSON.stringify(PRE[slug] || {}).replace(/</g, "\\u003c")};</script>`,
+    `<script>window.__FS_QUERIES__ = ${JSON.stringify(QUERIES[slug] || {}).replace(/</g, "\\u003c")}; window.__FS_IMG__ = ${JSON.stringify(IMG).replace(/</g, "\\u003c")}; window.__FS_STATUS__ = ${JSON.stringify(STATUS)};</script>`,
     // the Research Lab's pages run filtered queries in the browser: warm the engine's cache from the hub
     ...(slug === "research" ? [`<link rel="prefetch" href="./duckdb/duckdb-eh.wasm" as="fetch" crossorigin>`, `<link rel="prefetch" href="./duckdb/duckdb-browser-eh.worker.js">`] : []),
   ].join("\n");
-  const priv = PRIVATE ? [`<meta name="robots" content="noindex, nofollow">`, ...(slug === "alternative_data_research" ? [marketScript] : [])].join("\n") + "\n" : "";
+  const priv = PRIVATE ? [`<meta name="robots" content="noindex, nofollow">`, ...(slug === "case-studies" ? [marketScript] : [])].join("\n") + "\n" : "";
+  // language before first paint: right after <head> opens
+  html = html.replace(/<head>/, "<head>\n" + LANG_BOOT);
   html = html.replace("</head>", head + "\n" + priv + "</head>");
   if (PRIVATE) html = html.replace(/<title>/, "<title>PRIVATE PREVIEW · ");
   html = html.replace('<div id="root"></div>',
@@ -128,6 +152,15 @@ for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "in
   n++;
   console.log(`postbuild: ${f} (${before} → ${html.length} bytes)`);
 }
-copyFileSync(join(docs, "overview.html"), join(docs, "index.html"));
-if (PRIVATE && existsSync(join(root, "docs", cfg.ogImage))) copyFileSync(join(root, "docs", cfg.ogImage), join(docs, cfg.ogImage));
-console.log(`postbuild: ${n} pages processed; overview.html copied to index.html`);
+// redirect pages for the old addresses (relative links, so they work under any path, e.g. /fraudsignal/)
+for (const [old, to] of Object.entries(REDIRECTS)) {
+  writeFileSync(join(docs, `${old}.html`), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FraudSignal: this page has moved</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="${esc(absUrl(to.replace(/^\.\//, "")))}">
+<script>(function(){var s=location.search;${old === "geographic_intelligence" ? 'if(/[?&](~|%7E)period=/i.test(s)&&!/[?&](~|%7E)map=/i.test(s))s+=(s?"&":"?")+"~map=cfpb";' : ""}location.replace(${JSON.stringify(to)}+s+location.hash)})();</script>
+<meta http-equiv="refresh" content="0; url=${esc(to)}">
+</head><body><p style="font:16px/1.5 Georgia,serif;max-width:600px;margin:48px auto;padding:0 20px">This page has moved: <a href="${esc(to)}">continue to the new page</a>.</p></body></html>
+`);
+}
+for (const f of [cfg.ogImage, "og-image.jpg"]) if (PRIVATE && existsSync(join(root, "docs", f))) copyFileSync(join(root, "docs", f), join(docs, f));
+console.log(`postbuild: ${n} pages processed; ${Object.keys(REDIRECTS).length} redirect pages written`);

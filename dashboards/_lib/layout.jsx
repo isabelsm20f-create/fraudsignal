@@ -2,21 +2,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { filters, useGiven, useQuery } from "@malloyyo/dashboard";
 import { css } from "./styles.js";
-import { fmtDate, fmtInt, fmtMonthLong } from "./format.js";
+import { fmtInt } from "./format.js";
+import { Header, Footer as SiteFooter, EnglishOnlyNotice, useLang, REPO } from "./shell.jsx";
+import { t } from "./i18n.js";
+import { initShell, initReveal } from "./behaviour.js";
 
-// The three consumer tools, then the Research Lab. Report fraud is a separate link at the right.
-export const NAV = [
-  { slug: "compare", href: "./compare.html", label: "Compare institutions" },
-  { slug: "geographic_intelligence", href: "./geographic_intelligence.html", label: "Fraud by state" },
-  { slug: "trends", href: "./trends.html", label: "Emerging trends" },
-  { slug: "research", href: "./research.html", label: "Research Lab" },
-];
-/** Pages inside the Research Lab (kept at their original addresses so shared links keep working). */
+export { useLang } from "./shell.jsx";
+export { t, makeFmt, getLang } from "./i18n.js";
+
+/** Pages inside the Research Lab, for the breadcrumb (English-only area at submission). */
 export const LAB = {
-  corporate_risk_monitor: "Corporate Risk Monitor",
   fraud_intelligence: "National trends explorer",
-  alternative_data_research: "Enforcement actions and market research",
-  methodology: "Methods and sources",
+  "case-studies": "Case studies",
+  methods: "Methods and sources",
 };
 
 // ---------------------------------------------------------------- data status
@@ -35,22 +33,23 @@ export const FAIL_MS = 45000;
 const PRE = (typeof window !== "undefined" && window.__FS_PRE__) || {};
 export const isPrerendered = (query) => Object.prototype.hasOwnProperty.call(PRE, query);
 
-/** Query a named Malloy query from this page's .malloy file. */
-export function useQ(query, givens) {
+/** Query a named Malloy query from this page's .malloy file. opts.skip: do not run it (e.g. a state-level
+    query before a state is chosen), so the in-browser database is only started when it is really needed. */
+export function useQ(query, givens, opts = {}) {
   const pre = isPrerendered(query) ? PRE[query] : null;
-  const r0 = useQuery({ query, givens, skip: !!pre });
+  const r0 = useQuery({ query, givens, skip: !!pre || !!opts.skip });
   const r = pre ? { rows: pre, loading: false, error: undefined } : r0;
   const id = useRef(0);
   if (!id.current) id.current = ++qSeq;
   useEffect(() => {
     const k = id.current;
-    if (r.loading) status.pending.set(k, query); else status.pending.delete(k);
+    if (r.loading && !opts.skip) status.pending.set(k, query); else status.pending.delete(k);
     if (r.error) status.errors.set(k, `${query}: ${String(r.error.message || r.error)}`); else status.errors.delete(k);
     if (!r.loading && !r.error && r.rows) status.succeeded++;
     notify();
   }, [r.loading, r.error, r.rows]);
   useEffect(() => () => { status.pending.delete(id.current); status.errors.delete(id.current); notify(); }, []);
-  return { rows: r.rows || [], loading: r.loading, error: r.error, first: (r.rows || [])[0] };
+  return { rows: opts.skip ? [] : r.rows || [], loading: !opts.skip && r.loading, error: r.error, first: opts.skip ? undefined : (r.rows || [])[0] };
 }
 
 function StatusBanner() {
@@ -75,17 +74,14 @@ function StatusBanner() {
         <div className={`status ${state}`}>
           <div className="wrap">
             {state === "slow" ? (
-              <span>
-                <strong>Still loading the data.</strong> On a first visit the browser downloads the database engine that runs
-                this site's queries (about 8 MB compressed). Later visits use the browser cache.
-              </span>
+              <span><strong>{t("common.slowTitle")}</strong> {t("common.slowText")}</span>
             ) : (
               <span>
-                <strong>The data could not be loaded.</strong> This is usually a temporary network problem.
+                <strong>{t("common.failTitle")}</strong> {t("common.failText")}
                 {errors.length ? <span className="small"> ({errors[0].slice(0, 160)})</span> : null}
               </span>
             )}
-            <button type="button" onClick={() => window.location.reload()}>Reload the page</button>
+            <button type="button" onClick={() => window.location.reload()}>{t("common.reload")}</button>
           </div>
         </div>
       )}
@@ -99,31 +95,29 @@ function StyleTag() {
   return <style>{css}</style>;
 }
 
-export function Page({ slug, kicker, title, standfirst, filterBar, hero, pageNav, children }) {
-  const meta = useQ("site_meta").first;
+/** Page frame for the dashboards. meta: i18n key prefix whose metaTitle is used as the document title.
+    head: replaces the standard intro (title + standfirst), e.g. the Radar pages' header with an image. */
+export function Page({ slug, kicker, title, standfirst, filterBar, hero, head, pageNav, meta, children }) {
+  const lang = useLang();
   const lab = LAB[slug];
-  const current = lab ? "research" : slug;
+  useEffect(() => { initShell(); }, []);
+  useEffect(() => { initReveal(); });
+  useEffect(() => {
+    if (meta) document.title = t(`${meta}.metaTitle`);
+    document.documentElement.lang = lang;
+  }, [lang, meta]);
   return (
     <>
       <StyleTag />
-      <a className="skip" href="#main">Skip to content</a>
-      <header className="site-header">
-        <div className="wrap">
-          <a className="wordmark" href="./" aria-label="FraudSignal, home">Fraud<span>Signal</span></a>
-          <nav className="site-nav" aria-label="Sections">
-            {NAV.map((n) => (
-              <a key={n.slug} href={n.href} aria-current={n.slug === current ? "page" : undefined}>{n.label}</a>
-            ))}
-            <a className="nav-report" href="./report.html" aria-current={slug === "report" ? "page" : undefined}>Report fraud</a>
-          </nav>
-        </div>
-      </header>
+      <a className="skip" href="#main">{t("common.skip")}</a>
+      <Header slug={slug} lang={lang} />
+      <EnglishOnlyNotice slug={lab ? "research" : slug} lang={lang} />
       <StatusBanner />
       <main id="main">
-        {hero || (
+        {hero || head || (
           <div className="wrap intro">
             {lab ? (
-              <p className="kicker crumb"><a href="./research.html">Research Lab</a><span aria-hidden="true"> / </span>{lab}</p>
+              <p className="kicker crumb"><a href="./research.html">{t("nav.research.title")}</a><span aria-hidden="true"> / </span>{lab}</p>
             ) : kicker && <p className="kicker">{kicker}</p>}
             <h1>{title}</h1>
             {standfirst && <p className="standfirst">{standfirst}</p>}
@@ -144,46 +138,27 @@ export function Page({ slug, kicker, title, standfirst, filterBar, hero, pageNav
         )}
         <div className="wrap">{children}</div>
       </main>
-      <Footer meta={meta} />
+      <SiteFooter lang={lang} />
     </>
   );
 }
 
-export function Footer({ meta }) {
+/** The Malloy query behind a chart, shown on request (page queries are inlined by the build as
+    window.__FS_QUERIES__ = { name: { text, file } }). Several names can be given. */
+export function QueryView({ names }) {
+  const Q = (typeof window !== "undefined" && window.__FS_QUERIES__) || {};
+  const list = (Array.isArray(names) ? names : [names]).filter((n) => Q[n]);
+  if (!list.length) return <div className="query"><p>{t("common.queryIntro")}</p><p className="qname">{[].concat(names).join(", ")}</p></div>;
   return (
-    <footer className="site-footer">
-      <div className="wrap cols">
-        <div>
-          <p className="attr">
-            <span className="who">Independent research project by Isabel Sanz Möller</span><br />
-            MS Business Analytics — Gonzaga University
-          </p>
-          <p>
-            Complaints in the CFPB database are consumer allegations. They are not verified findings of fraud.
-            Nothing on this site is investment advice.
-          </p>
+    <div className="query">
+      <p>{t("common.queryIntro")}</p>
+      {list.map((n) => (
+        <div key={n}>
+          <pre lang="en"><code>{Q[n].text}</code></pre>
         </div>
-        <div>
-          <p>
-            Data: <a href="https://www.consumerfinance.gov/data-research/consumer-complaints/">CFPB Consumer Complaint Database</a>
-            {meta ? <> (snapshot of {fmtDate(meta.snapshot_date)}; complete months to {fmtMonthLong(meta.last_complete_month)})</> : null};{" "}
-            <a href="https://www.census.gov/programs-surveys/popest.html">U.S. Census Bureau population estimates</a>;{" "}
-            <a href="https://www.consumerfinance.gov/enforcement/actions/">CFPB enforcement actions</a>.
-          </p>
-          {meta && meta.last_updated ? (
-            <p className="data-status">
-              Last successful update: {fmtDate(meta.last_updated)} (UTC). Coverage: complaints received {fmtDate(meta.date_received_min)} to{" "}
-              {fmtDate(meta.date_received_max)}; analysis months January 2018 to {fmtMonthLong(meta.last_complete_month)}.{" "}
-              <a href="./update_history.json">Update history (JSON)</a>
-            </p>
-          ) : null}
-          <p className="foot-links">
-            <a href="./report.html">Report fraud and get help</a> · <a href="./research.html">Research Lab</a> ·{" "}
-            <a href="./methodology.html">Methodology and sources</a>
-          </p>
-        </div>
-      </div>
-    </footer>
+      ))}
+      <p><a href={`${REPO}/blob/main/${Q[list[0]].file}`}>{t("common.queryFile")}</a> · <span className="qname">{Q[list[0]].file}</span></p>
+    </div>
   );
 }
 
@@ -254,11 +229,13 @@ export function More({ title, children, open = false, id }) {
  * A titled chart with units, legend, source line and a "Show data" table view.
  * table: { caption, columns: [{ key, label, numeric?, fmt? }], rows }
  */
-export function ChartFrame({ title, sub, legend, source, table, error, children, id }) {
+export function ChartFrame({ title, sub, legend, source, table, error, children, id, query, tag }) {
   const [show, setShow] = useState(false);
+  const [showQ, setShowQ] = useState(false);
   return (
     <figure className="chart" id={id} style={{ margin: "0 0 40px" }}>
       <div className="chart-head">
+        {tag && <div style={{ marginBottom: 6 }}>{tag}</div>}
         <h3>{title}</h3>
         {sub && <p className="sub">{sub}</p>}
         {legend && (
@@ -276,13 +253,21 @@ export function ChartFrame({ title, sub, legend, source, table, error, children,
       {error ? <div className="err">This chart could not be loaded: {String(error).slice(0, 200)}</div> : children}
       <figcaption className="chart-foot">
         <span>{source || "Source: CFPB Consumer Complaint Database."}</span>
-        {table && (
-          <button type="button" aria-expanded={show} onClick={() => setShow((s) => !s)}>
-            {show ? "Hide data" : "Show data"}
-          </button>
-        )}
+        <span className="acts">
+          {table && (
+            <button type="button" aria-expanded={show} onClick={() => setShow((s) => !s)}>
+              {show ? t("common.hideData") : t("common.showData")}
+            </button>
+          )}
+          {query && (
+            <button type="button" aria-expanded={showQ} onClick={() => setShowQ((s) => !s)}>
+              {showQ ? t("common.hideQuery") : t("common.showQuery")}
+            </button>
+          )}
+        </span>
       </figcaption>
       {table && show && <div style={{ marginTop: 12 }}><DataTable {...table} /></div>}
+      {query && showQ && <QueryView names={query} />}
     </figure>
   );
 }

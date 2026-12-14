@@ -1,0 +1,128 @@
+// Fraud Radar · Scams: which scams people report to the FBI, what they cost, and how scams reach people (FTC).
+// National queries run at build time (site/prerender.mjs). The state view is a live Malloy query
+// (given RADAR_STATE), run in the browser only after a state is chosen.
+// Rules carried from radar.malloy: crime types are never added together (they overlap before 2024); victims
+// (to 2022) and complaints (from 2023) are separate measures; flagged losses are excluded; FTC breakdowns are
+// national one-way tables (no contact or payment method by scam type, age or state).
+##! experimental.givens
+import "../radar.malloy"
+
+given:
+  # label="State"
+  RADAR_STATE :: filter<string> is f''
+
+source: sc_crime is ic3_crime extend {
+  join_one: fam is radar_labels on fam.label_key = concat('family.', xw.scam_family)
+  join_one: fac is radar_labels on fac.label_key = concat('facet.', xw.facet)
+  join_one: pop is radar_population on pop.state = state and pop.pop_year = report_year
+  dimension:
+    family_en is fam.en
+    family_es is fam.es
+    facet_en is fac.en
+    facet_es is fac.es
+  measure:
+    #" Comparable reported losses per resident (states with Census population).
+    loss_per_resident is (pick victim_loss_usd.sum() { where: loss_comparable and pop.population is not null } when count() { where: victim_loss_usd is not null and loss_comparable and pop.population is not null } > 0 else null)
+      / pop.population.sum() { where: loss_comparable and victim_loss_usd is not null }
+}
+
+#" FBI IC3 crime types, national (sum of the state pages), by year: victims (to 2022), complaints (from 2023), comparable losses.
+# artifact { title="Which scams are people reporting?" }
+query: sc_types is sc_crime -> {
+  where: label_kind = 'crime_type'
+  group_by: report_year, label, scam_family, family_en, family_es, match_quality
+  aggregate: victims, complaints, victim_losses, flagged_loss_rows
+  order_by: report_year desc, victim_losses desc
+}
+
+#" FBI IC3 descriptors (cryptocurrency, AI, …), national, by year. They overlap crime types and are never added to them.
+query: sc_descriptors is sc_crime -> {
+  where: label_kind = 'descriptor'
+  group_by: report_year, label, facet, facet_en, facet_es
+  aggregate: victims, complaints, victim_losses
+  order_by: report_year desc, victim_losses desc
+}
+
+#" For each year and crime type, the five states with the highest comparable reported loss per resident.
+query: sc_type_states is sc_crime -> {
+  where: label_kind = 'crime_type' and pop.population is not null
+  group_by: report_year, label
+  nest: top is {
+    where: victim_loss_usd is not null and loss_comparable
+    group_by: state, state_name is pop.state_name
+    aggregate: loss_per_resident, victim_losses
+    order_by: loss_per_resident desc
+    limit: 5
+  }
+}
+
+#" How IC3 counted each year (unit) and whether its crime types can be added up.
+query: sc_rules is ic3_year_rules -> {
+  group_by: report_year, count_unit, crime_types_additive
+  order_by: report_year
+}
+
+#" One state's crime types by year (live query; RADAR_STATE).
+query: sc_state_types is sc_crime -> {
+  where: label_kind = 'crime_type' and state ~ $RADAR_STATE
+  group_by: report_year, label, scam_family, family_en, family_es
+  aggregate: victims, complaints, victim_losses, flagged_loss_rows
+  order_by: report_year desc, victim_losses desc
+}
+
+#" States and territories in the FBI tables (for the state list).
+query: sc_states is ic3_states -> {
+  group_by: state, state_name
+  order_by: state_name
+}
+
+// ---------------------------------------------------------------- FTC: how scams reach people (national only)
+
+source: sc_contact is ftc_contact extend {
+  join_one: lbl is radar_labels on lbl.label_key = concat('contact.', contact_method)
+  dimension: label_en is lbl.en, label_es is lbl.es
+}
+source: sc_payment is ftc_payment extend {
+  join_one: lbl is radar_labels on lbl.label_key = concat('payment.', payment_method)
+  dimension: label_en is lbl.en, label_es is lbl.es
+}
+source: sc_age is ftc_age extend {
+  join_one: lbl is radar_labels on lbl.label_key = concat('age.', age_band)
+  dimension: label_en is lbl.en, label_es is lbl.es
+}
+source: sc_ftc_cat is ftc_category_losses extend {
+  join_one: lbl is radar_labels on lbl.label_key = concat('ftc_category.', category)
+  dimension: label_en is lbl.en, label_es is lbl.es
+}
+
+#" FTC fraud reports by how the scammer first made contact (newest edition of each year).
+query: sc_contact_y is sc_contact -> {
+  where: is_latest_edition
+  group_by: report_year, contact_method, label_en, label_es
+  aggregate: method_reports, median_loss, share_reporting_loss, losses
+  order_by: report_year desc, method_reports desc
+}
+
+#" FTC reported losses by payment method (newest edition of each year).
+query: sc_payment_y is sc_payment -> {
+  where: is_latest_edition
+  group_by: report_year, payment_method, label_en, label_es
+  aggregate: method_reports, losses
+  order_by: report_year desc, losses desc
+}
+
+#" FTC fraud reports and median reported loss by age band (newest edition of each year).
+query: sc_age_y is sc_age -> {
+  where: is_latest_edition
+  group_by: report_year, age_band, label_en, label_es
+  aggregate: age_reports, median_loss, share_reporting_loss
+  order_by: report_year desc, age_band
+}
+
+#" FTC categories with the largest reported losses (newest edition of each year).
+query: sc_ftc_categories is sc_ftc_cat -> {
+  where: is_latest_edition
+  group_by: report_year, loss_rank, category, label_en, label_es
+  aggregate: fraud_reports, losses, median_loss
+  order_by: report_year desc, loss_rank
+}

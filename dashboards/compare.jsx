@@ -315,7 +315,7 @@ export default function Dashboard() {
               ))}
             </div>
             <p className="small muted" style={{ marginTop: 12 }}>Small grey dots: checked, nothing unusual. Hollow dots: not assessed (too few complaints or too little history). Full detail, with the expected range for every month, is in the{" "}
-              {sel.length ? <a href={`./corporate_risk_monitor.html?$ISSUER=${encodeURIComponent(sel[0].id)}`}>Corporate Risk Monitor</a> : "Corporate Risk Monitor"}.</p>
+              {sel.length ? <a href={`./corporate.html?$ISSUER=${encodeURIComponent(sel[0].id)}`}>Corporate Risk Monitor</a> : "Corporate Risk Monitor"}.</p>
           </Section>
 
           <Section id="read" title="How to read this comparison">
@@ -327,9 +327,9 @@ export default function Dashboard() {
             </More>
             <More title="Definitions and data">
               <div className="prose">
-                <p><b>Complaints alleging fraud</b>: the consumer says fraud happened to them (a scam, an unauthorized transaction, an account opened in their name, debt from identity theft, or impersonation). <b>Share alleging fraud</b>: those complaints as a share of all the company's complaints outside credit reporting. Classification rules are on the <a href="./methodology.html#classification">methods page</a>.</p>
-                <p><b>Unusual activity</b>: the three indicators of the <a href="./corporate_risk_monitor.html">Corporate Risk Monitor</a> (volume against the company's own previous 12 months, fraud share against its own previous 12 months, and growth against similar companies). They are kept separate and never combined into a score.</p>
-                <p>Institutions and the CFPB company names mapped to each are listed on the <a href="./methodology.html#companies">methods page</a>. Data: CFPB Consumer Complaint Database{meta ? `, complete months to ${fmtMonthLong(meta.last_complete_month)}` : ""}; updated weekly.</p>
+                <p><b>Complaints alleging fraud</b>: the consumer says fraud happened to them (a scam, an unauthorized transaction, an account opened in their name, debt from identity theft, or impersonation). <b>Share alleging fraud</b>: those complaints as a share of all the company's complaints outside credit reporting. Classification rules are on the <a href="./methods.html#classification">methods page</a>.</p>
+                <p><b>Unusual activity</b>: the three indicators of the <a href="./corporate.html">Corporate Risk Monitor</a> (volume against the company's own previous 12 months, fraud share against its own previous 12 months, and growth against similar companies). They are kept separate and never combined into a score.</p>
+                <p>Institutions and the CFPB company names mapped to each are listed on the <a href="./methods.html#companies">methods page</a>. Data: CFPB Consumer Complaint Database{meta ? `, complete months to ${fmtMonthLong(meta.last_complete_month)}` : ""}; updated weekly.</p>
               </div>
             </More>
           </Section>

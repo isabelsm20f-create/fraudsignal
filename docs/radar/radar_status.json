@@ -1,6 +1,6 @@
 {
  "annual": {
-  "run_at": "2026-12-13T20:46:42Z",
+  "run_at": "2026-12-13T21:21:47Z",
   "offline": true,
   "ic3_years": {
    "2016": "rebuild from cache",
@@ -76,7 +76,7 @@
    "ic3_year_rules": 10,
    "ic3_record_flags": 1,
    "scam_family_xwalk": 236,
-   "labels_i18n": 67,
+   "labels_i18n": 102,
    "spanish_resources": 12
   },
   "checks": [

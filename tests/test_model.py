@@ -122,9 +122,9 @@ case("TX1", "taxonomy class totals",
 # ---------------- dashboards with givens (Phase 4 pages) ----------------
 base_where = "is_complete_month AND NOT pre_2017_taxonomy"
 FI = "dashboards/fraud_intelligence.malloy"
-GEO = "dashboards/geographic_intelligence.malloy"
-CRM = "dashboards/corporate_risk_monitor.malloy"
-ADR = "dashboards/alternative_data_research.malloy"
+GEO = "dashboards/states.malloy"
+CRM = "dashboards/corporate.malloy"
+ADR = "dashboards/case-studies.malloy"
 POPM = f"'{D}/state_month_population.parquet'"
 nobureau = "NOT respondent_is_credit_bureau"
 case("DB1", "Fraud Intelligence, default filters (2018-2026, bureaus excluded): period total",
@@ -155,11 +155,11 @@ def geo_rate(year_lo, year_hi, product=None):
 L12 = f"month > DATE '{LC}' - INTERVAL 12 MONTH AND month <= DATE '{LC}'"
 GEOW = f"fraud_class='direct_fraud' AND NOT respondent_is_credit_bureau"
 case("DB6", "Fraud by state, latest 12 months: national rate per 100,000 a year (population denominator)",
-     "run: geographic_intelligence -> { aggregate: rate is n.sum() / person_years_total.sum() * 100000 }",
+     "run: geo_12m -> { aggregate: rate is n.sum() / person_years_total.sum() * 100000 }",
      sql(f"""SELECT (SELECT sum(complaints) FROM {ST} WHERE {GEOW} AND {L12} AND (state, month) IN (SELECT state, month FROM {POPM}))
                   / (SELECT sum(person_years) FROM {POPM} WHERE {L12}) * 100000"""), model_ref=GEO, compare="kpi", path="rate")
 case("DB7", "Fraud by state, latest 12 months: every state's complaints and person-years",
-     "run: geographic_intelligence -> { select: state, n, person_years_total }",
+     "run: geo_12m -> { select: state, n, person_years_total }",
      sql(f"""SELECT p.state, coalesce(n.n, 0), p.py FROM (SELECT state, sum(person_years) py FROM {POPM} WHERE {L12} GROUP BY 1) p
              LEFT JOIN (SELECT state, sum(complaints) n FROM {ST} WHERE {GEOW} AND {L12} GROUP BY 1) n USING (state)"""),
      model_ref=GEO, compare="keyed")
@@ -175,8 +175,8 @@ case("P2", "Fraud by state: products in Texas (latest 12 months)",
      "run: geo_products -> { where: state = 'TX'; select: product_group, n }",
      sql(f"SELECT product_group, sum(complaints) FROM {ST} WHERE {GEOW} AND state='TX' AND {L12} GROUP BY 1"), model_ref=GEO, compare="keyed")
 case("P3", "Home: national rate, latest 12 months",
-     "run: ov_national", sql(f"""SELECT (SELECT sum(complaints) FROM {ST} WHERE {GEOW} AND {L12} AND (state, month) IN (SELECT state, month FROM {POPM}))
-                  / (SELECT sum(person_years) FROM {POPM} WHERE {L12}) * 100000"""), model_ref="dashboards/overview.malloy", compare="kpi", path="rate")
+     "run: geo_12m -> { aggregate: rate is n.sum() / person_years_total.sum() * 100000 }", sql(f"""SELECT (SELECT sum(complaints) FROM {ST} WHERE {GEOW} AND {L12} AND (state, month) IN (SELECT state, month FROM {POPM}))
+                  / (SELECT sum(person_years) FROM {POPM} WHERE {L12}) * 100000"""), model_ref=GEO, compare="kpi", path="rate")
 CMP = "dashboards/compare.malloy"
 P12 = f"month > DATE '{LC}' - INTERVAL 24 MONTH AND month <= DATE '{LC}' - INTERVAL 12 MONTH"
 case("P4", "Compare: latest-12 and prior-12 counts per institution, by type",

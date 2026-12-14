@@ -27,14 +27,15 @@ const CHROME = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Conten
   "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium-browser", "/usr/bin/chromium"].find((p) => p && existsSync(p));
 const AXE = readFileSync(join(root, "node_modules/axe-core/axe.min.js"), "utf8");
 const PAGES = [
-  ["index", ""], ["compare", "compare.html"], ["geographic_intelligence", "geographic_intelligence.html"], ["trends", "trends.html"],
-  ["research", "research.html"], ["report", "report.html"],
-  ["fraud_intelligence", "fraud_intelligence.html"], ["corporate_risk_monitor", "corporate_risk_monitor.html"],
-  ["alternative_data_research", "alternative_data_research.html"], ["methodology", "methodology.html"],
+  ["index", ""], ["scams", "scams.html"], ["states", "states.html"], ["warnings", "warnings.html"], ["help", "help.html"],
+  ["corporate", "corporate.html"], ["compare", "compare.html"], ["trends", "trends.html"],
+  ["research", "research.html"], ["fraud_intelligence", "fraud_intelligence.html"], ["case-studies", "case-studies.html"], ["methods", "methods.html"],
 ];
-// Consumer pages show build-time results and must not need the 8 MB database engine (Phase 7).
-const NO_ENGINE = new Set(["index", "compare", "geographic_intelligence", "trends", "report", "methodology"]);
-const LAB_PAGES = new Set(["fraud_intelligence", "corporate_risk_monitor", "alternative_data_research", "methodology"]);
+// Pages that show build-time results only and must not need the 8 MB database engine (Phases 7 and 9).
+const NO_ENGINE = new Set(["index", "scams", "states", "warnings", "help", "compare", "trends", "methods"]);
+// Static pages: no Malloy runtime at all (Phase 9).
+const STATIC = new Set(["index", "help"]);
+const LAB_PAGES = new Set(["fraud_intelligence", "case-studies", "methods"]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const record = (page, check, ok, detail = "") => { results.push({ page, check, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${page} · ${check}${detail ? " — " + detail : ""}`); };
@@ -88,6 +89,8 @@ async function settle(max = 45000) {
 async function shot(file, full) {
   const opts = { format: "png" };
   if (full) {
+    // a full-page capture does not scroll, so show the sections that fade in on scroll
+    await ev("document.querySelectorAll('.reveal').forEach(e => e.classList.add('in')); window.dispatchEvent(new Event('scroll'))"); await sleep(800);
     const m = await send("Page.getLayoutMetrics");
     const { width, height } = m.result.cssContentSize || m.result.contentSize;
     opts.clip = { x: 0, y: 0, width, height: Math.min(height, 12000), scale: 1 };
@@ -147,10 +150,11 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
     if (NO_ENGINE.has(name)) record(name, `${mode}: no requests to any other server`, external.length === 0, external.slice(0, 3).join(" | "));
     else record(name, `${mode}: no requests to other servers, except DuckDB's extension host (known limitation)`, other.length === 0, other.slice(0, 3).join(" | ") || `${external.length} extension downloads`);
     const st = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''");
-    record(name, `${mode}: data status banner not shown`, st === "ok", st);
+    if (!STATIC.has(name)) record(name, `${mode}: data status banner not shown`, st === "ok", st);
     const engine = events.some((e) => e.method === "Network.requestWillBeSent" && /duckdb-eh\.wasm/.test(e.params.request.url));
     if (NO_ENGINE.has(name)) record(name, `${mode}: appears without downloading the database engine (build-time results)`, !engine);
-    if (name === "corporate_risk_monitor" && mode === "desktop") record(name, "filtered queries still start the database engine (detection works)", engine);
+    if (name === "corporate" && mode === "desktop") record(name, "filtered queries still start the database engine (detection works)", engine);
+    if (STATIC.has(name)) record(name, `${mode}: static page without the Malloy runtime`, !events.some((e) => e.method === "Network.requestWillBeSent" && /\/assets\/chunk-/.test(e.params.request.url)));
     const errBoxes = await ev("document.querySelectorAll('.err').length");
     record(name, `${mode}: no chart errors on page`, errBoxes === 0, errBoxes ? `${errBoxes} error boxes` : "");
     if (mode === "desktop") {
@@ -159,14 +163,18 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
       await ev(AXE);
       const ax = await ev(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }).then(r => r.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, target: v.nodes[0] && v.nodes[0].target.join(' ') })))`);
       record(name, "accessibility: axe-core WCAG 2.1 A/AA", ax.length === 0, ax.map((v) => `${v.id} (${v.impact}, ${v.n}): ${v.help} @ ${v.target}`).join(" | "));
-      const struct = await ev(`({ h1: document.querySelectorAll('h1').length, lang: document.documentElement.lang, title: document.title,
-        nav: document.querySelectorAll('header nav a').length, current: (document.querySelector('header nav a[aria-current=page]')||{}).textContent || '',
+      const struct = await ev(`(() => { const vis = (e) => !!(e.offsetParent || e.getClientRects().length);
+        const block = document.querySelector('[data-lang-block="' + document.documentElement.dataset.lang + '"]') || document;
+        return { h1: [...document.querySelectorAll('h1')].filter(vis).length, lang: document.documentElement.lang, title: document.title,
+        nav: block.querySelectorAll('header nav.areas a').length, current: (block.querySelector('header nav a[aria-current=page]')||{}).textContent || '',
+        area: (block.querySelector('header .menu.current > summary')||{}).textContent || '',
         crumb: (document.querySelector('.crumb')||{}).textContent || '',
-        footer: (document.querySelector('footer')||{}).innerText || '' })`);
-      record(name, "structure: one h1, lang, title, nav (4 sections + Report fraud) with current page", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 5 && (name === "index" || !!struct.current), `${struct.title} · current: ${struct.current || "(home)"}`);
-      if (LAB_PAGES.has(name)) record(name, "Research Lab page: breadcrumb and Research Lab marked in the navigation", struct.crumb.startsWith("Research Lab") && struct.current === "Research Lab", struct.crumb);
+        help: !!block.querySelector('header a.help-link[href="./help.html"]'), langs: block.querySelectorAll('header [data-set-lang]').length,
+        footer: (block.querySelector('footer')||{}).innerText || '' }; })()`);
+      record(name, "structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 11 && struct.help && struct.langs === 2 && (name === "index" || name === "help" || name === "fraud_intelligence" || !!struct.area), `${struct.title} · area: ${struct.area || "(none)"} · current: ${struct.current || "-"}`);
+      if (LAB_PAGES.has(name)) record(name, "Research Lab page: breadcrumb and Research Lab marked in the navigation", struct.crumb.startsWith("Research Lab") && struct.area === "Research Lab", struct.crumb);
       record(name, "footer shows last successful update and coverage",
-        /Last successful update: \d{1,2} [A-Z][a-z]+ \d{4} \(UTC\)\. Coverage: complaints received 1 December 2011 to \d{1,2} [A-Z][a-z]+ \d{4}; analysis months January 2018 to [A-Z][a-z]+ \d{4}\./.test(struct.footer) && struct.footer.includes("Update history (JSON)"));
+        /CFPB data: last successful update \w+ \d{1,2}, \d{4} \(UTC\)\. Coverage: complaints received December 1, 2011 to \w+ \d{1,2}, \d{4}; analysis months January 2018 to \w+ \d{4}\./.test(struct.footer) && struct.footer.includes("Update history (JSON)"), struct.footer.slice(0, 160));
       record(name, "footer attribution", struct.footer.includes("Independent research project by Isabel Sanz Möller") && struct.footer.includes("MS Business Analytics — Gonzaga University"));
     } else {
       await shot(`${name}_mobile_full.png`, true);
@@ -179,37 +187,147 @@ await viewport(1440, 900, false);
 
 // navigation: every nav link resolves under the subpath
 await open(BASE);
-const links = await ev("[...document.querySelectorAll('nav a')].map(a => a.href)");
+const links = await ev("[...new Set([...document.querySelectorAll('[data-lang-block=en] nav a, [data-lang-block=en] footer a')].map(a => a.href).filter(h => h.startsWith(location.origin)))]");
 for (const href of links) {
-  const r = await fetch(href);
+  const r = await fetch(href.split("#")[0]);
   record("navigation", `link ${href.replace(BASE, "./")}`, r.status === 200 && href.startsWith(BASE), String(r.status));
 }
-const SNAP = JSON.parse(readFileSync(join(root, "docs/cfpb_snapshot.json"), "utf8"));   // the published snapshot
-record("navigation", "home page says what the site is for", (await hasText("What Americans report about financial fraud")) && (await hasText(`${(SNAP.total_complaints / 1e6).toFixed(1)} million complaints`)));
-record("index", "three task cards: compare, state, trends", (await ev("[...document.querySelectorAll('section.task h2')].map(h => h.textContent).join('|')")) === "Compare institutions|Fraud by state|Emerging trends");
-const homeFirstScreen = await ev("(() => { const r = document.querySelector('.tasks').getBoundingClientRect(); return Math.round(r.top); })()");
-record("index", "the three tools start within the first screen (desktop)", homeFirstScreen < 900, `task cards start at ${homeFirstScreen}px`);
 const PRE = JSON.parse(readFileSync(join(root, "build/prerender.json"), "utf8"));
-const { allTrends, rankTrends } = await import(join(root, "dashboards/_lib/trends.js"));
-const TR3 = rankTrends(allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 3));
-const topT = TR3.rises[0] || TR3.falls[0];
-const homeTrend = await ev("document.querySelector('#t3').closest('section').querySelector('.v').textContent");
-const fmtCh = (v) => `${v > 0 ? "+" : "−"}${Math.abs(Math.round(v * 100))}%`;
-record("index", "trend card shows the top change found by the trend rules", !topT ? homeTrend === "None" : homeTrend === fmtCh(topT.change), `${homeTrend} vs ${topT ? topT.label + " " + fmtCh(topT.change) : "none"}`);
-await setSelect("#home-state", "OH"); await sleep(200);
-await ev("document.querySelector('#home-state').form.requestSubmit()"); await settle();
-record("index", "choosing a state on the home page opens that state", (await ev("location.pathname.endsWith('geographic_intelligence.html') && location.search.includes('state=OH')")) && (await hasText("What people in Ohio report")));
+const H = PRE.home;
+const ic3Y = [...H.home_ic3].sort((a, b) => b.report_year - a.report_year)[0];
+record("index", "headline: 'Fraud hides in plain sight. / We make it visible.'", await ev("document.querySelector('[data-lang-block=en] h1').innerText.replace(/\\s+/g,' ').trim() === 'Fraud hides in plain sight. We make it visible.'"));
+record("index", "fact 1 = sum of FBI state losses for the latest year", await hasText(`$${(ic3Y.reported_losses / 1e9).toFixed(1)} billion`), `${ic3Y.report_year}: ${ic3Y.reported_losses}`);
+const topY = [...H.home_top_type].sort((a, b) => b.report_year - a.report_year)[0];
+record("index", "fact 2 = crime type with the largest reported losses", await ev(`document.querySelectorAll('[data-lang-block=en] .facts li')[1].innerText.includes(${JSON.stringify(topY.top[0].label)})`), topY.top[0].label);
+const ALJ = JSON.parse(readFileSync(join(root, "docs/radar/alerts_latest.json"), "utf8"));
+const newest = [...ALJ.items].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+record("index", "fact 3 = newest FBI warning from the live export", (await ev("document.querySelector('[data-lang-block=en] [data-live=alert-link]').textContent")) === newest.title, newest.date);
+record("index", "data status lists the four sources", (await ev("document.querySelectorAll('[data-lang-block=en] [data-status-row]').length")) === 4);
+const homeFirst = await ev("Math.round(document.querySelector('[data-lang-block=en] .hero .actions').getBoundingClientRect().bottom)");
+record("index", "the three calls to action are within the first screen (desktop)", homeFirst < 900, `${homeFirst}px`);
+await setSelect("[data-lang-block=en] .state-form select", "OH"); await sleep(200);
+await ev("document.querySelector('[data-lang-block=en] .state-form').requestSubmit()"); await settle();
+record("index", "choosing a state on the home page opens that state", (await ev("location.pathname.endsWith('states.html')")) && (await hasText("FBI Internet Crime Complaint Center")) && (await ev("document.querySelector('#f-state').value")) === "OH");
 await open(BASE);
 await ev("window.scrollTo(0, 1800)"); await sleep(300);
-const hdr = await ev("(() => { const r = document.querySelector('.site-header').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), pos: getComputedStyle(document.querySelector('.site-header')).position }; })()");
-record("navigation", "navigation stays visible when scrolling (sticky)", hdr.top === 0 && hdr.pos === "sticky", JSON.stringify(hdr));
+const hdr = await ev("(() => { const h = document.querySelector('[data-lang-block=en] .site-header'); const r = h.getBoundingClientRect(); return { top: Math.round(r.top), pos: getComputedStyle(h).position }; })()");
+record("navigation", "header stays visible when scrolling (sticky)", hdr.top === 0 && hdr.pos === "sticky", JSON.stringify(hdr));
+await ev("window.scrollTo(0, 0)");
+await click("[data-lang-block=en] .menu > summary"); await sleep(200);
+record("navigation", "area menu opens and lists its questions", await ev("document.querySelector('[data-lang-block=en] .menu').open && document.querySelector('[data-lang-block=en] .menu .panel').getBoundingClientRect().height > 100"));
+await shot("index_menu_open.png", false);
+await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))"); await sleep(100);
+record("navigation", "Escape closes the menu", await ev("!document.querySelector('[data-lang-block=en] .menu').open"));
 const og = await ev(`(() => { const m = (p) => (document.querySelector('meta[property="' + p + '"]') || {}).content; return { img: m('og:image'), w: m('og:image:width'), h: m('og:image:height'), t: m('og:title'), card: (document.querySelector('meta[name="twitter:card"]') || {}).content }; })()`);
 const PUBLIC = JSON.parse(readFileSync(join(root, "site/site.config.json"), "utf8")).publicUrl || "";
 const ogLocal = PUBLIC && og.img.startsWith(PUBLIC) ? BASE + og.img.slice(PUBLIC.length) : new URL(og.img, BASE).href;
 record("index", "social preview uses absolute public URLs", !PUBLIC || (og.img.startsWith(PUBLIC) && /^https:\/\//.test(og.img)), og.img);
 const ogRes = await fetch(ogLocal); const ogBuf = Buffer.from(await ogRes.arrayBuffer());
-const ogW = ogBuf.readUInt32BE(16), ogH = ogBuf.readUInt32BE(20);
-record("index", "social preview: og/twitter tags present and image is a 1200x630 PNG", ogRes.status === 200 && ogW === 1200 && ogH === 630 && og.w === "1200" && og.card === "summary_large_image" && !!og.t, `${og.img} ${ogW}x${ogH}`);
+const png = ogBuf.readUInt32BE(0) === 0x89504e47;
+let ogW = 0, ogH = 0;
+if (png) { ogW = ogBuf.readUInt32BE(16); ogH = ogBuf.readUInt32BE(20); }
+else { for (let i = 2; i < ogBuf.length - 9;) { if (ogBuf[i] !== 0xff) break; const mk = ogBuf[i + 1], len = ogBuf.readUInt16BE(i + 2); if (mk >= 0xc0 && mk <= 0xc3) { ogH = ogBuf.readUInt16BE(i + 5); ogW = ogBuf.readUInt16BE(i + 7); break; } i += 2 + len; } }
+record("index", "social preview: og/twitter tags present and image is 1200x630", ogRes.status === 200 && ogW === 1200 && ogH === 630 && og.w === "1200" && og.card === "summary_large_image" && !!og.t, `${og.img} ${ogW}x${ogH}`);
+
+// Spanish: language switch, remembered, formatting, attribution untranslated
+await click("[data-lang-block=en] header [data-set-lang=es]"); await sleep(300);
+record("i18n", "EN|ES switch shows the Spanish page", (await ev("document.documentElement.lang")) === "es" && (await ev("getComputedStyle(document.querySelector('[data-lang-block=es]')).display")) !== "none" && (await ev("document.querySelector('[data-lang-block=es] h1').innerText.includes('Visible') || document.querySelector('[data-lang-block=es] h1').innerText.length > 10")));
+record("i18n", "Spanish uses es-US formatting (mil millones de dólares)", await hasText("mil millones de dólares"));
+record("i18n", "footer attribution stays in English in Spanish mode", await ev("document.querySelector('[data-lang-block=es] footer').innerText.includes('Independent research project by Isabel Sanz Möller')"));
+await ev("window.scrollTo(0,0)"); await shot("index_es_desktop_top.png", false);
+await open(BASE + "scams.html");
+record("i18n", "language choice is remembered on the next page", (await ev("document.documentElement.lang")) === "es" && (await hasText("Estafas")), await ev("document.title"));
+await shot("scams_es_desktop_top.png", false);
+await open(BASE + "corporate.html");
+record("i18n", "Corporate page in Spanish mode: English-only notice", await ev("!!document.querySelector('.lang-notice')"));
+await open(BASE + "warnings.html");
+record("i18n", "warnings in Spanish mode are marked 'En inglés'", await ev("document.querySelectorAll('.warn-list .badge.lang-en').length > 0"));
+await open(BASE + "?lang=en");
+record("i18n", "?lang=en switches back and is saved", (await ev("document.documentElement.lang")) === "en" && (await ev("localStorage.getItem('fs-lang')")) === "en");
+
+// Redirects from the Phase 1-8 addresses (subpath-safe)
+for (const [old, to] of [["overview.html", ""], ["geographic_intelligence.html?~state=AL", "states.html"], ["report.html", "help.html"], ["corporate_risk_monitor.html", "corporate.html"], ["methodology.html#indicators", "methods.html"], ["alternative_data_research.html", "case-studies.html"]]) {
+  events.length = 0;
+  await send("Page.navigate", { url: BASE + old }); await sleep(1200);
+  await settle();
+  const at = decodeURIComponent(await ev("location.href"));
+  // the fragment reaches the new page (its section opens); the dashboard runtime may then tidy the address
+  const frag = old.includes("#") ? await ev(`!!(document.getElementById(${JSON.stringify(old.split("#")[1])}) || {}).open`) : true;
+  record("redirects", `${old} → ./${to}`, at.startsWith(BASE + to) && (!old.includes("?") || at.includes(old.split("?")[1])) && frag, at.replace(BASE, "./"));
+}
+
+// Scams: ranking, measure, state filter (live Malloy query), separate victim/complaint series
+await open(BASE + "scams.html");
+const sc = PRE.scams.sc_types, scY = Math.max(...sc.map((r) => r.report_year));
+const scTop = sc.filter((r) => r.report_year === scY && r.victim_losses != null).sort((a, b) => b.victim_losses - a.victim_losses)[0];
+record("scams", "answer sentence names the crime type with the largest losses", (await ev("document.querySelector('.answer').innerText")).includes(scTop.label), scTop.label);
+record("scams", "first ranked row is that crime type", (await ev("document.querySelector('.rank li .who b').textContent")) === scTop.label);
+record("scams", "no total across crime types is shown", !(await ev("/total of all crime types|all crime types combined/i.test(document.body.innerText)")));
+await click('input[name=measure][value=count]'); await sleep(400);
+const scTopN = sc.filter((r) => r.report_year === scY).sort((a, b) => ((b.victims ?? b.complaints) ?? -1) - ((a.victims ?? a.complaints) ?? -1))[0];
+record("scams", "measure switch ranks by count", (await ev("document.querySelector('.rank li .who b').textContent")) === scTopN.label, scTopN.label);
+await setSelect("#f-year", "2024"); await sleep(400);
+await click('input[name=measure][value=loss]'); await sleep(300);
+record("scams", "2024: Oregon's flagged losses noted (left out, never shown as $0)", await ev("/Flagged: the FBI's Oregon 2024 loss figures/.test(document.body.innerText)"));
+const eng0 = events.some((e) => e.method === "Network.requestWillBeSent" && /duckdb-eh\.wasm/.test(e.params.request.url));
+await setSelect("#f-state", "WA"); const okState = await settle(60000);
+const eng1 = events.some((e) => e.method === "Network.requestWillBeSent" && /duckdb-eh\.wasm/.test(e.params.request.url));
+record("scams", "database engine starts only when a state is chosen", !eng0 && eng1 && okState);
+record("scams", "state view shows Washington", (await ev("document.querySelector('.answer').innerText")).includes("Washington"));
+await shot("scams_state_wa.png", false);
+const series = await ev("document.querySelectorAll('.legend .key-line').length");
+record("scams", "victims and complaints are two separate series", series >= 2);
+
+// States: map, source switch, three panels, CFPB functionality kept
+await open(BASE + "states.html");
+const nStates = await ev("document.querySelectorAll('.plot svg path[d]').length");
+record("states", "map draws states", nStates >= 51, `${nStates} shapes`);
+await setSelect("#f-state", "AL"); await settle();
+record("states", "choosing a state shows the three sources separately", (await hasText("FBI Internet Crime Complaint Center")) && (await hasText("FTC Consumer Sentinel")) && (await hasText("CFPB consumer complaints")));
+record("states", "state choice is kept in the URL", /state=AL/.test(decodeURIComponent(await ev("location.search"))));
+const g12 = PRE.states.geo_12m;
+const al = g12.find((r) => r.state === "AL"), natRate = g12.reduce((a, r) => a + r.n, 0) / g12.reduce((a, r) => a + r.person_years_total, 0) * 1e5;
+const cfpbRate = await ev("[...document.querySelectorAll('#p-cfpb ~ * .kv dd, section[aria-labelledby=p-cfpb] .kv dd')][0].childNodes[0].textContent");
+record("states", "CFPB rate = complaints / person-years × 100,000 (Alabama, latest 12 months)", cfpbRate === (al.n / al.person_years_total * 1e5).toFixed(1), `${cfpbRate}`);
+record("states", "CFPB comparison with the national rate is shown", await hasText(`(${natRate.toFixed(1)})`), natRate.toFixed(1));
+record("states", "what-you-can-do links to official services", (await ev("[...document.querySelectorAll('.links-list a')].filter(a => /consumerfinance\\.gov|ftc\\.gov|identitytheft\\.gov/.test(a.href)).length")) >= 2);
+const ic3AL = PRE.states.st_ic3.filter((r) => r.state === "AL").sort((a, b) => b.report_year - a.report_year)[0];
+record("states", "FBI panel count matches the published state table", await hasText(ic3AL.reported_complaints.toLocaleString("en-US")), String(ic3AL.reported_complaints));
+await ev("document.getElementById('detail').scrollIntoView()"); await sleep(400);
+await shot("states_al_detail.png", false);
+await ev("window.scrollTo(0,0)");
+const t0map = await ev("document.querySelector('.state-top .chart-head h3').textContent");
+await click('input[name=map][value=cfpb]'); await sleep(400);
+await setSelect("#f-year", "2019"); await sleep(400);
+const t1map = await ev("document.querySelector('.state-top .chart-head h3').textContent");
+record("states", "map source and period switch (CFPB, 2019)", t0map !== t1map && t1map.includes("2019") && t1map.includes("CFPB"), `${t0map} → ${t1map}`);
+await click("#all-states details > summary"); await sleep(300);
+const rowsN = await ev("document.querySelectorAll('#all-states table.data tbody tr').length");
+record("states", "table of all states (in an expandable section)", rowsN === 52, `${rowsN} rows`);
+await clickText("#all-states table.data button.link", "Texas"); await sleep(400);
+record("states", "choosing a state from the table updates the page", await hasText("What people in Texas report to the CFPB"));
+await open(BASE + "states.html?~state=GU&~map=ic3");
+record("states", "territory (Guam): FBI figures, FTC and CFPB marked not available", (await hasText("The FTC publishes state figures for the 50 states and DC only")) && (await hasText("The CFPB rate is available")));
+
+// Warnings: live JSON, search, fallback
+await open(BASE + "warnings.html");
+record("warnings", "list comes from the live export (newest first)", (await ev("document.querySelector('.warn-list li a').textContent")) === newest.title);
+await ev(`(() => { const el = document.querySelector('#f-q'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, 'cryptocurrency'); el.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(400);
+const nCrypto = ALJ.items.filter((i) => i.title.toLowerCase().includes("cryptocurrency")).length;
+record("warnings", "search filters the titles", (await hasText(`Showing ${nCrypto.toLocaleString("en-US")} of`)), `${nCrypto} matches`);
+await send("Network.setBlockedURLs", { urls: ["*alerts_latest.json*"] });
+await open(BASE + "warnings.html");
+record("warnings", "if the live export cannot be read, the build-time list is shown with a notice", (await ev("document.querySelectorAll('.warn-list li').length")) > 0 && (await hasText("could not be loaded")));
+await send("Network.setBlockedURLs", { urls: [] });
+
+// Help
+await open(BASE + "help.html");
+const ext = await ev("[...document.querySelectorAll('[data-lang-block=en] main a[href^=http]')].map(a => new URL(a.href).hostname)");
+const OFFICIAL = ["www.consumerfinance.gov", "reportfraud.ftc.gov", "www.identitytheft.gov", "www.ic3.gov", "www.usa.gov", "consumidor.ftc.gov", "reportefraude.ftc.gov", "www.robodeidentidad.gov"];
+record("help", "links go only to official U.S. government sites", ext.length >= 10 && ext.every((h) => OFFICIAL.includes(h)), [...new Set(ext)].join(", "));
+record("help", "states that FraudSignal is not affiliated and cannot take reports", (await hasText("not affiliated")) && (await hasText("cannot take reports")));
+const esLinks = await ev("[...document.querySelectorAll('[data-lang-block=es] main a[href*=ftc], [data-lang-block=es] main a[href*=robodeidentidad]')].map(a => a.href).join(' ')");
+record("help", "Spanish version uses the FTC's Spanish services", /reportefraude\.ftc\.gov/.test(esLinks) && /robodeidentidad\.gov/.test(esLinks));
 
 // Fraud Intelligence: filters, KPI fix, view toggle, table view
 await open(BASE + "fraud_intelligence.html");
@@ -237,32 +355,6 @@ const tipShown = await ev(`(async () => { const r = document.querySelector('.plo
 record("fraud_intelligence", "chart is keyboard-readable (focus + End shows the tooltip)", tipShown > 0);
 await ev("document.getElementById('trend').scrollIntoView()"); await sleep(400);
 await shot("fraud_intelligence_filtered_share.png", false);
-
-// Fraud by state: choose a state, period, map
-await open(BASE + "geographic_intelligence.html");
-const nStates = await ev("document.querySelectorAll('.plot svg path[d]').length");
-record("geographic_intelligence", "map draws states", nStates >= 51, `${nStates} shapes`);
-record("geographic_intelligence", "no state chosen: national rate and a prompt", (await hasText("Choose a state")) && (await hasText("nationally")));
-await setSelect("#f-state", "AL"); await settle();
-record("geographic_intelligence", "choosing a state shows its card", (await hasText("What people in Alabama report")) && (await hasText("Alabama over the last two years")));
-record("geographic_intelligence", "state choice is kept in the URL", /state=AL/.test(decodeURIComponent(await ev("location.search"))));
-const g12 = PRE.geographic_intelligence.geographic_intelligence;
-const al = g12.find((r) => r.state === "AL"), natRate = g12.reduce((a, r) => a + r.n, 0) / g12.reduce((a, r) => a + r.person_years_total, 0) * 1e5;
-const cardRate = await ev("document.querySelector('.state-card .rate b').textContent");
-record("geographic_intelligence", "state card rate = complaints / person-years × 100,000 (Alabama, latest 12 months)", cardRate === (al.n / al.person_years_total * 1e5).toFixed(1), `${cardRate}`);
-record("geographic_intelligence", "comparison with the national rate is shown", await hasText(`(${natRate.toFixed(1)})`), natRate.toFixed(1));
-record("geographic_intelligence", "what-you-can-do links to official services", (await ev("[...document.querySelectorAll('.links-list a')].filter(a => /consumerfinance\\.gov|ftc\\.gov|identitytheft\\.gov/.test(a.href)).length")) >= 2);
-await ev("document.getElementById('state-trend').scrollIntoView()"); await sleep(400);
-await shot("geographic_intelligence_state_selected.png", false);
-const t0map = await ev("document.querySelector('.chart-head h3').textContent");
-await setSelect("#f-period", "2019"); await settle();
-const t1map = await ev("document.querySelector('.chart-head h3').textContent");
-record("geographic_intelligence", "map period selector changes the map", t0map !== t1map && t1map.includes("2019"), `${t0map} → ${t1map}`);
-await click("#all-states > summary"); await sleep(300);
-const rowsN = await ev("document.querySelectorAll('#all-states table.data tbody tr').length");
-record("geographic_intelligence", "table of all states (in an expandable section)", rowsN === 52, `${rowsN} rows`);
-await clickText("#all-states table.data button.link", "Texas"); await settle();
-record("geographic_intelligence", "choosing a state from the table updates the card", await hasText("What people in Texas report"));
 
 // Compare institutions
 await open(BASE + "compare.html");
@@ -303,6 +395,8 @@ await open(BASE + "compare.html?~cmp=COF");
 record("compare", "Capital One: recording change explained, year-on-year change withheld", (await hasText("Change in how complaints are recorded")) && (await hasText("Not comparable (recording change)")));
 
 // Emerging trends
+const { allTrends, rankTrends } = await import(join(root, "dashboards/_lib/trends.js"));
+const TR3 = rankTrends(allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 3));
 await open(BASE + "trends.html");
 const nR = await ev("document.querySelectorAll('#rising .tcard').length"), nF = await ev("document.querySelectorAll('#falling .tcard').length");
 record("trends", "rise and fall cards match the trend rules (latest 3 months)", nR === TR3.rises.length && nF === TR3.falls.length, `${nR} rises, ${nF} falls`);
@@ -314,76 +408,86 @@ const TR12 = rankTrends(allTrends(PRE.trends, PRE.trends.site_meta[0].last_compl
 record("trends", "12-month comparison", (await ev("document.querySelectorAll('#rising .tcard').length")) === TR12.rises.length && /w=12/.test(decodeURIComponent(await ev("location.search"))), `${TR12.rises.length} rises`);
 await click("#details details > summary"); await sleep(300);
 record("trends", "every category listed with its result (expandable)", (await ev("document.querySelectorAll('#details table.data tbody tr').length")) === allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 12).length);
-const trendLink = await ev("(document.querySelector('.tcard h3 a[href*=\"compare.html\"], .tcard h3 a[href*=\"geographic\"]') || {}).href || ''");
+const trendLink = await ev("(document.querySelector('.tcard h3 a[href*=\"compare.html\"], .tcard h3 a[href*=\"states\"]') || {}).href || ''");
 record("trends", "cards link to the institution or state", !trendLink || trendLink.startsWith(BASE), trendLink);
-
-// Report fraud
-await open(BASE + "report.html");
-const ext = await ev("[...document.querySelectorAll('main a[href^=http]')].map(a => new URL(a.href).hostname)");
-const OFFICIAL = ["www.consumerfinance.gov", "reportfraud.ftc.gov", "www.identitytheft.gov", "www.ic3.gov", "www.usa.gov"];
-record("report", "links go only to official U.S. government sites", ext.length >= 6 && ext.every((h) => OFFICIAL.includes(h)), [...new Set(ext)].join(", "));
-record("report", "states that FraudSignal is not affiliated and cannot take reports", (await hasText("not affiliated")) && (await hasText("cannot take reports")));
 
 // Research Lab hub
 await open(BASE + "research.html");
 const labLinks = await ev("[...document.querySelectorAll('a.tile')].map(a => a.getAttribute('href'))");
-record("research", "Research Lab links to the four detailed areas", ["./corporate_risk_monitor.html", "./fraud_intelligence.html", "./alternative_data_research.html", "./methodology.html"].every((h) => labLinks.includes(h)), labLinks.join(", "));
+record("research", "Research Lab links to the four detailed areas", ["./corporate.html", "./fraud_intelligence.html", "./case-studies.html", "./methods.html"].every((h) => labLinks.includes(h)), labLinks.join(", "));
 
 // Methods: progressive disclosure; a link to a section opens it
-await open(BASE + "methodology.html");
+await open(BASE + "methods.html");
 const closed = await ev("[...document.querySelectorAll('details.fold')].filter(d => !d.open).length");
-await open(BASE + "methodology.html#indicators");
-record("methodology", "sections start closed; a link to a section opens it", closed >= 5 && (await ev("document.getElementById('indicators').open")), `${closed} closed`);
+await open(BASE + "methods.html#indicators");
+record("methods", "sections start closed; a link to a section opens it", closed >= 5 && (await ev("document.getElementById('indicators').open")), `${closed} closed`);
 
 // Corporate monitor: company selector, heat map, flagged months
-await open(BASE + "corporate_risk_monitor.html");
-record("corporate_risk_monitor", "scorecard lists every monitored company", (await ev("document.querySelectorAll('#scorecard table.data tbody button.link').length")) === PRE.compare.compare.length);
+await open(BASE + "corporate.html");
+record("corporate", "scorecard lists every monitored company", (await ev("document.querySelectorAll('#scorecard table.data tbody button.link').length")) === PRE.compare.compare.length);
 await setSelect("#f-issuer", "XYZ"); await settle();
 const glance = await figs();
 const xyzRow = await ev("[...document.querySelectorAll('#scorecard tbody tr')].find(tr => tr.innerText.includes('(XYZ)')).querySelectorAll('td')[1].innerText");
-record("corporate_risk_monitor", "company key figures match the all-company table (Block, latest month)", glance[0] === xyzRow, `${glance[0]} vs ${xyzRow}`);
-record("corporate_risk_monitor", "company selection is kept in the URL", /ISSUER/.test(decodeURIComponent(await ev("location.search"))) && /XYZ/.test(decodeURIComponent(await ev("location.search"))));
+record("corporate", "company key figures match the all-company table (Block, latest month)", glance[0] === xyzRow, `${glance[0]} vs ${xyzRow}`);
+record("corporate", "company selection is kept in the URL", /ISSUER/.test(decodeURIComponent(await ev("location.search"))) && /XYZ/.test(decodeURIComponent(await ev("location.search"))));
 const det0 = await ev("document.querySelector('#indicators').open");
 await click("#indicators > summary"); await sleep(200);
-record("corporate_risk_monitor", "methodology is in expandable sections (closed, opens on click)", det0 === false && (await ev("document.querySelector('#indicators').open")) === true);
-record("corporate_risk_monitor", "company selector switches the detail (Block)", await hasText("Block"), (await ev("document.querySelector('#company h2').textContent")));
-record("corporate_risk_monitor", "flagged months table present", await hasText("Flagged months"));
-record("corporate_risk_monitor", "enforcement actions for the company listed", await hasText("Cash App customer service"));
+record("corporate", "methodology is in expandable sections (closed, opens on click)", det0 === false && (await ev("document.querySelector('#indicators').open")) === true);
+record("corporate", "company selector switches the detail (Block)", await hasText("Block"), (await ev("document.querySelector('#company h2').textContent")));
+record("corporate", "flagged months table present", await hasText("Flagged months"));
+record("corporate", "enforcement actions for the company listed", await hasText("Cash App customer service"));
 const cells = await ev("document.querySelectorAll('#grid svg rect').length");
-record("corporate_risk_monitor", "24-month grid drawn", cells >= 14 * 24, `${cells} cells`);
+record("corporate", "24-month grid drawn", cells >= 14 * 24, `${cells} cells`);
 await setSelect("#f-issuer", "COF"); await settle();
-record("corporate_risk_monitor", "Capital One shows the series-break note", await hasText("Change in how complaints are recorded"));
+record("corporate", "Capital One shows the series-break note", await hasText("Change in how complaints are recorded"));
 await ev("document.getElementById('company').scrollIntoView()"); await sleep(400);
-await shot("corporate_risk_monitor_cof.png", false);
+await shot("corporate_cof.png", false);
 
 // Research: event selector
-await open(BASE + "alternative_data_research.html");
+await open(BASE + "case-studies.html");
 const nAct = await ev("document.querySelectorAll('#actions table.data tbody tr').length");
-record("alternative_data_research", "12 enforcement actions listed", nAct === 12, `${nAct} rows`);
+record("case-studies", "12 enforcement actions listed", nAct === 12, `${nAct} rows`);
 const evSet = await setSelect("#ev", "block-inc"); await settle();
 const evTitle = await ev("(document.querySelector('#windows figure h3, #windows .chart-title') || {}).textContent || ''");
-record("alternative_data_research", "event selector switches the chart", await hasText("around the action of 16 January 2025"), `${evSet}; ${evTitle}`);
+record("case-studies", "event selector switches the chart", await hasText("around the action of 16 January 2025"), `${evSet}; ${evTitle}`);
 const isPrivate = await ev("!!window.__FS_MARKET__");
 const pn = await ev("[...document.querySelectorAll('nav.pagenav a')].map(a => a.getAttribute('href'))");
 const allTargets = await ev("[...document.querySelectorAll('nav.pagenav a')].every(a => !!document.querySelector(a.getAttribute('href')))");
 await click('nav.pagenav a[href="#market"]'); await sleep(600);
 const mTop = await ev("Math.round(document.getElementById('market').getBoundingClientRect().top)");
-record("alternative_data_research", "on-page navigation links to every section, incl. stock returns, and lands below the sticky header", pn.includes("#market") && allTargets && mTop >= 0 && mTop < 160, `${pn.length} links; #market top at ${mTop}px`);
-record("alternative_data_research", "key finding 04 links to the stock-return section", await ev("!!document.querySelector('.findings a[href=\"#market\"]')"));
-record("alternative_data_research", "wording: 'specified in advance', no claim of formal pre-registration", (await hasText("specified in advance")) && !(await ev("/pre-?regist/i.test(document.body.innerText)")));
+record("case-studies", "on-page navigation links to every section, incl. stock returns, and lands below the sticky header", pn.includes("#market") && allTargets && mTop >= 0 && mTop < 160, `${pn.length} links; #market top at ${mTop}px`);
+record("case-studies", "key finding 04 links to the stock-return section", await ev("!!document.querySelector('.findings a[href=\"#market\"]')"));
+record("case-studies", "wording: 'specified in advance', no claim of formal pre-registration", (await hasText("specified in advance")) && !(await ev("/pre-?regist/i.test(document.body.innerText)")));
 if (!isPrivate) {
-  record("alternative_data_research", "public build: no market results; publication status explained", (await hasText("publication pending licence review")) && (await ev("!document.getElementById('market-results')")));
+  record("case-studies", "public build: no market results; publication status explained", (await hasText("publication pending licence review")) && (await ev("!document.getElementById('market-results')")));
 } else {
-  record("alternative_data_research", "private build: results section labelled as a private preview", (await hasText("Private preview: results derived from licensed FactSet data")) && (await ev("!!document.querySelector('meta[name=robots][content*=noindex]')")));
+  record("case-studies", "private build: results section labelled as a private preview", (await hasText("Private preview: results derived from licensed FactSet data")) && (await ev("!!document.querySelector('meta[name=robots][content*=noindex]')")));
   const nPlots = await ev("document.querySelectorAll('#market-results .plot svg circle').length");
-  record("alternative_data_research", "private build: interval charts drawn (primary + 7 robustness, and 3 group estimates)", nPlots === 11, `${nPlots} points`);
+  record("case-studies", "private build: interval charts drawn (primary + 7 robustness, and 3 group estimates)", nPlots === 11, `${nPlots} points`);
   const fig = await ev("[...document.querySelectorAll('#market-results .figure .value')].map(e => e.textContent.trim())");
   const R = await ev("window.__FS_MARKET__.primary");
-  record("alternative_data_research", "private build: headline figures match results.json", fig[1] === R.n_obs.toLocaleString("en-US") && fig[0].replace("−", "-") === (R.estimate > 0 ? "+" : "") + R.estimate.toFixed(3), `${fig.slice(0, 2).join(" / ")} vs ${R.estimate.toFixed(3)} / ${R.n_obs}`);
-  record("alternative_data_research", "private build: introduction reports the completed test", await ev("/reports the stock-return test specified in advance/.test(document.querySelector('.standfirst').textContent)"));
-  record("alternative_data_research", "private build: explains no detectable association vs proof of no relationship", await hasText("is not proof that there is no relationship"));
-  record("alternative_data_research", "private build: no individual returns in the page data", await ev("!JSON.stringify(window.__FS_MARKET__).match(/total_return|excess_kf|returns_monthly/)"));
+  record("case-studies", "private build: headline figures match results.json", fig[1] === R.n_obs.toLocaleString("en-US") && fig[0].replace("−", "-") === (R.estimate > 0 ? "+" : "") + R.estimate.toFixed(3), `${fig.slice(0, 2).join(" / ")} vs ${R.estimate.toFixed(3)} / ${R.n_obs}`);
+  record("case-studies", "private build: introduction reports the completed test", await ev("/reports the stock-return test specified in advance/.test(document.querySelector('.standfirst').textContent)"));
+  record("case-studies", "private build: explains no detectable association vs proof of no relationship", await hasText("is not proof that there is no relationship"));
+  record("case-studies", "private build: no individual returns in the page data", await ev("!JSON.stringify(window.__FS_MARKET__).match(/total_return|excess_kf|returns_monthly/)"));
 }
+
+// ---------------------------------------------------------------- reduced motion and the mobile menu
+await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+await open(BASE + "?lang=en");
+const rm = await ev(`(() => { const r = [...document.querySelectorAll('[data-lang-block=en] .reveal')]; const p = document.querySelector('[data-lang-block=en] [data-thread] path');
+  return { hidden: r.filter(e => getComputedStyle(e).opacity !== '1').length, n: r.length, off: p ? parseFloat(getComputedStyle(p).strokeDashoffset) || 0 : -1, tr: getComputedStyle(r[0]).transitionDuration }; })()`);
+record("motion", "reduced motion: every section visible at once, thread drawn in full, no transitions", rm.hidden === 0 && rm.n > 5 && rm.off === 0 && /^0s/.test(rm.tr), JSON.stringify(rm));
+await send("Emulation.setEmulatedMedia", { features: [] });
+await viewport(390, 844, true);
+await open(BASE + "scams.html");
+const mm0 = await ev("getComputedStyle(document.querySelector('nav.areas')).display");
+await click(".nav-toggle > summary"); await sleep(250);
+const mm1 = await ev("(() => { const n = document.querySelector('nav.areas'); return { d: getComputedStyle(n).display, h: Math.round(n.getBoundingClientRect().height) }; })()");
+record("navigation", "mobile: menu hidden until 'Menu' is pressed, then lists the three areas", mm0 === "none" && mm1.d === "flex" && mm1.h > 150, `${mm0} → ${JSON.stringify(mm1)}`);
+await click("nav.areas .menu > summary"); await sleep(200);
+await shot("scams_mobile_menu.png", false);
+await viewport(1440, 900, false);
 
 // ---------------------------------------------------------------- reliability: cold cache, CDN blocked, engine unavailable
 await send("Network.clearBrowserCache");
