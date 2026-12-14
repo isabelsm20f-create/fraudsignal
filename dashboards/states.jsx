@@ -185,7 +185,7 @@ export default function Dashboard() {
       slug="states"
       meta="states"
       head={
-        <RadarHead kicker={t("states.kicker")} title={t("states.title")} standfirst={t("states.standfirst")} image="fs-geo-globe-us" lang={lang}>
+        <RadarHead kicker={t("states.kicker")} title={t("states.title")} standfirst={t("states.standfirst")} lang={lang}>
           <p className="answer" aria-live="polite" style={{ marginTop: 24 }} dangerouslySetInnerHTML={{ __html: answer }} />
         </RadarHead>
       }

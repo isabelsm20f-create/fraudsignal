@@ -92,7 +92,7 @@ export default function Dashboard() {
       slug="scams"
       meta="scams"
       head={
-        <RadarHead kicker={t("scams.kicker")} title={t("scams.title")} image="fs-radar-trap" lang={lang}>
+        <RadarHead kicker={t("scams.kicker")} title={t("scams.title")} lang={lang}>
           <p className="answer" aria-live="polite" dangerouslySetInnerHTML={{ __html: answer }} />
           <p className="answer-note">{rule.crime_types_additive ? t("scams.additiveNote") : t("scams.overlapNote", { year })} {t("scams.unitNote2023")}</p>
         </RadarHead>

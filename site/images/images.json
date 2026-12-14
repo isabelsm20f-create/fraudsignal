@@ -1,5 +1,5 @@
 {
-  "_about": "Original conceptual images (created with generative AI and art-directed by Isabel Sanz Möller). Masters are in site/images/src/ (high-quality JPEG copies of the originals, renamed); site/images.py makes responsive WebP + JPEG/PNG versions in docs/img/ and build/images.json. focus = the point [x, y] (0-1) kept in every crop and used as the CSS object-position. thread = where a photographed red thread leaves the frame, so the page's drawn thread can continue it.",
+  "_about": "Original conceptual images (created with generative AI and art-directed by Isabel Sanz Möller). Masters are in site/images/src/ (high-quality JPEG copies of the originals, renamed); site/images.py makes responsive WebP + JPEG/PNG versions in docs/img/ and build/images.json. focus = the point [x, y] (0-1) kept in every crop and used as the CSS object-position. thread = where a photographed red thread leaves the frame, so the page's drawn thread can continue it. In use (2026-12-14, simplified): fs-hero-thread (Home hero), fs-help-hands (Home help band), fs-research-lens (Research Lab head), each once. fs-radar-trap and fs-geo-globe-us are kept as entries but not placed on any page; with no master in src/ they produce no files.",
   "widths": [
     640,
     1280,

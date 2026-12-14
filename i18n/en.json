@@ -199,7 +199,8 @@
     "helpKicker": "If it happened to you",
     "helpTitle": "No one should face a scam *alone*.",
     "helpText": "Reporting to the official agencies is free, and the FTC publishes consumer information in Spanish. Our guide sets out what to do first and where to report.",
-    "helpLink": "Read the guide"
+    "helpLink": "Read the guide",
+    "stateCount": "{n} places to look up: the states, the District of Columbia and the U.S. territories in the data"
   },
   "scams": {
     "metaTitle": "Which scams are people reporting? · FraudSignal",

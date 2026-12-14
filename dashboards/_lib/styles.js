@@ -327,15 +327,15 @@ details.more.fold > .body { padding: 0 0 28px; }
 .img-slot .ph-label { position: absolute; left: 14px; bottom: 12px; font: 600 11px/1.3 ui-monospace, Menlo, monospace; letter-spacing: .04em; color: ${C.muted}; }
 .img-slot.drift img { transform: translateY(var(--drift, 0px)) scale(1.06); will-change: transform; }
 /* Editorial integration (Phase 9 images). The photographs share the site's warm light, so instead of framed boxes
-   they dissolve into the ivory page through soft masks on the edges that meet text; the red thread drawn on scroll
-   picks up where the photographed thread leaves the frame. Masks: --fade-l / --fade-b / --fade-t (0 = none). */
+   they dissolve into the ivory page through soft masks; the red thread stays inside the photographs. No text is
+   set over a photograph. Masks: --fade-l / --fade-r / --fade-t / --fade-b (0 = none). */
 .img-slot.bleed { background: transparent; --fade-l: 0%; --fade-r: 0%; --fade-t: 0%; --fade-b: 0%;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%), linear-gradient(to bottom, transparent 0, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%), linear-gradient(to bottom, transparent 0, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent 100%);
   mask-composite: intersect; }
 .img-slot.bleed.is-placeholder { -webkit-mask-image: none; mask-image: none; background: #EFEBE1; }
-/* reveal: the photograph opens like a curtain from the thread side, once, as it scrolls into view */
+/* reveal: the photograph opens like a curtain, once, as it scrolls into view */
 html.js .reveal .img-slot.bleed:not(.is-placeholder) img, html.js .img-slot.bleed.reveal-self img { clip-path: inset(0 0 0 14%); opacity: .0; transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1), opacity .9s ease; }
 html.js .reveal.in .img-slot.bleed img, html.js .img-slot.bleed.reveal-self.in img { clip-path: inset(0 0 0 0); opacity: 1; }
 .img-credit { font-size: 12px; color: ${C.muted}; letter-spacing: .02em; }
@@ -345,9 +345,6 @@ html[data-lang="es"] [data-lang-block="en"], html:not([data-lang="es"]) [data-la
 
 /* ---------------------------------------------------------------- home */
 .home main { position: relative; overflow-x: clip; }
-.thread { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; z-index: 0; overflow: visible; }
-.thread path { fill: none; stroke: ${C.brick}; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.home main > *:not(.thread) { position: relative; z-index: 1; }
 .hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); min-height: min(86vh, 860px); align-items: stretch; }
 .hero-text { display: flex; flex-direction: column; justify-content: center; padding: 64px 56px 80px max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); }
 .hero h1 { font-size: clamp(42px, 4.6vw, 74px); line-height: 1.0; letter-spacing: -0.026em; margin: 0 0 30px; }
@@ -356,7 +353,7 @@ html[data-lang="es"] [data-lang-block="en"], html:not([data-lang="es"]) [data-la
 .hero .standfirst { max-width: 540px; }
 .hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 38px; }
 .hero .img-slot { min-height: 520px; }
-.hero .img-slot.bleed { --fade-l: 26%; --fade-b: 9%; margin-left: -6vw; }
+.hero .img-slot.bleed { --fade-l: 22%; --fade-b: 9%; }
 html.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
 html.js .reveal.in { opacity: 1; transform: none; }
 @media (max-width: 960px) {
@@ -385,7 +382,6 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .facts .note2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; font-size: 13.5px; color: ${C.muted}; margin: 0; }
 @media (max-width: 760px) { .facts li { grid-template-columns: 34px minmax(0, 1fr); } .facts .body { grid-column: 2; margin-top: 12px; } }
 .areas-home { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 64px; }
-.area-main .img-slot { aspect-ratio: 16 / 10; margin-bottom: 28px; }
 .area h3 { font-family: ${FONT_SERIF}; font-weight: 400; font-size: clamp(30px, 2.8vw, 40px); line-height: 1.08; letter-spacing: -0.012em; margin: 0 0 10px; }
 .area p { font-size: 17px; color: ${C.inkSoft}; max-width: 560px; }
 .qlist { list-style: none; margin: 18px 0 0; padding: 0; }
@@ -396,31 +392,48 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .qlist a:hover::after { transform: translateX(4px); }
 .area-side { display: grid; gap: 56px; align-content: start; }
 .area-side .area { border-top: 2px solid ${C.ink}; padding-top: 24px; }
-.area-side .img-slot { aspect-ratio: 16 / 9; margin: 4px 0 20px; }
-.area-main .img-slot.bleed, .area-side .img-slot.bleed { --fade-b: 18%; --fade-r: 4%; --fade-l: 4%; --fade-t: 4%; }
-.area-main .img-slot.bleed + .kicker, .area-side .img-slot.bleed + .kicker { margin-top: -34px; position: relative; }
-/* "If it happened to you": the photograph of two hands sharing one thread, text set into the pale wall between them */
+/* Areas without photographs: variety from the palette. Fraud Radar is the dark, high-contrast panel (ink, ivory
+   text); the two analytical areas sit on pale tints of the dusty blue and sage, each with its own rule colour. */
+.area { transition: transform .35s ease, box-shadow .35s ease; }
+.area-main { background: ${C.ink}; color: ${C.bg}; padding: clamp(28px, 4vw, 52px); align-self: start; }
+.area-main .kicker { color: ${C.pastel.rose}; }
+.area-main h3 { color: ${C.bg}; font-size: clamp(32px, 3.2vw, 46px); max-width: 15ch; }
+.area-main .qlist { margin-top: 30px; }
+.area-main .qlist li { border-top-color: rgba(245, 242, 234, .22); }
+.area-main .qlist li:last-child { border-bottom-color: rgba(245, 242, 234, .22); }
+.area-main .qlist a { color: ${C.bg}; }
+.area-main .qlist a::after { color: ${C.pastel.rose}; }
+.area-main .qlist a:hover { color: #fff; }
+.area-main :focus-visible { outline-color: ${C.bg}; }
+.area-side .area.area-corp { background: ${C.tint.blue}; border-top-color: ${C.blue}; padding: 26px 28px 22px; }
+.area-side .area.area-lab { background: ${C.tint.sage}; border-top-color: ${C.green}; padding: 26px 28px 22px; }
+@media (hover: hover) { .area:hover, html.js .area.reveal.in:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -26px rgba(38,53,67,.55); } }
+/* "If it happened to you": the photograph of two hands sharing one thread; the text sits below it */
 .help-band { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
 .help-band .img-slot.bleed { aspect-ratio: 16 / 7; --fade-t: 14%; --fade-b: 30%; --fade-l: 14%; --fade-r: 12%; }
-.help-band .copy { max-width: 620px; margin: -3% auto 0; text-align: center; position: relative; }
+.help-band .copy { max-width: 620px; margin: 8px auto 0; text-align: center; position: relative; }
 .help-band h2 { font-size: clamp(30px, 3.4vw, 50px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 16px; }
 .help-band h2 em { color: ${C.brick}; }
 .help-band p { color: ${C.inkSoft}; }
 .help-band .actions { display: flex; justify-content: center; gap: 14px 24px; flex-wrap: wrap; margin-top: 22px; }
 @media (max-width: 960px) {
   .help-band .img-slot.bleed { aspect-ratio: 4 / 3; --fade-l: 0%; --fade-r: 0%; --pos: 50% 55%; }
-  .help-band .copy { margin-top: -2%; text-align: left; }
+  .help-band .copy { margin-top: 4px; text-align: left; }
   .help-band .actions { justify-content: flex-start; }
 }
 @media (max-width: 960px) { .areas-home { grid-template-columns: minmax(0, 1fr); gap: 64px; } }
 .state-band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; }
-.state-band .img-slot { aspect-ratio: 1 / 1; max-width: 500px; width: 100%; }
+/* the number of places in the data, set large in place of a picture */
+.state-count { border-top: 2px solid ${C.brick}; padding-top: 18px; max-width: 460px; }
+.state-count .n { font-family: ${FONT_SERIF}; font-size: clamp(96px, 13vw, 184px); line-height: .9; letter-spacing: -0.04em; color: ${C.brick}; margin: 0 0 14px; font-variant-numeric: lining-nums; }
+.state-count .l { font-family: ${FONT_SERIF}; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.25; margin: 0 0 14px; color: ${C.ink}; }
+.state-count .c { font-size: 13px; color: ${C.muted}; margin: 0; }
 .state-band figcaption { font-size: 13px; color: ${C.muted}; margin-top: 12px; max-width: 460px; }
 .state-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 28px; }
 .state-form label { display: block; width: 100%; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: ${C.inkSoft}; }
 .state-form select { font: inherit; font-size: 17px; color: ${C.ink}; background-color: ${C.paper}; border: 1px solid #B8B0A0; border-radius: 1px; padding: 11px 40px 11px 14px; min-width: 260px; appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23263543' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
-@media (max-width: 960px) { .state-band { grid-template-columns: minmax(0, 1fr); gap: 28px; } .state-band .img-slot { max-width: 340px; } }
+@media (max-width: 960px) { .state-band { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 @media (max-width: 520px) { .state-form select { min-width: 0; width: 100%; } }
 
 /* data status (shared: home and methods) */
@@ -633,5 +646,5 @@ table.data td .few { color: ${C.muted}; font-size: 13px; }
   .img-slot.drift img { transform: none !important; }
   html.js .img-slot.bleed img { clip-path: none !important; opacity: 1 !important; }
 }
-@media print { .filters, .areas, .bar-end, .chart-foot button, .status, .thread, .nav-toggle { display: none !important; } .site-header { position: static; } .site-footer { background: none; color: ${C.ink}; } }
+@media print { .filters, .areas, .bar-end, .chart-foot button, .status, .nav-toggle { display: none !important; } .site-header { position: static; } .site-footer { background: none; color: ${C.ink}; } }
 `;

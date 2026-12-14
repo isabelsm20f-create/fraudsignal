@@ -200,7 +200,8 @@
     "helpKicker": "Si le ha pasado a usted",
     "helpTitle": "Nadie debería enfrentarse *a solas* a una estafa.",
     "helpText": "Denunciar ante las agencias oficiales es gratuito, y la FTC publica información para consumidores en español. Nuestra guía explica qué hacer primero y dónde denunciar.",
-    "helpLink": "Leer la guía"
+    "helpLink": "Leer la guía",
+    "stateCount": "{n} lugares para consultar: los estados, el Distrito de Columbia y los territorios de EE. UU. incluidos en los datos"
   },
   "scams": {
     "metaTitle": "¿Qué estafas se están denunciando? · FraudSignal",

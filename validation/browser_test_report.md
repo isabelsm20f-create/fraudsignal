@@ -2,11 +2,11 @@
 
 Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · desktop 1440×900 and mobile 390×844
 
-**392 checks: 392 pass, 0 fail.**
+**451 checks: 451 pass, 0 fail.**
 
 | | Page | Check | Detail |
 |---|---|---|---|
-| ✅ | index | desktop: loads and all queries finish | 2114 ms |
+| ✅ | index | desktop: loads and all queries finish | 2040 ms |
 | ✅ | index | desktop: no console errors |  |
 | ✅ | index | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | index | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -23,7 +23,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | index | footer attribution |  |
-| ✅ | scams | desktop: loads and all queries finish | 2714 ms |
+| ✅ | scams | desktop: loads and all queries finish | 2080 ms |
 | ✅ | scams | desktop: no console errors |  |
 | ✅ | scams | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | scams | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -40,7 +40,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | scams | footer attribution |  |
-| ✅ | states | desktop: loads and all queries finish | 2027 ms |
+| ✅ | states | desktop: loads and all queries finish | 2042 ms |
 | ✅ | states | desktop: no console errors |  |
 | ✅ | states | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | states | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -57,7 +57,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | states | footer attribution |  |
-| ✅ | warnings | desktop: loads and all queries finish | 2025 ms |
+| ✅ | warnings | desktop: loads and all queries finish | 2026 ms |
 | ✅ | warnings | desktop: no console errors |  |
 | ✅ | warnings | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -74,7 +74,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | warnings | footer attribution |  |
-| ✅ | help | desktop: loads and all queries finish | 2051 ms |
+| ✅ | help | desktop: loads and all queries finish | 2043 ms |
 | ✅ | help | desktop: no console errors |  |
 | ✅ | help | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | help | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -91,7 +91,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | help | footer attribution |  |
-| ✅ | corporate | desktop: loads and all queries finish | 4641 ms |
+| ✅ | corporate | desktop: loads and all queries finish | 4587 ms |
 | ✅ | corporate | desktop: no console errors |  |
 | ✅ | corporate | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -108,7 +108,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | corporate | footer attribution |  |
-| ✅ | compare | desktop: loads and all queries finish | 2088 ms |
+| ✅ | compare | desktop: loads and all queries finish | 2033 ms |
 | ✅ | compare | desktop: no console errors |  |
 | ✅ | compare | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | compare | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -125,7 +125,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | compare | footer attribution |  |
-| ✅ | trends | desktop: loads and all queries finish | 2026 ms |
+| ✅ | trends | desktop: loads and all queries finish | 2038 ms |
 | ✅ | trends | desktop: no console errors |  |
 | ✅ | trends | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | trends | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -158,7 +158,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | research | footer attribution |  |
-| ✅ | fraud_intelligence | desktop: loads and all queries finish | 3673 ms |
+| ✅ | fraud_intelligence | desktop: loads and all queries finish | 3832 ms |
 | ✅ | fraud_intelligence | desktop: no console errors |  |
 | ✅ | fraud_intelligence | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | fraud_intelligence | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -175,7 +175,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | fraud_intelligence | footer attribution |  |
-| ✅ | case-studies | desktop: loads and all queries finish | 2035 ms |
+| ✅ | case-studies | desktop: loads and all queries finish | 2030 ms |
 | ✅ | case-studies | desktop: no console errors |  |
 | ✅ | case-studies | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -192,7 +192,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | case-studies | footer attribution |  |
-| ✅ | methods | desktop: loads and all queries finish | 2058 ms |
+| ✅ | methods | desktop: loads and all queries finish | 2030 ms |
 | ✅ | methods | desktop: no console errors |  |
 | ✅ | methods | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | methods | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -210,7 +210,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | methods | footer attribution |  |
-| ✅ | index | mobile: loads and all queries finish | 2023 ms |
+| ✅ | index | mobile: loads and all queries finish | 2029 ms |
 | ✅ | index | mobile: no console errors |  |
 | ✅ | index | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | index | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -218,7 +218,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | index | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | index | mobile: static page without the Malloy runtime |  |
 | ✅ | index | mobile: no chart errors on page |  |
-| ✅ | scams | mobile: loads and all queries finish | 2048 ms |
+| ✅ | scams | mobile: loads and all queries finish | 2032 ms |
 | ✅ | scams | mobile: no console errors |  |
 | ✅ | scams | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | scams | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -226,7 +226,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | scams | mobile: data status banner not shown | ok |
 | ✅ | scams | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | scams | mobile: no chart errors on page |  |
-| ✅ | states | mobile: loads and all queries finish | 2022 ms |
+| ✅ | states | mobile: loads and all queries finish | 2030 ms |
 | ✅ | states | mobile: no console errors |  |
 | ✅ | states | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | states | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -234,7 +234,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | states | mobile: data status banner not shown | ok |
 | ✅ | states | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | states | mobile: no chart errors on page |  |
-| ✅ | warnings | mobile: loads and all queries finish | 2022 ms |
+| ✅ | warnings | mobile: loads and all queries finish | 2027 ms |
 | ✅ | warnings | mobile: no console errors |  |
 | ✅ | warnings | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -242,7 +242,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | warnings | mobile: data status banner not shown | ok |
 | ✅ | warnings | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | warnings | mobile: no chart errors on page |  |
-| ✅ | help | mobile: loads and all queries finish | 2020 ms |
+| ✅ | help | mobile: loads and all queries finish | 2028 ms |
 | ✅ | help | mobile: no console errors |  |
 | ✅ | help | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | help | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -250,14 +250,14 @@ Reports and complaints are what people told an agenc |
 | ✅ | help | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | help | mobile: static page without the Malloy runtime |  |
 | ✅ | help | mobile: no chart errors on page |  |
-| ✅ | corporate | mobile: loads and all queries finish | 4044 ms |
+| ✅ | corporate | mobile: loads and all queries finish | 4787 ms |
 | ✅ | corporate | mobile: no console errors |  |
 | ✅ | corporate | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | corporate | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
 | ✅ | corporate | mobile: data status banner not shown | ok |
 | ✅ | corporate | mobile: no chart errors on page |  |
-| ✅ | compare | mobile: loads and all queries finish | 2027 ms |
+| ✅ | compare | mobile: loads and all queries finish | 2078 ms |
 | ✅ | compare | mobile: no console errors |  |
 | ✅ | compare | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | compare | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -265,7 +265,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | compare | mobile: data status banner not shown | ok |
 | ✅ | compare | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | compare | mobile: no chart errors on page |  |
-| ✅ | trends | mobile: loads and all queries finish | 2030 ms |
+| ✅ | trends | mobile: loads and all queries finish | 2037 ms |
 | ✅ | trends | mobile: no console errors |  |
 | ✅ | trends | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | trends | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -273,28 +273,28 @@ Reports and complaints are what people told an agenc |
 | ✅ | trends | mobile: data status banner not shown | ok |
 | ✅ | trends | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | mobile: no chart errors on page |  |
-| ✅ | research | mobile: loads and all queries finish | 2023 ms |
+| ✅ | research | mobile: loads and all queries finish | 2026 ms |
 | ✅ | research | mobile: no console errors |  |
 | ✅ | research | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | research | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | research | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
 | ✅ | research | mobile: data status banner not shown | ok |
 | ✅ | research | mobile: no chart errors on page |  |
-| ✅ | fraud_intelligence | mobile: loads and all queries finish | 3535 ms |
+| ✅ | fraud_intelligence | mobile: loads and all queries finish | 3827 ms |
 | ✅ | fraud_intelligence | mobile: no console errors |  |
 | ✅ | fraud_intelligence | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | fraud_intelligence | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | fraud_intelligence | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
 | ✅ | fraud_intelligence | mobile: data status banner not shown | ok |
 | ✅ | fraud_intelligence | mobile: no chart errors on page |  |
-| ✅ | case-studies | mobile: loads and all queries finish | 2030 ms |
+| ✅ | case-studies | mobile: loads and all queries finish | 2040 ms |
 | ✅ | case-studies | mobile: no console errors |  |
 | ✅ | case-studies | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | case-studies | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
 | ✅ | case-studies | mobile: data status banner not shown | ok |
 | ✅ | case-studies | mobile: no chart errors on page |  |
-| ✅ | methods | mobile: loads and all queries finish | 2030 ms |
+| ✅ | methods | mobile: loads and all queries finish | 2031 ms |
 | ✅ | methods | mobile: no console errors |  |
 | ✅ | methods | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | methods | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -335,13 +335,72 @@ Reports and complaints are what people told an agenc |
 | ✅ | i18n | no English-only notice is left (every page is translated) |  |
 | ✅ | i18n | warnings in Spanish mode are marked 'En inglés' |  |
 | ✅ | i18n | ?lang=en switches back and is saved |  |
-| ✅ | images | home: the four photographs load (no placeholder), each with alt text | ["fs-hero-thread","fs-radar-trap","fs-research-lens","fs-help-hands"] |
+| ✅ | images | home: exactly two photographs (hero, help band), loaded, with alt text | ["fs-hero-thread","fs-help-hands"] |
 | ✅ | images | home: photographs blend into the page (soft-edge mask, not a box) |  |
-| ✅ | images | home: the Earth image is still a placeholder (original not provided yet) |  |
-| ✅ | images | home: the drawn red thread starts on the photographed thread | {"x":1027.5166875,"fx":633.609375,"fw":806.390625} |
+| ✅ | images | home: no decorative thread running down the page, no placeholders |  |
 | ✅ | images | home in Spanish: alt text in Spanish |  |
-| ✅ | images | scams.html: fs-radar-trap in the page head, alt text in Spanish |  |
-| ✅ | images | research.html: fs-research-lens in the page head, alt text in Spanish |  |
+| ✅ | images | research.html: the lens photograph in the page head, alt text in Spanish |  |
+| ✅ | images | scams: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | states: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | warnings: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | help: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | corporate: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | compare: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | trends: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | fraud_intelligence: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | case-studies: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | methods: no photograph or placeholder (charts, maps and type lead) |  |
+| ✅ | images | no photograph is repeated across pages | {"fs-hero-thread":["index"],"fs-help-hands":["index"],"fs-research-lens":["research"]} |
+| ✅ | layout | index en at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html en at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html en at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html en at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html en at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index es at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html es at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html es at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html es at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html es at 390px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index en at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html en at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html en at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html en at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html en at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index es at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html es at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html es at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html es at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html es at 768px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index en at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html en at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html en at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html en at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html en at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index es at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html es at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html es at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html es at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html es at 1024px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index en at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html en at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html en at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html en at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html en at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index es at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html es at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html es at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html es at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html es at 1440px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index en at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html en at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html en at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html en at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html en at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | index es at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | research.html es at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | scams.html es at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | states.html es at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
+| ✅ | layout | help.html es at 1920px: no decorative element overlaps text, numbers, charts or controls |  |
 | ✅ | i18n-es | switching to Spanish on a Corporate page translates it in place (no reload) | Unusual fraud-complaint activity at 14 banks and payment companies → Actividad inusual de quejas por fraude en 14 bancos y empresas de pagos |
 | ✅ | i18n-es | index: Spanish remembered while navigating | es |
 | ✅ | i18n-es | index: no English left in Spanish |  |
@@ -454,7 +513,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | case-studies | key finding 04 links to the stock-return section |  |
 | ✅ | case-studies | wording: 'specified in advance', no claim of formal pre-registration |  |
 | ✅ | case-studies | public build: no market results; publication status explained |  |
-| ✅ | motion | reduced motion: every section visible at once, thread drawn in full, no transitions | {"hidden":0,"n":15,"off":0,"tr":"0s"} |
+| ✅ | motion | reduced motion: every section visible at once, no parallax, no transitions | {"hidden":0,"n":15,"still":true,"tr":"0s"} |
 | ✅ | navigation | mobile: menu hidden until 'Menu' is pressed, then lists the three areas | none → {"d":"flex","h":238} |
 | ✅ | reliability | cold cache with jsDelivr/unpkg blocked: a page that runs queries in the browser still loads every query |  |
 | ✅ | reliability | engine download fails: page shows an error message with a reload button | states seen: ok → slow → failed |

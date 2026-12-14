@@ -8,6 +8,8 @@ import { Header, Footer, ImageSlot, Glossary, DataStatus, AREAS } from "../../da
 /** d: { ic3: {year, losses, unit}, top: {year, label, loss}, alert: {date, title, url}, status, states: [{state,state_name}], companies } */
 export function Home({ lang, d, img, status }) {
   const f = makeFmt(lang);
+  // one entry per state code: two territories (VI, UM) are published under two names by different sources
+  const places = [...new Map(d.states.map((s) => [s.state, s])).values()];
   const radar = AREAS.find((a) => a.id === "radar");
   const T = (k, v) => t(k, v, lang);
   return (
@@ -15,7 +17,6 @@ export function Home({ lang, d, img, status }) {
       <a className="skip" href={`#main-${lang}`}>{T("common.skip")}</a>
       <Header slug="index" lang={lang} />
       <main id={`main-${lang}`} className="home-main">
-        <svg className="thread" aria-hidden="true" focusable="false" data-thread><path d="" /></svg>
 
         <section className="hero" aria-labelledby={`h1-${lang}`}>
           <div className="hero-text">
@@ -33,7 +34,7 @@ export function Home({ lang, d, img, status }) {
           <ImageSlot name="fs-hero-thread" lang={lang} manifest={img} className="bleed" eager sizes="(max-width: 960px) 100vw, 64vw" mobile="portrait" />
         </section>
 
-        <section className="band wrap" aria-labelledby={`facts-${lang}`} data-thread-stop>
+        <section className="band wrap" aria-labelledby={`facts-${lang}`}>
           <div className="band-head reveal">
             <h2 id={`facts-${lang}`}>{T("home.factsTitle")}</h2>
             <p>{T("glossary.verified.def")}</p>
@@ -71,14 +72,13 @@ export function Home({ lang, d, img, status }) {
           </ol>
         </section>
 
-        <section className="band tight wrap" aria-labelledby={`areas-${lang}`} data-thread-stop>
+        <section className="band tight wrap" aria-labelledby={`areas-${lang}`}>
           <div className="band-head reveal">
             <h2 id={`areas-${lang}`}>{T("home.areasTitle")}</h2>
             <p>{T("home.radarText")}</p>
           </div>
           <div className="areas-home">
             <div className="area area-main reveal">
-              <ImageSlot name="fs-radar-trap" lang={lang} manifest={img} className="bleed" sizes="(max-width: 960px) 100vw, 56vw" />
               <p className="kicker">{T("home.radarTitle")}</p>
               <h3>{T("nav.radar.lede")}</h3>
               <ul className="qlist">
@@ -86,14 +86,13 @@ export function Home({ lang, d, img, status }) {
               </ul>
             </div>
             <div className="area-side">
-              <div className="area reveal">
+              <div className="area area-corp reveal">
                 <p className="kicker">{T("home.corporateTitle")}</p>
                 <h3>{T("nav.corporate.monitor")}</h3>
                 <p>{T("home.corporateText", { n: f.int(d.companies) })}</p>
                 <p><a className="btn text arrow" href="./corporate.html">{T("home.corporateLink")}</a></p>
               </div>
-              <div className="area reveal">
-                <ImageSlot name="fs-research-lens" lang={lang} manifest={img} className="bleed" sizes="(max-width: 960px) 100vw, 36vw" />
+              <div className="area area-lab reveal">
                 <p className="kicker">{T("home.researchTitle")}</p>
                 <h3>{T("nav.research.lede")}</h3>
                 <p>{T("home.researchText")}</p>
@@ -103,12 +102,13 @@ export function Home({ lang, d, img, status }) {
           </div>
         </section>
 
-        <section className="band wrap" aria-labelledby={`state-${lang}`} data-thread-stop>
+        <section className="band wrap" aria-labelledby={`state-${lang}`}>
           <div className="state-band">
-            <figure className="reveal" style={{ margin: 0 }}>
-              <ImageSlot name="fs-geo-globe-us" lang={lang} manifest={img} contain sizes="(max-width: 960px) 340px, 500px" />
-              <figcaption>{T("home.globeCaption")}</figcaption>
-            </figure>
+            <div className="state-count reveal">
+              <p className="n" aria-hidden="true">{f.int(places.length)}</p>
+              <p className="l">{T("home.stateCount", { n: f.int(places.length) })}</p>
+              <p className="c">{T("home.globeCaption")}</p>
+            </div>
             <div className="reveal">
               <p className="kicker">{T("home.radarTitle")}</p>
               <h2 id={`state-${lang}`} style={{ fontSize: "clamp(30px, 3.2vw, 46px)" }}>{T("home.stateTitle")}</h2>
@@ -117,7 +117,7 @@ export function Home({ lang, d, img, status }) {
                 <label htmlFor={`st-${lang}`}>{T("states.pick")}</label>
                 <select id={`st-${lang}`} name="~state" required defaultValue="">
                   <option value="" disabled>{T("states.pickPrompt")}</option>
-                  {d.states.map((s) => <option key={s.state} value={s.state}>{s.state_name}</option>)}
+                  {places.map((s) => <option key={s.state} value={s.state}>{s.state_name}</option>)}
                 </select>
                 <button type="submit" className="btn arrow">{T("home.stateGo")}</button>
               </form>
@@ -125,7 +125,7 @@ export function Home({ lang, d, img, status }) {
           </div>
         </section>
 
-        <section className="band wrap help-band" aria-labelledby={`helpb-${lang}`} data-thread-stop>
+        <section className="band wrap help-band" aria-labelledby={`helpb-${lang}`}>
           <div className="reveal">
             <ImageSlot name="fs-help-hands" lang={lang} manifest={img} className="bleed" sizes="(max-width: 1320px) 100vw, 1240px" />
           </div>
@@ -137,11 +137,11 @@ export function Home({ lang, d, img, status }) {
           </div>
         </section>
 
-        <section className="band tight wrap" data-thread-stop>
+        <section className="band tight wrap">
           <div className="reveal"><Glossary lang={lang} /></div>
         </section>
 
-        <section className="band tight wrap" aria-labelledby={`status-${lang}`} data-thread-stop id={lang === "en" ? "status" : "status-es"}>
+        <section className="band tight wrap" aria-labelledby={`status-${lang}`} id={lang === "en" ? "status" : "status-es"}>
           <div className="band-head reveal">
             <h2 id={`status-${lang}`}>{T("home.statusTitle")}</h2>
             <p>{T("status.intro")}</p>

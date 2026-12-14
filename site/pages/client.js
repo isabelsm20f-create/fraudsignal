@@ -1,9 +1,9 @@
 // Browser script for the static Home and Help pages (bundled by site/static.mjs; no React, no Malloy runtime).
 //  - language switch: both languages are in the page; <html data-lang> chooses which one shows
-//  - menus, fade-ins and the red thread (shared with the React pages: dashboards/_lib/behaviour.js)
+//  - menus, fade-ins, image reveals and parallax (shared with the React pages: dashboards/_lib/behaviour.js)
 //  - the latest FBI warning and the data status, refreshed from the live validated exports, so the home page
 //    does not go stale between full site rebuilds
-import { initShell, initReveal, initThread, initDrift } from "../../dashboards/_lib/behaviour.js";
+import { initShell, initReveal, initDrift } from "../../dashboards/_lib/behaviour.js";
 
 const KEY = "fs-lang";
 const html = document.documentElement;
@@ -20,7 +20,6 @@ function setLang(lang) {
   const title = document.querySelector(`meta[name="fs-title-${lang}"]`);
   if (title) document.title = title.content;
   document.querySelectorAll(`[data-lang-block="${lang}"] .reveal`).forEach((el) => el.classList.add("in"));
-  layoutThread();
 }
 
 const fmtDate = (iso, lang) => new Intl.DateTimeFormat(lang === "es" ? "es-US" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
@@ -84,13 +83,6 @@ async function liveStatus() {
   } catch { /* keep */ }
 }
 
-let thread = null;
-function layoutThread() {
-  const block = document.querySelector(`[data-lang-block="${html.dataset.lang || "en"}"]`);
-  const svg = block && block.querySelector("[data-thread]");
-  if (svg && svg !== thread) { thread = svg; initThread(svg); }
-}
-
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-set-lang]");
   if (b) { e.preventDefault(); setLang(b.dataset.setLang); }
@@ -98,9 +90,8 @@ document.addEventListener("click", (e) => {
 initShell();
 document.querySelectorAll("[data-set-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === (html.dataset.lang || "en"))));
 initReveal();
-layoutThread();
 // slow parallax on the photographs (none under reduced motion; placeholders stay still)
-document.querySelectorAll(".area .img-slot.bleed:not(.is-placeholder), .help-band .img-slot.bleed:not(.is-placeholder)").forEach((el) => initDrift(el, 18));
+document.querySelectorAll(".help-band .img-slot.bleed:not(.is-placeholder)").forEach((el) => initDrift(el, 18));
 liveAlert();
 liveStatus();
 

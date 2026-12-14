@@ -245,21 +245,55 @@ record("i18n", "warnings in Spanish mode are marked 'En inglés'", await ev("doc
 await open(BASE + "?lang=en");
 record("i18n", "?lang=en switches back and is saved", (await ev("document.documentElement.lang")) === "en" && (await ev("localStorage.getItem('fs-lang')")) === "en");
 
-// ---------------------------------------------------------------- photographs (Phase 9): real images, alt text, blended edges
+// ---------------------------------------------------------------- photographs (Phase 9, simplified 2026-12-14)
+// Three photographs, each used once: Home hero, Home help band, Research Lab head. Analytical pages carry none;
+// no long decorative thread; no decorative element may overlap text, numbers, charts or controls at any width.
 await open(BASE + "?lang=en");
+await ev("document.querySelector('[data-lang-block=en] .help-band').scrollIntoView()"); await sleep(1500);
 const imgs = await ev(`[...document.querySelectorAll('[data-lang-block=en] figure.img-slot')].map((f) => { const i = f.querySelector('img'); return { n: f.dataset.img, ok: !!i && i.complete && i.naturalWidth > 0, alt: i ? i.alt : '', mask: getComputedStyle(f).maskImage || getComputedStyle(f).webkitMaskImage || '' }; })`);
-const want = ["fs-hero-thread", "fs-radar-trap", "fs-research-lens", "fs-help-hands"];
-record("images", "home: the four photographs load (no placeholder), each with alt text", want.every((n) => imgs.some((i) => i.n === n && i.alt.length > 20)), JSON.stringify(imgs.map((i) => i.n)));
-record("images", "home: photographs blend into the page (soft-edge mask, not a box)", imgs.filter((i) => want.includes(i.n)).every((i) => /gradient/.test(i.mask)));
-record("images", "home: the Earth image is still a placeholder (original not provided yet)", await ev("!!document.querySelector('[data-lang-block=en] .is-placeholder[data-img=fs-geo-globe-us]')"));
-const exitPt = await ev(`(() => { const p = document.querySelector('[data-lang-block=en] [data-thread] path'); const d = p && p.getAttribute('d'); const f = document.querySelector('[data-lang-block=en] .hero figure').getBoundingClientRect(); const m = d && d.match(/^M ([\\d.]+) ([\\d.]+)/); return m ? { x: +m[1], fx: f.left, fw: f.width } : null; })()`);
-record("images", "home: the drawn red thread starts on the photographed thread", !!exitPt && exitPt.x > exitPt.fx + exitPt.fw * 0.3 && exitPt.x < exitPt.fx + exitPt.fw * 0.7, JSON.stringify(exitPt));
+record("images", "home: exactly two photographs (hero, help band), loaded, with alt text", imgs.length === 2 && imgs.map((i) => i.n).join() === "fs-hero-thread,fs-help-hands" && imgs.every((i) => i.ok && i.alt.length > 20), JSON.stringify(imgs.map((i) => i.n)));
+record("images", "home: photographs blend into the page (soft-edge mask, not a box)", imgs.every((i) => /gradient/.test(i.mask)));
+record("images", "home: no decorative thread running down the page, no placeholders", await ev("!document.querySelector('svg.thread, [data-thread]') && !document.querySelector('.is-placeholder')"));
 await open(BASE + "?lang=es");
 record("images", "home in Spanish: alt text in Spanish", await ev("(document.querySelector('[data-lang-block=es] [data-img=fs-hero-thread] img') || {}).alt.includes('tarjeta')"));
-for (const [pg, n] of [["scams.html", "fs-radar-trap"], ["research.html", "fs-research-lens"]]) {
-  await open(BASE + pg);
-  record("images", `${pg}: ${n} in the page head, alt text in Spanish`, await ev(`(() => { const i = document.querySelector('.page-head [data-img=${n}] img'); return !!i && i.naturalWidth > 0 && /[áéíóúñ]|una |un /.test(i.alt); })()`));
+await open(BASE + "research.html");
+record("images", "research.html: the lens photograph in the page head, alt text in Spanish", await ev(`(() => { const i = document.querySelector('.page-head [data-img=fs-research-lens] img'); return !!i && i.naturalWidth > 0 && /lupa/.test(i.alt); })()`));
+const used = {};
+for (const [name, path] of PAGES) {
+  await open(BASE + path);
+  const n = await ev("[...document.querySelectorAll('.img-slot')].filter((e) => e.getClientRects().length).map((e) => e.dataset.img)");
+  n.forEach((x) => { (used[x] = used[x] || []).push(name); });
+  if (!["index", "research"].includes(name)) record("images", `${name}: no photograph or placeholder (charts, maps and type lead)`, n.length === 0, n.join());
 }
+record("images", "no photograph is repeated across pages", Object.values(used).every((v) => v.length === 1), JSON.stringify(used));
+await open(BASE + "?lang=en");
+const OVERLAP = `(() => {
+  document.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
+  const deco = [...document.querySelectorAll('.img-slot, .is-placeholder, svg.thread')].filter((e) => e.getClientRects().length);
+  const content = [...document.querySelectorAll('h1,h2,h3,h4,p,li,a,button,select,input,label,td,th,dt,dd,figcaption,canvas,svg[role=img],.figure,.chart')]
+    // only what a reader can see: closed menus (opacity 0 / hidden) are not content on screen
+    .filter((e) => e.getClientRects().length && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+  const hits = [];
+  for (const d of deco) {
+    const r = d.getBoundingClientRect();
+    for (const c of content) {
+      if (d.contains(c) || c.contains(d)) continue;
+      const q = c.getBoundingClientRect();
+      const w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+      if (w > 2 && h > 2) hits.push((d.dataset.img || d.className.baseVal || 'deco') + ' × ' + c.tagName.toLowerCase() + ' "' + (c.textContent || '').trim().slice(0, 30) + '"');
+    }
+  }
+  return hits;
+})()`;
+for (const [w, h, mob] of [[390, 844, true], [768, 1024, true], [1024, 768, false], [1440, 900, false], [1920, 1080, false]]) {
+  await viewport(w, h, mob);
+  for (const lang of ["en", "es"]) for (const path of ["", "research.html", "scams.html", "states.html", "help.html"]) {
+    await open(BASE + path + `?lang=${lang}`); await sleep(1200);
+    const hits = await ev(OVERLAP);
+    record("layout", `${path || "index"} ${lang} at ${w}px: no decorative element overlaps text, numbers, charts or controls`, hits.length === 0, hits.slice(0, 4).join(" | "));
+  }
+}
+await viewport(1440, 900, false);
 await open(BASE + "?lang=en");
 
 // ---------------------------------------------------------------- full Spanish coverage (every page, including content
@@ -557,9 +591,9 @@ if (!isPrivate) {
 // ---------------------------------------------------------------- reduced motion and the mobile menu
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await open(BASE + "?lang=en");
-const rm = await ev(`(() => { const r = [...document.querySelectorAll('[data-lang-block=en] .reveal')]; const p = document.querySelector('[data-lang-block=en] [data-thread] path');
-  return { hidden: r.filter(e => getComputedStyle(e).opacity !== '1').length, n: r.length, off: p ? parseFloat(getComputedStyle(p).strokeDashoffset) || 0 : -1, tr: getComputedStyle(r[0]).transitionDuration }; })()`);
-record("motion", "reduced motion: every section visible at once, thread drawn in full, no transitions", rm.hidden === 0 && rm.n > 5 && rm.off === 0 && /^0s/.test(rm.tr), JSON.stringify(rm));
+const rm = await ev(`(() => { const r = [...document.querySelectorAll('[data-lang-block=en] .reveal')]; const im = document.querySelector('[data-lang-block=en] .help-band .img-slot');
+  return { hidden: r.filter(e => getComputedStyle(e).opacity !== '1').length, n: r.length, still: im ? getComputedStyle(im.querySelector('img')).transform === 'none' && !im.classList.contains('drift') : false, tr: getComputedStyle(r[0]).transitionDuration }; })()`);
+record("motion", "reduced motion: every section visible at once, no parallax, no transitions", rm.hidden === 0 && rm.n > 5 && rm.still && /^0s/.test(rm.tr), JSON.stringify(rm));
 await send("Emulation.setEmulatedMedia", { features: [] });
 await viewport(390, 844, true);
 await open(BASE + "scams.html");
