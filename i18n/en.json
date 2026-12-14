@@ -458,7 +458,7 @@
     "go": "Go to the new page"
   },
   "lab": {
-    "crumbExplorer": "National trends explorer",
+    "crumbExplorer": "National trends",
     "crumbCases": "Case studies",
     "crumbMethods": "Methods and sources",
     "metaTitle": "Research Lab · FraudSignal",
@@ -469,8 +469,8 @@
     "d1": "Three separate indicators of unusual fraud-complaint activity for every monitored institution, with expected ranges, flags and a 24-month grid.",
     "k1": "{n} of {of}",
     "kl1": "institutions flagged in {month}",
-    "t2": "National trends explorer",
-    "d2": "Complaints alleging fraud since 2018 by type of fraud, payment channel and product, with filters for years, products and credit bureaus.",
+    "t2": "National trends",
+    "d2": "The clearest recent rises and falls in complaints alleging fraud, and a long-run explorer since 2018 by type of fraud, payment channel and product.",
     "kl2": "monthly, to {month}",
     "t3": "Enforcement actions and market research",
     "d3": "Complaint activity before and after CFPB enforcement actions, case studies, and the status of the stock-return test (results pending licence review).",
@@ -479,7 +479,7 @@
     "d4": "How complaints are classified, how the indicators and rates are calculated, which companies are covered, and the limits of the data.",
     "kl4": "reviewed classification rules",
     "dataTitle": "Data and updates",
-    "dataText": "The site is rebuilt every week from the CFPB's bulk file after automated validation checks.",
+    "dataText": "CFPB complaint data are refreshed every week from the CFPB's bulk file, after automated validation checks. FBI and FTC figures are annual and are updated after each new edition has been validated.",
     "dataLast": "Last successful update: {date}.",
     "dataJson": "Machine-readable update history (JSON)."
   },
@@ -727,7 +727,18 @@
     "lim2": "Thresholds of two standard deviations, and twice the peer median, are display conventions chosen in advance. They are not significance tests, and with {n} companies checked every month some flags are expected by chance.",
     "several": "several",
     "lim3": "Complaint counts follow customer numbers, news coverage, product launches, and changes in how the CFPB records company names. Mergers are handled explicitly (Capital One and Discover); other reporting changes may not be.",
-    "lim4": "Comparing peers removes shared shocks only in part. A peer median does not remove reporting bias that affects a whole group."
+    "lim4": "Comparing peers removes shared shocks only in part. A peer median does not remove reporting bias that affects a whole group.",
+    "sum": {
+      "lead": "In short.",
+      "above": "In {month}, {name} received {n} complaints alleging fraud, above the range its previous 12 months would lead us to expect.",
+      "below": "In {month}, {name} received {n} complaints alleging fraud, below the range its previous 12 months would lead us to expect.",
+      "within": "In {month}, {name} received {n} complaints alleging fraud, within the range its previous 12 months would lead us to expect.",
+      "noRange": "In {month}, {name} received {n} complaints alleging fraud; there is not yet enough history for an expected range.",
+      "notAssessed": "This month could not be assessed, so no indicator applies.",
+      "flagged": "Flagged this month: {list}.",
+      "noFlag": "None of the three indicators flagged this month.",
+      "history": "Over the last 24 months, {k} of {m} assessed months had at least one flag. A flag marks unusual complaint activity, not misconduct."
+    }
   },
   "cmp": {
     "metaTitle": "Compare institutions · FraudSignal",
@@ -835,7 +846,7 @@
     "methodsPage": "methods page"
   },
   "trd": {
-    "metaTitle": "Emerging trends · FraudSignal",
+    "metaTitle": "National trends · FraudSignal",
     "status": {
       "rise": "Clear rise",
       "fall": "Clear fall",
@@ -863,9 +874,9 @@
     "sparkAria": "Monthly complaints alleging fraud, {name}, latest {n} months; the compared periods are shaded",
     "sparkNote": "Last {y} years; shaded: the two periods compared",
     "likely": "likely {range}",
-    "kicker": "Emerging trends",
+    "kicker": "National trends",
     "title": "What is changing in fraud complaints",
-    "standfirst": "Every week FraudSignal compares the latest complete months with the same months a year earlier, for each type of fraud, payment method, state and institution, and highlights only changes that are large and clear.",
+    "standfirst": "Complaints to the CFPB that allege fraud, nationally. First the clearest recent changes, compared with the same months a year earlier; then a long-run explorer since 2018 with filters for years, products and payment channels.",
     "compare": "Compare",
     "w3": "Latest 3 months",
     "w12": "Latest 12 months",
@@ -899,7 +910,13 @@
     "howD": "the category was recorded the same way in both periods. Capital One, for example, is not compared across April 2026, when the CFPB began recording Discover complaints under it.",
     "highTitle": "High certainty",
     "how3": "means a stricter 99% interval also excludes zero. With {n} categories checked, a few highlighted changes could still arise by chance; high-certainty changes are less likely to.",
-    "how4": "The latest months can still be revised slightly: the CFPB adds late complaints and removes some for several weeks. The weekly update re-checks everything with the newest data."
+    "how4": "The latest months can still be revised slightly: the CFPB adds late complaints and removes some for several weeks. The weekly update re-checks everything with the newest data.",
+    "navRecent": "Recent changes",
+    "navExplorer": "Long-run explorer",
+    "recentTitle": "Recent changes",
+    "recentIntro": "Every week FraudSignal compares the latest complete months with the same months a year earlier, for each type of fraud, payment method, state and institution, and highlights only changes that are large and clear.",
+    "explorerTitle": "Long-run explorer, since 2018",
+    "explorerIntro": "Complaints in which consumers report a scam, an unauthorized transaction, an account opened without their consent, a debt arising from identity theft, or impersonation. The filters below narrow every figure and chart in this part of the page."
   },
   "fi": {
     "metaTitle": "National trends explorer · FraudSignal",
@@ -919,7 +936,7 @@
     "fChannel": "Payment channel",
     "fChannelAll": "All channels",
     "fBureaus": "Include complaints against credit bureaus",
-    "filterNote": "Filters apply to the whole page. The latest-12-month figures use a fixed window{w} and ignore the year filter.",
+    "filterNote": "Filters apply to the long-run explorer only. The latest-12-month figures use a fixed window{w} and ignore the year filter.",
     "complaints": "Complaints",
     "kicker": "Fraud Intelligence",
     "title": "How complaints alleging fraud have changed",
@@ -1172,8 +1189,8 @@
     "title": "How FraudSignal works",
     "standfirst": "Where the data comes from, how complaints are classified, how the indicators are calculated, and what the data cannot tell us. Open any section for the detail.",
     "allegTitle": "Allegations, not verified fraud",
-    "alleg1": "Every figure on this site counts complaints submitted to the Consumer Financial Protection Bureau. The CFPB forwards each complaint to the company, publishes it once the company responds or after 15 days, and does not verify the facts the consumer describes. A complaint that alleges fraud therefore records what a consumer reported. It is not a finding that fraud occurred, and it says nothing on its own about whether the company acted wrongly.",
-    "alleg2": "Complaint volumes also reflect how many customers a company has, how much attention an issue receives, and how easy it is to complain. The site compares companies with their own history and with peers, and states with their population, but it cannot remove these effects entirely.",
+    "alleg1": "Every figure on this site counts reports that people made to a U.S. agency: complaints to the Consumer Financial Protection Bureau (CFPB), complaints to the FBI's Internet Crime Complaint Center (IC3), and reports to the Federal Trade Commission's Consumer Sentinel Network. None of these agencies verifies each account before counting it. A complaint or report therefore records what someone said happened. It is not a finding that fraud occurred, and a CFPB complaint says nothing on its own about whether the company acted wrongly.",
+    "alleg2": "Volumes also reflect how many customers a company has, how much attention an issue receives and how easy it is to report. The site compares companies with their own history and with peers, and states with their population, but it cannot remove these effects entirely. The three agencies count different things in different ways, so their numbers are shown side by side and never added together.",
     "srcTitle": "Data sources",
     "colSource": "Source",
     "colUsed": "Used for",
@@ -1202,7 +1219,7 @@
     "s6u": "U.S. market return (Mkt-RF + RF) for the stock-return test",
     "s6c": "Monthly, to October 2026",
     "s6l": "Freely available; cited",
-    "srcNote": "Only aggregated tables (under 1 MB in total) are published with the site. The raw CFPB file is processed locally and not redistributed.",
+    "srcNote": "Only aggregated tables are published with the site. The raw CFPB file and the original FBI and FTC report files are processed locally or in the update workflow and are not redistributed.",
     "clsTitle": "Classifying complaints",
     "clsIntro": "Consumers choose a product, an issue and often a sub-issue when they file. A set of reviewed rules assigns each combination to one of four classes.",
     "clsDirect": "The consumer reports a scam, an unauthorized transaction, an account or loan opened without consent, a debt that resulted from identity theft, or impersonation. This is the main measure on the site.",
@@ -1265,6 +1282,26 @@
     "l7": "The stock-return test, specified in advance, has been run locally on licensed FactSet data; its results are not shown here until the licence terms are confirmed. Nothing here is investment advice.",
     "buildTitle": "How it is built and checked",
     "build1": "A Python and DuckDB pipeline streams the CFPB bulk file (about 20 million complaints), classifies and aggregates it, joins Census population, and computes the company indicators. A validation suite of 26 checks compares the results with the CFPB's public API and with an independent copy of the data before the raw files are deleted.",
-    "build2": "A Malloy semantic model defines every measure on this site. Queries that do not depend on a filter are run when the site is built, so most pages appear without loading a database; queries that depend on a filter run in your browser with DuckDB-WASM against the same published tables. A test suite compares the model's queries with independently written SQL. The site is built with malloyyo and served as static files."
+    "build2": "A Malloy semantic model defines every measure on this site. Queries that do not depend on a filter are run when the site is built, so most pages appear without loading a database; queries that depend on a filter run in your browser with DuckDB-WASM against the same published tables. A test suite compares the model's queries with independently written SQL. The site is built with malloyyo and served as static files.",
+    "s7": "FBI IC3 Internet Crime Reports (state tables)",
+    "s7u": "Fraud Radar: complaints or victims and losses by state and crime type",
+    "s7c": "Annual, {a}–{b}; {n} states and territories; read from each year's report and checked against the state pages",
+    "s8": "FTC Consumer Sentinel Network Data Book",
+    "s8u": "Fraud Radar: fraud reports, losses, contact and payment methods, age, categories and state figures",
+    "s8c": "National figures {a}–{b} from the {e} edition; state figures for the latest years",
+    "s9": "FBI IC3 public service announcements",
+    "s9u": "Latest FBI warnings page and the Home page alert",
+    "s9c": "{n} announcements since {a}; newest {date}. Titles and summaries in the FBI's words",
+    "s9l": "U.S. government work; linked to the original",
+    "l8": "FBI IC3 counted victims up to 2022 and complaints from 2023, so the two periods are shown as separate series and never compared directly. The national FBI figures on this site are the sum of the published state figures, not the report's national headline.",
+    "l9": "FTC Consumer Sentinel reports come from many contributors (including the CFPB, the BBB and IC3) and are not a random sample. Contact method, payment method and age figures describe the people who reported, not all victims.",
+    "l10": "FBI and FTC figures are annual and arrive once a year; CFPB complaints are updated weekly. A state can look different in each source because each agency receives different reports.",
+    "build3": "The Fraud Radar pipeline reads the FBI and FTC annual reports, records each source file's checksum and runs more than 100 validation checks (totals, units, duplicate years and the rules for which categories may be added) before publishing. A separate step reads the FBI's list of public service announcements. Anything that fails validation is not published, and the previously validated data stay online.",
+    "privTitle": "Privacy",
+    "privOff": "This site does not use cookies, does not measure visits and does not send your activity to any analytics service. Your language choice is saved only in your own browser.",
+    "privOn1": "To understand how many people use the site, FraudSignal uses Cloudflare Web Analytics. It counts page views and records the page, the referring site, the country, the type of device, browser and operating system, and how fast the page loaded. Cloudflare states that it does not collect visitors' personal data and does not track individuals across websites.",
+    "privOn2": "The \"Protect yourself and report fraud\" page is never measured. Choosing filters, states or companies on a page is not recorded as a separate visit, and nothing you type is sent anywhere.",
+    "privOn3": "The figures are used only to improve this student research project. Your language choice is saved only in your own browser.",
+    "privAlways": "FraudSignal never asks for personal information. If you need help with a scam, contact the agencies linked on the help page directly."
   }
 }

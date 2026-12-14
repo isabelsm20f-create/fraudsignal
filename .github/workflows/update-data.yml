@@ -47,6 +47,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || vars.FRAUDSIGNAL_AUTOMATION == 'on'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    # Phase 9: shared with site-build.yml (the Fraud Radar rebuild), so two site rebuilds never overlap.
+    concurrency:
+      group: fraudsignal-site
+      cancel-in-progress: false
     permissions:
       contents: write             # to commit the refreshed data and site files
     outputs:

@@ -2,11 +2,11 @@
 
 Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · desktop 1440×900 and mobile 390×844
 
-**451 checks: 451 pass, 0 fail.**
+**431 checks: 431 pass, 0 fail.**
 
 | | Page | Check | Detail |
 |---|---|---|---|
-| ✅ | index | desktop: loads and all queries finish | 2040 ms |
+| ✅ | index | desktop: loads and all queries finish | 2061 ms |
 | ✅ | index | desktop: no console errors |  |
 | ✅ | index | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | index | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -23,7 +23,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | index | footer attribution |  |
-| ✅ | scams | desktop: loads and all queries finish | 2080 ms |
+| ✅ | scams | desktop: loads and all queries finish | 2068 ms |
 | ✅ | scams | desktop: no console errors |  |
 | ✅ | scams | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | scams | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -40,7 +40,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | scams | footer attribution |  |
-| ✅ | states | desktop: loads and all queries finish | 2042 ms |
+| ✅ | states | desktop: loads and all queries finish | 2031 ms |
 | ✅ | states | desktop: no console errors |  |
 | ✅ | states | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | states | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -57,7 +57,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | states | footer attribution |  |
-| ✅ | warnings | desktop: loads and all queries finish | 2026 ms |
+| ✅ | warnings | desktop: loads and all queries finish | 2021 ms |
 | ✅ | warnings | desktop: no console errors |  |
 | ✅ | warnings | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -74,7 +74,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | warnings | footer attribution |  |
-| ✅ | help | desktop: loads and all queries finish | 2043 ms |
+| ✅ | help | desktop: loads and all queries finish | 2041 ms |
 | ✅ | help | desktop: no console errors |  |
 | ✅ | help | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | help | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -91,7 +91,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | help | footer attribution |  |
-| ✅ | corporate | desktop: loads and all queries finish | 4587 ms |
+| ✅ | corporate | desktop: loads and all queries finish | 4544 ms |
 | ✅ | corporate | desktop: no console errors |  |
 | ✅ | corporate | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -108,7 +108,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | corporate | footer attribution |  |
-| ✅ | compare | desktop: loads and all queries finish | 2033 ms |
+| ✅ | compare | desktop: loads and all queries finish | 2039 ms |
 | ✅ | compare | desktop: no console errors |  |
 | ✅ | compare | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | compare | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -125,7 +125,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | compare | footer attribution |  |
-| ✅ | trends | desktop: loads and all queries finish | 2038 ms |
+| ✅ | trends | desktop: loads and all queries finish | 2045 ms |
 | ✅ | trends | desktop: no console errors |  |
 | ✅ | trends | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | trends | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -134,7 +134,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | trends | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | desktop: no chart errors on page |  |
 | ✅ | trends | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | trends | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | Emerging trends · FraudSignal · area: Research Lab · current: National trends |
+| ✅ | trends | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | National trends · FraudSignal · area: Research Lab · current: National trends |
 | ✅ | trends | footer shows last successful update and coverage | FraudSignal
 
 Independent research project by Isabel Sanz Möller
@@ -142,7 +142,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | trends | footer attribution |  |
-| ✅ | research | desktop: loads and all queries finish | 2024 ms |
+| ✅ | research | desktop: loads and all queries finish | 2028 ms |
 | ✅ | research | desktop: no console errors |  |
 | ✅ | research | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | research | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -158,24 +158,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | research | footer attribution |  |
-| ✅ | fraud_intelligence | desktop: loads and all queries finish | 3832 ms |
-| ✅ | fraud_intelligence | desktop: no console errors |  |
-| ✅ | fraud_intelligence | desktop: no failed or 4xx/5xx requests |  |
-| ✅ | fraud_intelligence | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
-| ✅ | fraud_intelligence | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
-| ✅ | fraud_intelligence | desktop: data status banner not shown | ok |
-| ✅ | fraud_intelligence | desktop: no chart errors on page |  |
-| ✅ | fraud_intelligence | accessibility: axe-core WCAG 2.1 A/AA |  |
-| ✅ | fraud_intelligence | structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area | National trends explorer · FraudSignal · area: Research Lab · current: - |
-| ✅ | fraud_intelligence | Research Lab page: breadcrumb and Research Lab marked in the navigation | Research Lab / National trends explorer |
-| ✅ | fraud_intelligence | footer shows last successful update and coverage | FraudSignal
-
-Independent research project by Isabel Sanz Möller
-MS Business Analytics — Gonzaga University
-
-Reports and complaints are what people told an agenc |
-| ✅ | fraud_intelligence | footer attribution |  |
-| ✅ | case-studies | desktop: loads and all queries finish | 2030 ms |
+| ✅ | case-studies | desktop: loads and all queries finish | 2032 ms |
 | ✅ | case-studies | desktop: no console errors |  |
 | ✅ | case-studies | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -192,7 +175,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | case-studies | footer attribution |  |
-| ✅ | methods | desktop: loads and all queries finish | 2030 ms |
+| ✅ | methods | desktop: loads and all queries finish | 2033 ms |
 | ✅ | methods | desktop: no console errors |  |
 | ✅ | methods | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | methods | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -210,7 +193,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | methods | footer attribution |  |
-| ✅ | index | mobile: loads and all queries finish | 2029 ms |
+| ✅ | index | mobile: loads and all queries finish | 2031 ms |
 | ✅ | index | mobile: no console errors |  |
 | ✅ | index | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | index | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -218,7 +201,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | index | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | index | mobile: static page without the Malloy runtime |  |
 | ✅ | index | mobile: no chart errors on page |  |
-| ✅ | scams | mobile: loads and all queries finish | 2032 ms |
+| ✅ | scams | mobile: loads and all queries finish | 2035 ms |
 | ✅ | scams | mobile: no console errors |  |
 | ✅ | scams | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | scams | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -226,7 +209,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | scams | mobile: data status banner not shown | ok |
 | ✅ | scams | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | scams | mobile: no chart errors on page |  |
-| ✅ | states | mobile: loads and all queries finish | 2030 ms |
+| ✅ | states | mobile: loads and all queries finish | 2038 ms |
 | ✅ | states | mobile: no console errors |  |
 | ✅ | states | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | states | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -234,7 +217,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | states | mobile: data status banner not shown | ok |
 | ✅ | states | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | states | mobile: no chart errors on page |  |
-| ✅ | warnings | mobile: loads and all queries finish | 2027 ms |
+| ✅ | warnings | mobile: loads and all queries finish | 2029 ms |
 | ✅ | warnings | mobile: no console errors |  |
 | ✅ | warnings | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -250,14 +233,14 @@ Reports and complaints are what people told an agenc |
 | ✅ | help | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | help | mobile: static page without the Malloy runtime |  |
 | ✅ | help | mobile: no chart errors on page |  |
-| ✅ | corporate | mobile: loads and all queries finish | 4787 ms |
+| ✅ | corporate | mobile: loads and all queries finish | 4040 ms |
 | ✅ | corporate | mobile: no console errors |  |
 | ✅ | corporate | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | corporate | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
 | ✅ | corporate | mobile: data status banner not shown | ok |
 | ✅ | corporate | mobile: no chart errors on page |  |
-| ✅ | compare | mobile: loads and all queries finish | 2078 ms |
+| ✅ | compare | mobile: loads and all queries finish | 2024 ms |
 | ✅ | compare | mobile: no console errors |  |
 | ✅ | compare | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | compare | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -265,7 +248,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | compare | mobile: data status banner not shown | ok |
 | ✅ | compare | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | compare | mobile: no chart errors on page |  |
-| ✅ | trends | mobile: loads and all queries finish | 2037 ms |
+| ✅ | trends | mobile: loads and all queries finish | 2028 ms |
 | ✅ | trends | mobile: no console errors |  |
 | ✅ | trends | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | trends | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -273,28 +256,21 @@ Reports and complaints are what people told an agenc |
 | ✅ | trends | mobile: data status banner not shown | ok |
 | ✅ | trends | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | mobile: no chart errors on page |  |
-| ✅ | research | mobile: loads and all queries finish | 2026 ms |
+| ✅ | research | mobile: loads and all queries finish | 2029 ms |
 | ✅ | research | mobile: no console errors |  |
 | ✅ | research | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | research | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | research | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
 | ✅ | research | mobile: data status banner not shown | ok |
 | ✅ | research | mobile: no chart errors on page |  |
-| ✅ | fraud_intelligence | mobile: loads and all queries finish | 3827 ms |
-| ✅ | fraud_intelligence | mobile: no console errors |  |
-| ✅ | fraud_intelligence | mobile: no failed or 4xx/5xx requests |  |
-| ✅ | fraud_intelligence | mobile: no horizontal page overflow | 390px content in 390px viewport |
-| ✅ | fraud_intelligence | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
-| ✅ | fraud_intelligence | mobile: data status banner not shown | ok |
-| ✅ | fraud_intelligence | mobile: no chart errors on page |  |
-| ✅ | case-studies | mobile: loads and all queries finish | 2040 ms |
+| ✅ | case-studies | mobile: loads and all queries finish | 2027 ms |
 | ✅ | case-studies | mobile: no console errors |  |
 | ✅ | case-studies | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | case-studies | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
 | ✅ | case-studies | mobile: data status banner not shown | ok |
 | ✅ | case-studies | mobile: no chart errors on page |  |
-| ✅ | methods | mobile: loads and all queries finish | 2031 ms |
+| ✅ | methods | mobile: loads and all queries finish | 2032 ms |
 | ✅ | methods | mobile: no console errors |  |
 | ✅ | methods | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | methods | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -347,7 +323,6 @@ Reports and complaints are what people told an agenc |
 | ✅ | images | corporate: no photograph or placeholder (charts, maps and type lead) |  |
 | ✅ | images | compare: no photograph or placeholder (charts, maps and type lead) |  |
 | ✅ | images | trends: no photograph or placeholder (charts, maps and type lead) |  |
-| ✅ | images | fraud_intelligence: no photograph or placeholder (charts, maps and type lead) |  |
 | ✅ | images | case-studies: no photograph or placeholder (charts, maps and type lead) |  |
 | ✅ | images | methods: no photograph or placeholder (charts, maps and type lead) |  |
 | ✅ | images | no photograph is repeated across pages | {"fs-hero-thread":["index"],"fs-help-hands":["index"],"fs-research-lens":["research"]} |
@@ -425,12 +400,10 @@ Reports and complaints are what people told an agenc |
 | ✅ | i18n-es | trends: Spanish remembered while navigating | es |
 | ✅ | i18n-es | trends: no English left in Spanish |  |
 | ✅ | i18n-es | trends: no English left in Spanish (12-month window) |  |
+| ✅ | i18n-es | trends: no English left in Spanish (explorer: channel filter (live query)) |  |
+| ✅ | i18n-es | trends: no English left in Spanish (explorer: share measure) |  |
 | ✅ | i18n-es | research: Spanish remembered while navigating | es |
 | ✅ | i18n-es | research: no English left in Spanish |  |
-| ✅ | i18n-es | fraud_intelligence: Spanish remembered while navigating | es |
-| ✅ | i18n-es | fraud_intelligence: no English left in Spanish |  |
-| ✅ | i18n-es | fraud_intelligence: no English left in Spanish (channel filter (live query)) |  |
-| ✅ | i18n-es | fraud_intelligence: no English left in Spanish (share measure) |  |
 | ✅ | i18n-es | case-studies: Spanish remembered while navigating | es |
 | ✅ | i18n-es | case-studies: no English left in Spanish |  |
 | ✅ | i18n-es | case-studies: no English left in Spanish (Cash App action) |  |
@@ -468,15 +441,17 @@ Reports and complaints are what people told an agenc |
 | ✅ | help | links go only to official U.S. government sites | www.consumerfinance.gov, reportfraud.ftc.gov, www.ic3.gov, www.identitytheft.gov, www.usa.gov, consumidor.ftc.gov, reportefraude.ftc.gov, www.robodeidentidad.gov |
 | ✅ | help | states that FraudSignal is not affiliated and cannot take reports |  |
 | ✅ | help | Spanish version uses the FTC's Spanish services |  |
-| ✅ | fraud_intelligence | year filter changes the period total | 291,604 → 39,524 |
-| ✅ | fraud_intelligence | latest-12-month KPI ignores the year filter (Phase 3 fix) | 73,693 / +31.0% → 73,693 / +31.0% |
-| ✅ | fraud_intelligence | product filter (value containing '&') changes figures | 39,524 → 7,533; latest 73,693 → 18,922 |
-| ✅ | fraud_intelligence | credit-bureau checkbox responds | 7,533 → 7,553 (money transfers rarely involve bureaus) |
-| ✅ | fraud_intelligence | reset restores the default figures | 291,604 |
-| ✅ | fraud_intelligence | number/share toggle switches the chart |  |
-| ✅ | fraud_intelligence | view state is kept in the URL | ?%24YEAR_RANGE=%3E%3D+2018&%24INCLUDE_BUREAUS=false&%7Emeasure=share |
-| ✅ | fraud_intelligence | 'Show data' opens a table view |  |
-| ✅ | fraud_intelligence | chart is keyboard-readable (focus + End shows the tooltip) |  |
+| ✅ | trends | explorer is not mounted (and the engine not loaded) before the reader reaches it |  |
+| ✅ | trends | old fraud_intelligence address opens the explorer on the merged page | /fraudsignal/trends.html |
+| ✅ | trends-explorer | year filter changes the period total | 291,604 → 39,524 |
+| ✅ | trends-explorer | latest-12-month KPI ignores the year filter (Phase 3 fix) | 73,693 / +31.0% → 73,693 / +31.0% |
+| ✅ | trends-explorer | product filter (value containing '&') changes figures | 39,524 → 7,533; latest 73,693 → 18,922 |
+| ✅ | trends-explorer | credit-bureau checkbox responds | 7,533 → 7,553 (money transfers rarely involve bureaus) |
+| ✅ | trends-explorer | reset restores the default figures | 291,604 |
+| ✅ | trends-explorer | number/share toggle switches the chart |  |
+| ✅ | trends-explorer | view state is kept in the URL | ?%24YEAR_RANGE=%3E%3D+2018&%24INCLUDE_BUREAUS=false&%7Emeasure=share |
+| ✅ | trends-explorer | 'Show data' opens a table view |  |
+| ✅ | trends-explorer | chart is keyboard-readable (focus + End shows the tooltip) |  |
 | ✅ | compare | default comparison: three institutions side by side | JPMorgan Chase, Bank of America, Wells Fargo |
 | ✅ | compare | card figures match the monthly data (JPMorgan Chase, latest 12 months) | 3219 |
 | ✅ | compare | key differences are written out |  |
@@ -496,8 +471,8 @@ Reports and complaints are what people told an agenc |
 | ✅ | trends | 12-month comparison | 42 rises |
 | ✅ | trends | every category listed with its result (expandable) |  |
 | ✅ | trends | cards link to the institution or state | http://127.0.0.1:8765/fraudsignal/states.html?~state=AL |
-| ✅ | research | Research Lab links to the four detailed areas | ./corporate.html, ./fraud_intelligence.html, ./case-studies.html, ./methods.html |
-| ✅ | methods | sections start closed; a link to a section opens it | 6 closed |
+| ✅ | research | Research Lab links to the four detailed areas | ./corporate.html, ./trends.html, ./case-studies.html, ./methods.html |
+| ✅ | methods | sections start closed; a link to a section opens it | 7 closed |
 | ✅ | corporate | scorecard lists every monitored company |  |
 | ✅ | corporate | company key figures match the all-company table (Block, latest month) | 604 vs 604 |
 | ✅ | corporate | company selection is kept in the URL |  |

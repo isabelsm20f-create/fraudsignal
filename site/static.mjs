@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { LANG_BOOT, FONT_PRELOAD, esc, statusData } from "./head.mjs";
+import { LANG_BOOT, FONT_PRELOAD, esc, statusData, analyticsTag } from "./head.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -111,7 +111,8 @@ for (const p of PAGES) {
     FONT_PRELOAD,
     `<style id="fs-css">${css}</style>`,
     ...(PRIVATE ? [`<meta name="robots" content="noindex, nofollow">`] : []),
-  ].join("\n");
+    analyticsTag(cfg, p.file.replace(/\.html$/, ""), PRIVATE),
+  ].filter(Boolean).join("\n");
   const html = `<!DOCTYPE html>
 <html lang="en" data-lang="en">
 <head>

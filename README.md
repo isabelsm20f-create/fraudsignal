@@ -1,45 +1,55 @@
-# FraudSignal — Alternative Data & Corporate Risk Intelligence
+# FraudSignal: fraud reports, made visible
 
-FraudSignal turns the **fraud-related consumer complaints** filed with the Consumer Financial Protection
-Bureau (CFPB) into three plain-English tools, updated every week:
+FraudSignal brings together what Americans report about fraud to three U.S. agencies and shows it in plain
+English and Spanish. Every page is built from Malloy semantic models.
 
-- **Compare institutions** — put up to four banks and payment apps side by side: what their customers report,
-  how it has changed and any unusual activity (no safety rankings).
-- **Fraud by state** — complaints alleging fraud per 100,000 residents, what people in each state report and
-  where to get help.
-- **Emerging trends** — which types of fraud, payment methods, states and institutions show a large, clear
-  change against the same months a year earlier, with a statistical check against ordinary ups and downs.
+- **Fraud Radar** (for the public):
+  - which scams people report to the FBI (IC3) and the FTC;
+  - what is happening in each state, on an interactive map;
+  - the latest FBI warnings;
+  - a guide to protecting yourself and reporting fraud.
+- **Corporate Intelligence** (for analysts):
+  - three separate indicators of unusual fraud-complaint activity at 14 banks and payment companies, from
+    weekly CFPB complaints;
+  - a side-by-side comparison of up to four institutions;
+  - complaint activity around CFPB enforcement actions.
+- **Research Lab** (for researchers and reviewers):
+  - national trends, with the recent rises and falls and a long-run explorer since 2018;
+  - case studies;
+  - the methods, sources and data status.
 
-Behind them, the **Research Lab** keeps the detailed analysis, which asks three questions:
+> **Important:** complaints and reports are *allegations* that agencies record without verifying each one,
+> not confirmed fraud. The FBI, FTC and CFPB count different things, so their numbers are shown side by
+> side and never added together. Nothing on this site is investment advice.
 
-1. **Fraud intelligence:** how are fraud and scam complaints changing by fraud type and payment channel?
-2. **Corporate risk monitor:** which large banks and payment companies show *unusual* increases in
-   fraud-related complaints, measured against their own history and their peers?
-3. **Alternative data research:** is abnormal complaint activity related to *subsequent* stock returns?
-   This is tested as one pre-specified hypothesis, not assumed.
+**Live site:** https://isabelsm20f-create.github.io/fraudsignal/ (the Phase 9 version described here is on the
+`phase9-redesign` branch and is not published yet).
 
-> **Important:** a CFPB complaint is a consumer *allegation*, not verified fraud. Every indicator here is
-> descriptive and exploratory. Nothing on this site is investment advice.
+> **Stock-return test:** specified in advance and run locally on licensed FactSet data. Its results are
+> **pending licence review**. No stock prices, returns or results derived from them are in this repository or
+> on the site.
 
-**Live site:** https://isabelsm20f-create.github.io/fraudsignal/
+MSBA-604 final project (Gonzaga University, Option 2), built with Python, DuckDB and Malloy, and hosted on
+GitHub Pages.
 
-> **Status of question 3:** the stock-return test, specified in advance, has been run locally on licensed
-> FactSet data. Its results are **pending licence review**; no stock prices, returns or results derived from
-> them are included anywhere in this repository or on the site.
-
-MSBA-604 final project (Gonzaga University), built with Python, DuckDB and Malloy, and hosted on GitHub Pages.
+| Document | What it covers |
+|---|---|
+| [FINAL_PROJECT_SUMMARY.md](FINAL_PROJECT_SUMMARY.md) | The submission summary: purpose, data, architecture, validation, limitations |
+| [SEMANTIC_MODEL_GUIDE.md](SEMANTIC_MODEL_GUIDE.md) | The Malloy models in beginner-friendly language |
+| [AUTOMATION.md](AUTOMATION.md) | Which sources update automatically, the workflows, failure handling and rollback |
+| [ANALYTICS.md](ANALYTICS.md) | The prepared (inactive) Cloudflare Web Analytics integration and its privacy notice |
+| [DATA_SOURCES.md](DATA_SOURCES.md), [data_dictionary.md](data_dictionary.md) | Every source, licence, coverage and column |
 
 ## Status
 
 | Phase | Status |
 |---|---|
-| 1 · Data investigation | ✅ Done |
-| 2 · Data pipeline & validation | ✅ Done — see [DATA_SOURCES.md](DATA_SOURCES.md) and `validation/` |
-| 3 · Malloy semantic model + prototype dashboard | ✅ Done — 31 Malloy-vs-SQL tests in `tests/` |
-| 4 · Final dashboard and visual design | ✅ Done — live site above |
-| 5 · Market analysis (hypothesis specified in advance) | Test run locally on licensed data; results pending licence review — see [market/README.md](market/README.md) |
-| 6 · Automated data updates | Weekly GitHub Actions update with validation and rollback — see [Automatic updates](#automatic-updates) |
-| 7 · Consumer redesign | Compare, state, trends and report-fraud pages; Research Lab hub; build-time results so consumer pages load without the database engine |
+| 1–4 · CFPB data, pipeline, Malloy model, first site | ✅ Done |
+| 5 · Market analysis (specified in advance) | Run locally on licensed data; results pending licence review ([market/README.md](market/README.md)) |
+| 6 · Automated weekly CFPB update | ✅ Active on `main` |
+| 7 · Consumer redesign (Compare, States, Trends, Report) | ✅ Merged into Phase 9 |
+| 8 · Fraud Radar data: FBI IC3, FTC Consumer Sentinel, FBI warnings | ✅ Data and workflows ready; Radar automation prepared, not active |
+| 9 · Three-area redesign, full English/Spanish, shared site build | ✅ On branch `phase9-redesign`, awaiting approval to publish |
 
 ## Repository layout
 
@@ -47,13 +57,17 @@ MSBA-604 final project (Gonzaga University), built with Python, DuckDB and Mallo
 pipeline/     Python + DuckDB data preparation (numbered steps; run_all.sh runs them in order)
 reference/    hand-curated, reviewed lookup tables (fraud taxonomy, company crosswalk, events)
 docs/         published Parquet outputs (< 1 MB) + the bundled static site (GitHub Pages root)
-validation/   data validation report (25 checks) and model test report (25 tests)
+validation/   validation and test reports (data, model, Radar, browser)
 storage.malloy, fraudsignal.malloy, givens.malloy, index.malloy
-              Malloy semantic model: storage → model → filter controls → exported surface
-dashboards/   one .malloy file per dashboard page (+ an optional .jsx custom component)
+              CFPB semantic model: storage → model → filter controls → exported surface
+radar_storage.malloy, radar.malloy, radar_index.malloy
+              Fraud Radar semantic model (FBI IC3, FTC, official warnings)
+dashboards/   one .malloy file (queries) + .jsx file (layout) per page; shared code in dashboards/_lib/
+site/         static Home and Help pages, build steps (prerender, images, postbuild), fonts, images
+i18n/         English and Spanish text (en.json, es.json)
 market/       market-analysis code (runs locally only; licensed inputs and results are never committed)
-.github/      weekly data-update and Pages deployment workflows (Phase 6)
-tests/        model tests: every Malloy query checked against independent DuckDB SQL
+.github/      CFPB weekly update, Radar update, shared site build, Pages deployment (see AUTOMATION.md)
+tests/        model, Radar, update, workflow, i18n, image, analytics, safety and browser tests
 data_raw/     temporary downloads; gitignored and deleted after validation
 ```
 
@@ -76,6 +90,15 @@ The script:
 Set `KEEP_RAW=1` to keep the raw files for exploration.
 
 ## Automatic updates
+
+Summary (details, the Fraud Radar workflows, failure handling and rollback: [AUTOMATION.md](AUTOMATION.md)):
+
+| Source | Updates |
+|---|---|
+| CFPB complaints | Automatic, weekly: active |
+| FBI IC3 annual reports, FBI warnings | Automatic once activated (prepared, inactive); manual until then |
+| FTC Data Book, Census, company crosswalk, enforcement actions | Manual (the FTC blocks scripted downloads) |
+
 
 `.github/workflows/update-data.yml` refreshes the data every Tuesday (and on demand from the Actions tab) on
 GitHub's servers, so no personal computer needs to be online. Each run calls `pipeline/update.py`, which:
@@ -101,8 +124,8 @@ closed automatically by the next clean run.
 Run it locally with `npm run update` (publishes to `docs/`) or `npm run update:dry` (checks only).
 
 Manual runs from the Actions tab are practice runs by default: the whole update runs on GitHub's machine, but
-nothing is committed or deployed. Automation is **off until switched on**: scheduled runs and deployment require the repository variable
-`FRAUDSIGNAL_AUTOMATION=on` and GitHub Pages set to deploy from GitHub Actions (`deploy-pages.yml`).
+nothing is committed or deployed. Scheduled runs and deployment require the repository variable `FRAUDSIGNAL_AUTOMATION=on` (set since 13 December
+2026) and GitHub Pages set to deploy from GitHub Actions (`deploy-pages.yml`).
 
 ## Website, model and tests
 
@@ -111,17 +134,19 @@ npm run deps                                  # install devDependencies (keeps n
 npx malloyyo lint                             # compile model + dashboards
 npm run build                                 # static site into docs/ (bundle + build-time query results + site/postbuild.mjs)
 npm run preview                               # serve docs/ at http://localhost:8765/fraudsignal/ (GitHub Pages subpath)
-npm test                                      # 42 Malloy-vs-SQL tests, market and update tests, 19 trend-rule tests,
-                                              # build-time result checks (trends recomputed independently), public-safety checks
-node tests/browser_check.mjs                  # 269 headless-Chrome checks → validation/browser_test_report.md, screenshots in review/
+npm test                                      # model (Malloy vs SQL), market, update, trend rules, analytics switch,
+                                              # build-time results, i18n, images, public-safety checks
+.venv/bin/python tests/test_radar.py          # FBI/FTC parsers, model values and guard rails
+npm run test:automation                       # workflow rules + git replay in a throwaway repo + Radar failure modes
+node tests/browser_check.mjs                  # headless Chrome, EN/ES, desktop/mobile, axe → validation/browser_test_report.md
 npm run og                                    # regenerate the 1200x630 social preview (docs/og-image.png) from the data
 ```
 
 The DuckDB-WASM engine is **self-hosted** in `docs/duckdb/` (MIT licence, see `NOTICE.txt`), so the site
 does not depend on a CDN. One known exception: when the engine starts (Research Lab pages with filters only), it
 downloads its `json`, `icu` and `parquet` extensions from DuckDB's official host, `extensions.duckdb.org`; the
-malloyyo runtime has no setting to change this. The consumer pages (home, compare, state, trends, report, methods)
-use results computed at build time and never start the engine. Before publishing, set `publicUrl` in `site/site.config.json` to the GitHub Pages
+malloyyo runtime has no setting to change this. Most pages (Home, Scams, States, Warnings, Help, Compare, Methods and the top of
+National trends) use results computed at build time and never start the engine. Before publishing, set `publicUrl` in `site/site.config.json` to the GitHub Pages
 address and rebuild, so the Open Graph tags carry absolute URLs (LinkedIn needs them).
 
 Pages: `dashboards/<page>.malloy` (queries) + `dashboards/<page>.jsx` (layout); shared components, charts,
@@ -147,7 +172,9 @@ recorded in `docs/cfpb_snapshot.json`.
 |---|---|---|
 | [CFPB Consumer Complaint Database](https://www.consumerfinance.gov/data-research/consumer-complaints/) | Primary dataset | CC0 / public domain |
 | [U.S. Census Bureau population estimates](https://www.census.gov/programs-surveys/popest.html) | Per-capita rates | Public domain |
-| [FTC Consumer Sentinel Data Book](https://www.ftc.gov/enforcement/consumer-sentinel-network/reports) | National fraud context (planned) | Public domain (U.S. Government work) |
+| [FBI IC3 Internet Crime Reports](https://www.ic3.gov/AnnualReport/Reports) | State and crime-type figures, 2016–2025 | Public domain (U.S. Government work) |
+| [FBI IC3 public service announcements](https://www.ic3.gov/PSA) | Latest FBI warnings | Public domain (U.S. Government work) |
+| [FTC Consumer Sentinel Data Book](https://www.ftc.gov/news-events/data-visualizations/consumer-sentinel-network-data-book) | National and state fraud reports, 2001–2024 (2024 edition) | Public domain (U.S. Government work) |
 | [CFPB enforcement actions](https://www.consumerfinance.gov/enforcement/actions/) | Regulatory event timeline | Public domain |
 | [SEC EDGAR](https://www.sec.gov/) | Ticker and CIK verification | Public |
 

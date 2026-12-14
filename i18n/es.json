@@ -459,7 +459,7 @@
     "go": "Ir a la nueva página"
   },
   "lab": {
-    "crumbExplorer": "Explorador de tendencias nacionales",
+    "crumbExplorer": "Tendencias nacionales",
     "crumbCases": "Estudios de caso",
     "crumbMethods": "Métodos y fuentes",
     "metaTitle": "Laboratorio de Investigación · FraudSignal",
@@ -470,8 +470,8 @@
     "d1": "Tres indicadores separados de actividad inusual de quejas por fraude para cada institución monitoreada, con rangos esperados, marcas y una cuadrícula de 24 meses.",
     "k1": "{n} de {of}",
     "kl1": "instituciones marcadas en {month}",
-    "t2": "Explorador de tendencias nacionales",
-    "d2": "Quejas que alegan fraude desde 2018 por tipo de fraude, medio de pago y producto, con filtros por años, productos y agencias de crédito.",
+    "t2": "Tendencias nacionales",
+    "d2": "Las subidas y bajadas recientes más claras en las quejas que alegan fraude, y un explorador de largo plazo desde 2018 por tipo de fraude, medio de pago y producto.",
     "kl2": "mensual, hasta {month}",
     "t3": "Acciones de cumplimiento e investigación de mercado",
     "d3": "Actividad de quejas antes y después de las acciones de cumplimiento de la CFPB, estudios de caso y el estado de la prueba sobre rendimientos bursátiles (resultados pendientes de revisión de la licencia).",
@@ -480,7 +480,7 @@
     "d4": "Cómo se clasifican las quejas, cómo se calculan los indicadores y las tasas, qué empresas se incluyen y los límites de los datos.",
     "kl4": "reglas de clasificación revisadas",
     "dataTitle": "Datos y actualizaciones",
-    "dataText": "El sitio se reconstruye cada semana a partir del archivo masivo de la CFPB, después de pruebas de validación automáticas.",
+    "dataText": "Los datos de quejas de la CFPB se renuevan cada semana a partir del archivo completo de la CFPB, tras comprobaciones automáticas de validación. Las cifras del FBI y la FTC son anuales y se actualizan después de validar cada nueva edición.",
     "dataLast": "Última actualización correcta: {date}.",
     "dataJson": "Historial de actualizaciones en formato legible por máquina (JSON)."
   },
@@ -728,7 +728,18 @@
     "lim2": "Los umbrales de dos desviaciones estándar y del doble de la mediana de los pares son convenciones de presentación fijadas de antemano. No son pruebas de significancia y, al revisar {n} empresas cada mes, es de esperar que algunas marcas aparezcan por azar.",
     "several": "varias",
     "lim3": "El número de quejas sigue al número de clientes, la cobertura de prensa, los lanzamientos de productos y los cambios en la forma en que la CFPB registra los nombres de las empresas. Las fusiones se tratan de forma explícita (Capital One y Discover); otros cambios de registro tal vez no.",
-    "lim4": "Comparar con los pares elimina solo en parte los choques comunes. La mediana de los pares no elimina el sesgo de reporte que afecta a todo un grupo."
+    "lim4": "Comparar con los pares elimina solo en parte los choques comunes. La mediana de los pares no elimina el sesgo de reporte que afecta a todo un grupo.",
+    "sum": {
+      "lead": "En resumen.",
+      "above": "En {month}, {name} recibió {n} quejas que alegan fraude, por encima del rango que cabría esperar según sus 12 meses anteriores.",
+      "below": "En {month}, {name} recibió {n} quejas que alegan fraude, por debajo del rango que cabría esperar según sus 12 meses anteriores.",
+      "within": "En {month}, {name} recibió {n} quejas que alegan fraude, dentro del rango que cabría esperar según sus 12 meses anteriores.",
+      "noRange": "En {month}, {name} recibió {n} quejas que alegan fraude; todavía no hay historial suficiente para un rango esperado.",
+      "notAssessed": "Este mes no se pudo evaluar, así que no se aplica ningún indicador.",
+      "flagged": "Señales este mes: {list}.",
+      "noFlag": "Ninguno de los tres indicadores dio señal este mes.",
+      "history": "En los últimos 24 meses, {k} de {m} meses evaluados tuvieron al menos una señal. Una señal marca actividad de quejas inusual, no una conducta indebida."
+    }
   },
   "cmp": {
     "metaTitle": "Comparar instituciones · FraudSignal",
@@ -836,7 +847,7 @@
     "methodsPage": "página de métodos"
   },
   "trd": {
-    "metaTitle": "Tendencias emergentes · FraudSignal",
+    "metaTitle": "Tendencias nacionales · FraudSignal",
     "status": {
       "rise": "Aumento claro",
       "fall": "Descenso claro",
@@ -846,8 +857,8 @@
       "new": "Categoría nueva"
     },
     "cert": {
-      "High": "Alta",
-      "Moderate": "Moderada"
+      "High": "alta",
+      "Moderate": "moderada"
     },
     "certBadge": "Certeza {c}",
     "certLc": "certeza {c}",
@@ -864,9 +875,9 @@
     "sparkAria": "Quejas mensuales que alegan fraude, {name}, últimos {n} meses; los periodos comparados están sombreados",
     "sparkNote": "Últimos {y} años; sombreado: los dos periodos comparados",
     "likely": "probablemente {range}",
-    "kicker": "Tendencias emergentes",
+    "kicker": "Tendencias nacionales",
     "title": "Qué está cambiando en las quejas por fraude",
-    "standfirst": "Cada semana, FraudSignal compara los últimos meses completos con los mismos meses del año anterior para cada tipo de fraude, medio de pago, estado e institución, y destaca solo los cambios grandes y claros.",
+    "standfirst": "Quejas ante la CFPB que alegan fraude, a nivel nacional. Primero, los cambios recientes más claros frente a los mismos meses del año anterior; después, un explorador de largo plazo desde 2018 con filtros por años, productos y medios de pago.",
     "compare": "Comparar",
     "w3": "Últimos 3 meses",
     "w12": "Últimos 12 meses",
@@ -900,7 +911,13 @@
     "howD": "la categoría se registró de la misma forma en ambos periodos. Por ejemplo, Capital One no se compara a través de abril de 2026, cuando la CFPB empezó a registrar a su nombre las quejas de Discover.",
     "highTitle": "Certeza alta",
     "how3": "significa que un intervalo más estricto, del 99%, también excluye el cero. Al evaluar {n} categorías, algunos cambios destacados podrían deberse al azar; los de certeza alta tienen menos probabilidad de serlo.",
-    "how4": "Los últimos meses todavía pueden corregirse un poco: durante varias semanas, la CFPB añade quejas tardías y retira algunas. La actualización semanal vuelve a evaluarlo todo con los datos más recientes."
+    "how4": "Los últimos meses todavía pueden corregirse un poco: durante varias semanas, la CFPB añade quejas tardías y retira algunas. La actualización semanal vuelve a evaluarlo todo con los datos más recientes.",
+    "navRecent": "Cambios recientes",
+    "navExplorer": "Explorador de largo plazo",
+    "recentTitle": "Cambios recientes",
+    "recentIntro": "Cada semana FraudSignal compara los últimos meses completos con los mismos meses del año anterior, para cada tipo de fraude, medio de pago, estado e institución, y destaca solo los cambios grandes y claros.",
+    "explorerTitle": "Explorador de largo plazo, desde 2018",
+    "explorerIntro": "Quejas en las que los consumidores reportan una estafa, una transacción no autorizada, una cuenta abierta sin su consentimiento, una deuda originada por robo de identidad o una suplantación. Los filtros de abajo acotan todas las cifras y gráficos de esta parte de la página."
   },
   "fi": {
     "metaTitle": "Explorador de tendencias nacionales · FraudSignal",
@@ -920,7 +937,7 @@
     "fChannel": "Medio de pago",
     "fChannelAll": "Todos los medios",
     "fBureaus": "Incluir quejas contra agencias de crédito",
-    "filterNote": "Los filtros se aplican a toda la página. Las cifras de los últimos 12 meses usan un periodo fijo{w} y no dependen del filtro de años.",
+    "filterNote": "Los filtros se aplican solo al explorador de largo plazo. Las cifras de los últimos 12 meses usan un periodo fijo{w} y no dependen del filtro de años.",
     "complaints": "Quejas",
     "kicker": "Inteligencia sobre fraude",
     "title": "Cómo han cambiado las quejas que alegan fraude",
@@ -1173,8 +1190,8 @@
     "title": "Cómo funciona FraudSignal",
     "standfirst": "De dónde vienen los datos, cómo se clasifican las quejas, cómo se calculan los indicadores y qué no pueden decirnos los datos. Abra cualquier sección para ver el detalle.",
     "allegTitle": "Alegaciones, no fraude comprobado",
-    "alleg1": "Todas las cifras de este sitio cuentan quejas presentadas ante la Oficina para la Protección Financiera del Consumidor (CFPB). La CFPB envía cada queja a la empresa, la publica cuando la empresa responde o después de 15 días, y no verifica los hechos que describe el consumidor. Por eso, una queja que alega fraude registra lo que un consumidor reportó. No es una determinación de que hubo fraude y, por sí sola, no dice nada sobre si la empresa actuó mal.",
-    "alleg2": "El volumen de quejas también refleja cuántos clientes tiene una empresa, cuánta atención recibe un tema y lo fácil que es quejarse. El sitio compara a las empresas con su propio historial y con sus pares, y a los estados según su población, pero no puede eliminar por completo estos efectos.",
+    "alleg1": "Todas las cifras de este sitio cuentan reportes que personas presentaron ante una agencia de Estados Unidos: quejas ante la Oficina para la Protección Financiera del Consumidor (CFPB), quejas ante el Centro de Denuncias de Delitos en Internet del FBI (IC3) y reportes a la Red Consumer Sentinel de la Comisión Federal de Comercio (FTC). Ninguna de estas agencias verifica cada relato antes de contarlo. Por eso una queja o un reporte registra lo que alguien dijo que ocurrió. No demuestra que hubo fraude, y una queja ante la CFPB no indica por sí sola si la empresa actuó mal.",
+    "alleg2": "Los volúmenes también reflejan cuántos clientes tiene una empresa, cuánta atención recibe un tema y lo fácil que es reportar. El sitio compara a las empresas con su propio historial y con sus pares, y a los estados con su población, pero no puede eliminar del todo estos efectos. Las tres agencias cuentan cosas distintas de maneras distintas, así que sus cifras se muestran lado a lado y nunca se suman.",
     "srcTitle": "Fuentes de datos",
     "colSource": "Fuente",
     "colUsed": "Uso",
@@ -1203,7 +1220,7 @@
     "s6u": "Rendimiento del mercado de EE. UU. (Mkt-RF + RF) para la prueba de rendimientos bursátiles",
     "s6c": "Mensual, hasta octubre de 2026",
     "s6l": "De libre acceso; citada",
-    "srcNote": "Con el sitio solo se publican tablas agregadas (menos de 1 MB en total). El archivo original de la CFPB se procesa localmente y no se redistribuye.",
+    "srcNote": "Con el sitio solo se publican tablas agregadas. El archivo original de la CFPB y los informes originales del FBI y la FTC se procesan en local o en el flujo de actualización y no se redistribuyen.",
     "clsTitle": "Cómo se clasifican las quejas",
     "clsIntro": "Al presentar una queja, los consumidores eligen un producto, un problema y a menudo un subproblema. Un conjunto de reglas revisadas asigna cada combinación a una de cuatro clases.",
     "clsDirect": "El consumidor reporta una estafa, una transacción no autorizada, una cuenta o préstamo abierto sin su consentimiento, una deuda originada por robo de identidad o una suplantación. Es la medida principal del sitio.",
@@ -1266,6 +1283,26 @@
     "l7": "La prueba de rendimientos bursátiles, especificada de antemano, se realizó localmente con datos de FactSet bajo licencia; sus resultados no se muestran aquí hasta que se confirmen los términos de la licencia. Nada de lo que aparece aquí es asesoramiento de inversión.",
     "buildTitle": "Cómo se construye y se verifica",
     "build1": "Un proceso en Python y DuckDB lee de forma continua el archivo masivo de la CFPB (unos 20 millones de quejas), lo clasifica y lo agrega, le une la población del Censo y calcula los indicadores por empresa. Un conjunto de 26 pruebas de validación compara los resultados con la API pública de la CFPB y con una copia independiente de los datos antes de borrar los archivos originales.",
-    "build2": "Un modelo semántico de Malloy define todas las medidas de este sitio. Las consultas que no dependen de un filtro se ejecutan al construir el sitio, así que la mayoría de las páginas aparecen sin cargar una base de datos; las que dependen de un filtro se ejecutan en su navegador con DuckDB-WASM sobre las mismas tablas publicadas. Un conjunto de pruebas compara las consultas del modelo con SQL escrito de forma independiente. El sitio se construye con malloyyo y se sirve como archivos estáticos."
+    "build2": "Un modelo semántico de Malloy define todas las medidas de este sitio. Las consultas que no dependen de un filtro se ejecutan al construir el sitio, así que la mayoría de las páginas aparecen sin cargar una base de datos; las que dependen de un filtro se ejecutan en su navegador con DuckDB-WASM sobre las mismas tablas publicadas. Un conjunto de pruebas compara las consultas del modelo con SQL escrito de forma independiente. El sitio se construye con malloyyo y se sirve como archivos estáticos.",
+    "s7": "Informes de Delitos en Internet del FBI IC3 (tablas por estado)",
+    "s7u": "Radar de Fraude: quejas o víctimas y pérdidas por estado y tipo de delito",
+    "s7c": "Anual, {a}–{b}; {n} estados y territorios; leídos del informe de cada año y cotejados con las páginas por estado",
+    "s8": "Libro de Datos de la Red Consumer Sentinel de la FTC",
+    "s8u": "Radar de Fraude: reportes de fraude, pérdidas, medios de contacto y de pago, edad, categorías y cifras por estado",
+    "s8c": "Cifras nacionales {a}–{b} de la edición {e}; cifras por estado de los últimos años",
+    "s9": "Anuncios de servicio público del FBI IC3",
+    "s9u": "Página de últimas alertas del FBI y aviso de la página de inicio",
+    "s9c": "{n} anuncios desde {a}; el más reciente, {date}. Títulos y resúmenes en las palabras del FBI",
+    "s9l": "Obra del gobierno de EE. UU.; enlazada al original",
+    "l8": "El FBI IC3 contaba víctimas hasta 2022 y quejas desde 2023, así que los dos periodos se muestran como series separadas y nunca se comparan directamente. Las cifras nacionales del FBI en este sitio son la suma de las cifras publicadas por estado, no el total nacional del informe.",
+    "l9": "Los reportes de Consumer Sentinel de la FTC proceden de muchas fuentes (entre ellas la CFPB, el BBB y el IC3) y no son una muestra aleatoria. Las cifras de medio de contacto, medio de pago y edad describen a quienes reportaron, no a todas las víctimas.",
+    "l10": "Las cifras del FBI y la FTC son anuales y llegan una vez al año; las quejas ante la CFPB se actualizan cada semana. Un estado puede verse distinto en cada fuente porque cada agencia recibe reportes distintos.",
+    "build3": "El proceso del Radar de Fraude lee los informes anuales del FBI y la FTC, registra la suma de verificación de cada archivo y ejecuta más de 100 comprobaciones (totales, unidades, años duplicados y las reglas sobre qué categorías se pueden sumar) antes de publicar. Un paso aparte lee la lista de anuncios de servicio público del FBI. Lo que no pasa la validación no se publica, y los datos validados anteriores siguen en línea.",
+    "privTitle": "Privacidad",
+    "privOff": "Este sitio no usa cookies, no mide las visitas y no envía su actividad a ningún servicio de analítica. Su elección de idioma se guarda solo en su propio navegador.",
+    "privOn1": "Para saber cuántas personas usan el sitio, FraudSignal utiliza Cloudflare Web Analytics. Cuenta las páginas vistas y registra la página, el sitio de procedencia, el país, el tipo de dispositivo, el navegador y el sistema operativo, y la velocidad de carga. Cloudflare afirma que no recopila datos personales de los visitantes ni sigue a las personas entre sitios web.",
+    "privOn2": "La página «Protéjase y denuncie el fraude» nunca se mide. Elegir filtros, estados o empresas en una página no se registra como una visita aparte, y nada de lo que escriba se envía a ningún lugar.",
+    "privOn3": "Las cifras se usan solo para mejorar este proyecto de investigación estudiantil. Su elección de idioma se guarda solo en su propio navegador.",
+    "privAlways": "FraudSignal nunca pide información personal. Si necesita ayuda con una estafa, comuníquese directamente con las agencias enlazadas en la página de ayuda."
   }
 }

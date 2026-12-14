@@ -15,13 +15,14 @@
     "update": ".venv/bin/python pipeline/update.py",
     "update:dry": ".venv/bin/python pipeline/update.py --dry-run",
     "lint": "malloyyo lint",
-    "test": ".venv/bin/python tests/test_model.py && .venv/bin/python tests/test_market.py && .venv/bin/python tests/test_update.py && node tests/test_trends.mjs && .venv/bin/python tests/test_prerender.py && .venv/bin/python tests/test_i18n.py && .venv/bin/python tests/test_images.py && .venv/bin/python tests/check_public_safety.py",
+    "test": ".venv/bin/python tests/test_model.py && .venv/bin/python tests/test_market.py && .venv/bin/python tests/test_update.py && node tests/test_trends.mjs && node tests/test_analytics.mjs && .venv/bin/python tests/test_prerender.py && .venv/bin/python tests/test_i18n.py && .venv/bin/python tests/test_images.py && .venv/bin/python tests/check_public_safety.py",
     "preview": "node site/serve.mjs 8765",
     "market": ".venv/bin/python market/analysis.py",
     "build:private": "malloyyo dashboard bundle --out data_private/preview_site --title FraudSignal --duckdb bundled --no-serve && node site/prerender.mjs && .venv/bin/python site/images.py && node site/postbuild.mjs --out data_private/preview_site --private && node site/static.mjs --out data_private/preview_site --private",
     "preview:private": "node site/serve.mjs 8766 data_private/preview_site",
     "og": "OG_FONTS=bundled .venv/bin/python site/og/make_og.py && node site/og/render_og.mjs",
-    "deps": "npm ci --cache ./.npm-cache.nosync --no-audit --no-fund; [ -L node_modules ] || { rm -rf node_modules.nosync && mv node_modules node_modules.nosync && ln -s node_modules.nosync node_modules; }; rm -rf .npm-cache.nosync"
+    "deps": "npm ci --cache ./.npm-cache.nosync --no-audit --no-fund; [ -L node_modules ] || { rm -rf node_modules.nosync && mv node_modules node_modules.nosync && ln -s node_modules.nosync node_modules; }; rm -rf .npm-cache.nosync",
+    "test:automation": ".venv/bin/python tests/test_workflows.py"
   },
   "type": "module"
 }

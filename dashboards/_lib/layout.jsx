@@ -21,7 +21,6 @@ export const tj = (key, vars) => rich(t(key), vars);
 
 /** Pages inside the Research Lab, for the breadcrumb (i18n keys). */
 export const LAB = {
-  fraud_intelligence: "lab.crumbExplorer",
   "case-studies": "lab.crumbCases",
   methods: "lab.crumbMethods",
 };

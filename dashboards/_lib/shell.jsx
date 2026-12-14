@@ -35,7 +35,7 @@ export const AREAS = [
 ];
 /** Which area a page belongs to (for the header's current-area mark and the English-only notice). */
 export const AREA_OF = Object.fromEntries(AREAS.flatMap((a) => a.items.map((i) => [i.slug, a.id])));
-Object.assign(AREA_OF, { fraud_intelligence: "research", "case-studies": "research", index: "home" });
+Object.assign(AREA_OF, { "case-studies": "research", index: "home" });
 
 export const REPO = "https://github.com/isabelsm20f-create/fraudsignal";
 const href = (slug, hash) => `./${slug === "index" ? "" : slug + ".html"}${hash ? "#" + hash : ""}`;

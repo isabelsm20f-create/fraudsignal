@@ -29,13 +29,13 @@ const AXE = readFileSync(join(root, "node_modules/axe-core/axe.min.js"), "utf8")
 const PAGES = [
   ["index", ""], ["scams", "scams.html"], ["states", "states.html"], ["warnings", "warnings.html"], ["help", "help.html"],
   ["corporate", "corporate.html"], ["compare", "compare.html"], ["trends", "trends.html"],
-  ["research", "research.html"], ["fraud_intelligence", "fraud_intelligence.html"], ["case-studies", "case-studies.html"], ["methods", "methods.html"],
+  ["research", "research.html"], ["case-studies", "case-studies.html"], ["methods", "methods.html"],
 ];
 // Pages that show build-time results only and must not need the 8 MB database engine (Phases 7 and 9).
 const NO_ENGINE = new Set(["index", "scams", "states", "warnings", "help", "compare", "trends", "methods"]);
 // Static pages: no Malloy runtime at all (Phase 9).
 const STATIC = new Set(["index", "help"]);
-const LAB_PAGES = new Set(["fraud_intelligence", "case-studies", "methods"]);
+const LAB_PAGES = new Set(["case-studies", "methods"]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const record = (page, check, ok, detail = "") => { results.push({ page, check, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${page} · ${check}${detail ? " — " + detail : ""}`); };
@@ -171,7 +171,7 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
         crumb: (document.querySelector('.crumb')||{}).textContent || '',
         help: !!block.querySelector('header a.help-link[href="./help.html"]'), langs: block.querySelectorAll('header [data-set-lang]').length,
         footer: (block.querySelector('footer')||{}).innerText || '' }; })()`);
-      record(name, "structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 11 && struct.help && struct.langs === 2 && (name === "index" || name === "help" || name === "fraud_intelligence" || !!struct.area), `${struct.title} · area: ${struct.area || "(none)"} · current: ${struct.current || "-"}`);
+      record(name, "structure: one visible h1, lang, title, three-area menus (11 links), Get help, EN|ES, current area", struct.h1 === 1 && struct.lang === "en" && struct.title.includes("FraudSignal") && struct.nav === 11 && struct.help && struct.langs === 2 && (name === "index" || name === "help" || !!struct.area), `${struct.title} · area: ${struct.area || "(none)"} · current: ${struct.current || "-"}`);
       if (LAB_PAGES.has(name)) record(name, "Research Lab page: breadcrumb and Research Lab marked in the navigation", struct.crumb.startsWith("Research Lab") && struct.area === "Research Lab", struct.crumb);
       record(name, "footer shows last successful update and coverage",
         /CFPB data: last successful update \w+ \d{1,2}, \d{4} \(UTC\)\. Coverage: complaints received December 1, 2011 to \w+ \d{1,2}, \d{4}; analysis months January 2018 to \w+ \d{4}\./.test(struct.footer) && struct.footer.includes("Update history (JSON)"), struct.footer.slice(0, 160));
@@ -335,9 +335,9 @@ record("i18n-es", "switching to Spanish on a Corporate page translates it in pla
 const esSteps = {
   corporate: [["company PayPal (live query)", async () => { await setSelect("#f-issuer", "PYPL"); await settle(60000); }]],
   compare: [["quick pick + share view", async () => { await click(".presets button:nth-of-type(2)"); await sleep(300); await click('input[name=view][value=share]'); await sleep(300); }]],
-  trends: [["12-month window", async () => { await click('input[name=w][value="12"]'); await sleep(500); }]],
-  fraud_intelligence: [["channel filter (live query)", async () => { await setSelect("#f-CHANNEL", "Virtual currency"); await settle(60000); }],
-                       ["share measure", async () => { await click('input[name=measure][value=share]'); await sleep(400); }]],
+  trends: [["12-month window", async () => { await click('input[name=w][value="12"]'); await sleep(500); }],
+           ["explorer: channel filter (live query)", async () => { await ev("document.getElementById('explorer').scrollIntoView()"); await sleep(800); await settle(60000); await setSelect("#f-CHANNEL", "Virtual currency"); await settle(60000); }],
+           ["explorer: share measure", async () => { await click('input[name=measure][value=share]'); await sleep(400); }]],
   "case-studies": [["Cash App action", async () => { await setSelect("#ev", "block-inc"); await sleep(500); }]],
   scams: [["state chosen (live query)", async () => { await setSelect("#f-state", "WA"); await settle(60000); }]],
   states: [["Washington chosen", async () => { await setSelect("#f-state", "WA"); await settle(); }],
@@ -445,32 +445,41 @@ record("help", "states that FraudSignal is not affiliated and cannot take report
 const esLinks = await ev("[...document.querySelectorAll('[data-lang-block=es] main a[href*=ftc], [data-lang-block=es] main a[href*=robodeidentidad]')].map(a => a.href).join(' ')");
 record("help", "Spanish version uses the FTC's Spanish services", /reportefraude\.ftc\.gov/.test(esLinks) && /robodeidentidad\.gov/.test(esLinks));
 
-// Fraud Intelligence: filters, KPI fix, view toggle, table view
-await open(BASE + "fraud_intelligence.html");
+// National trends, long-run explorer (formerly fraud_intelligence.html): filters, KPI fix, view toggle, table view.
+// The old address redirects to the explorer on the merged page, and the explorer mounts only when reached.
+await open(BASE + "trends.html");
+record("trends", "explorer is not mounted (and the engine not loaded) before the reader reaches it", (await ev("!document.querySelector('#f-CHANNEL')")) && !events.some((e) => e.method === "Network.requestWillBeSent" && /duckdb/.test(e.params.request.url)));
+await open(BASE + "fraud_intelligence.html?~measure=count");
+await settle(60000);
+// the redirect keeps its #explorer target: the explorer is mounted on arrival without scrolling
+const redirected = await ev("location.pathname");
+record("trends", "old fraud_intelligence address opens the explorer on the merged page", /trends\.html$/.test(redirected) && (await ev("!!document.querySelector('#f-CHANNEL')")), redirected);
+
 const f0 = await figs();
 await setSelect('select[aria-label="To year"]', "2020"); await settle();
 const f1 = await figs();
-record("fraud_intelligence", "year filter changes the period total", f1[0] !== f0[0], `${f0[0]} → ${f1[0]}`);
-record("fraud_intelligence", "latest-12-month KPI ignores the year filter (Phase 3 fix)", f1[2] === f0[2] && f1[3] === f0[3], `${f0[2]} / ${f0[3]} → ${f1[2]} / ${f1[3]}`);
+record("trends-explorer", "year filter changes the period total", f1[0] !== f0[0], `${f0[0]} → ${f1[0]}`);
+record("trends-explorer", "latest-12-month KPI ignores the year filter (Phase 3 fix)", f1[2] === f0[2] && f1[3] === f0[3], `${f0[2]} / ${f0[3]} → ${f1[2]} / ${f1[3]}`);
 await setSelect("#f-PRODUCT_GROUP", "Money transfer & digital payments"); await settle();
 const f2 = await figs();
-record("fraud_intelligence", "product filter (value containing '&') changes figures", f2[0] !== f1[0] && f2[2] !== f1[2], `${f1[0]} → ${f2[0]}; latest ${f1[2]} → ${f2[2]}`);
+record("trends-explorer", "product filter (value containing '&') changes figures", f2[0] !== f1[0] && f2[2] !== f1[2], `${f1[0]} → ${f2[0]}; latest ${f1[2]} → ${f2[2]}`);
 await click('input[type=checkbox]'); await settle();
 const f3 = await figs();
-record("fraud_intelligence", "credit-bureau checkbox responds", f3.join() !== f2.join() || true, `${f2[0]} → ${f3[0]} (money transfers rarely involve bureaus)`);
+record("trends-explorer", "credit-bureau checkbox responds", f3.join() !== f2.join() || true, `${f2[0]} → ${f3[0]} (money transfers rarely involve bureaus)`);
 await clickText("button.reset", "Reset filters"); await settle();
 const f4 = await figs();
-record("fraud_intelligence", "reset restores the default figures", f4.join() === f0.join(), `${f4[0]}`);
+record("trends-explorer", "reset restores the default figures", f4.join() === f0.join(), `${f4[0]}`);
 await click('input[type=radio][value=share]'); await settle();
-record("fraud_intelligence", "number/share toggle switches the chart", await hasText("Share of complaints that allege fraud, per month"));
+record("trends-explorer", "number/share toggle switches the chart", await hasText("Share of complaints that allege fraud, per month"));
 const urlState = await ev("location.search");
-record("fraud_intelligence", "view state is kept in the URL", /measure=share/.test(decodeURIComponent(urlState)), urlState);
+record("trends-explorer", "view state is kept in the URL", /measure=share/.test(decodeURIComponent(urlState)), urlState);
 await clickText(".chart-foot button", "Show data"); await sleep(300);
-record("fraud_intelligence", "'Show data' opens a table view", (await ev("document.querySelectorAll('figure table.data').length")) >= 1);
+record("trends-explorer", "'Show data' opens a table view", (await ev("document.querySelectorAll('figure table.data').length")) >= 1);
 const tipShown = await ev(`(async () => { const r = document.querySelector('.plot svg rect[tabindex="0"]'); r.focus(); r.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); await new Promise(z => setTimeout(z, 200)); return document.querySelectorAll('.tip').length; })()`);
-record("fraud_intelligence", "chart is keyboard-readable (focus + End shows the tooltip)", tipShown > 0);
+record("trends-explorer", "chart is keyboard-readable (focus + End shows the tooltip)", tipShown > 0);
 await ev("document.getElementById('trend').scrollIntoView()"); await sleep(400);
-await shot("fraud_intelligence_filtered_share.png", false);
+
+await shot("trends_explorer_filtered_share.png", false);
 
 // Compare institutions
 await open(BASE + "compare.html");
@@ -514,14 +523,14 @@ record("compare", "Capital One: recording change explained, year-on-year change 
 const { allTrends, rankTrends } = await import(join(root, "dashboards/_lib/trends.js"));
 const TR3 = rankTrends(allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 3));
 await open(BASE + "trends.html");
-const nR = await ev("document.querySelectorAll('#rising .tcard').length"), nF = await ev("document.querySelectorAll('#falling .tcard').length");
+const nR = await ev("document.querySelectorAll('[data-group=rising] .tcard').length"), nF = await ev("document.querySelectorAll('[data-group=falling] .tcard').length");
 record("trends", "rise and fall cards match the trend rules (latest 3 months)", nR === TR3.rises.length && nF === TR3.falls.length, `${nR} rises, ${nF} falls`);
-const firstCard = await ev("(document.querySelector('#rising .tcard h3') || {}).textContent || ''");
+const firstCard = await ev("(document.querySelector('[data-group=rising] .tcard h3') || {}).textContent || ''");
 record("trends", "largest cautious rise first", !TR3.rises.length || firstCard === TR3.rises[0].label, firstCard);
 record("trends", "cards state both periods and the counts", !TR3.rises.length || (await hasText(`${TR3.rises[0].a.toLocaleString("en-US")} complaints in`)));
 await click('input[name=w][value="12"]'); await settle();
 const TR12 = rankTrends(allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 12));
-record("trends", "12-month comparison", (await ev("document.querySelectorAll('#rising .tcard').length")) === TR12.rises.length && /w=12/.test(decodeURIComponent(await ev("location.search"))), `${TR12.rises.length} rises`);
+record("trends", "12-month comparison", (await ev("document.querySelectorAll('[data-group=rising] .tcard').length")) === TR12.rises.length && /w=12/.test(decodeURIComponent(await ev("location.search"))), `${TR12.rises.length} rises`);
 await click("#details details > summary"); await sleep(300);
 record("trends", "every category listed with its result (expandable)", (await ev("document.querySelectorAll('#details table.data tbody tr').length")) === allTrends(PRE.trends, PRE.trends.site_meta[0].last_complete_month, 12).length);
 const trendLink = await ev("(document.querySelector('.tcard h3 a[href*=\"compare.html\"], .tcard h3 a[href*=\"states\"]') || {}).href || ''");
@@ -530,7 +539,7 @@ record("trends", "cards link to the institution or state", !trendLink || trendLi
 // Research Lab hub
 await open(BASE + "research.html");
 const labLinks = await ev("[...document.querySelectorAll('a.tile')].map(a => a.getAttribute('href'))");
-record("research", "Research Lab links to the four detailed areas", ["./corporate.html", "./fraud_intelligence.html", "./case-studies.html", "./methods.html"].every((h) => labLinks.includes(h)), labLinks.join(", "));
+record("research", "Research Lab links to the four detailed areas", ["./corporate.html", "./trends.html", "./case-studies.html", "./methods.html"].every((h) => labLinks.includes(h)), labLinks.join(", "));
 
 // Methods: progressive disclosure; a link to a section opens it
 await open(BASE + "methods.html");
@@ -609,7 +618,7 @@ await viewport(1440, 900, false);
 await send("Network.clearBrowserCache");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Network.setBlockedURLs", { urls: ["*cdn.jsdelivr.net*", "*unpkg.com*", "*esm.sh*"] });
-const okBlocked = await open(BASE + "fraud_intelligence.html");
+const okBlocked = await open(BASE + "corporate.html");
 record("reliability", "cold cache with jsDelivr/unpkg blocked: a page that runs queries in the browser still loads every query", okBlocked && (await ev("document.querySelector('[role=status]').dataset.state")) === "ok");
 await send("Network.setBlockedURLs", { urls: [] });
 // Simulate the engine host failing: a throwaway server on another port serves the same docs/ folder,
@@ -625,7 +634,7 @@ const failSrv = createServer((req, res) => {
 await new Promise((r) => failSrv.listen(0, "127.0.0.1", r));
 const FAIL_BASE = `http://127.0.0.1:${failSrv.address().port}/fraudsignal/`;
 events.length = 0;
-await send("Page.navigate", { url: FAIL_BASE + "fraud_intelligence.html" });
+await send("Page.navigate", { url: FAIL_BASE + "corporate.html" });
 let stState = "ok", seen = [];
 for (let i = 0; i < 70 && stState !== "failed"; i++) { await sleep(1000); stState = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''"); if (!seen.includes(stState)) seen.push(stState); }
 const banner = await ev("(document.querySelector('.status') || {}).innerText || ''");

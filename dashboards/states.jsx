@@ -148,7 +148,7 @@ export default function Dashboard() {
   const mapSel = sel ? mapRows.find((r) => r.state === sel) : null;
   const tip = (name) => {
     const r = mapRows.find((x) => x.name === name);
-    return <TipRows title={name} rows={r && r.value != null ? [
+    return <TipRows title={periodText ? `${name}, ${periodText}` : name} rows={r && r.value != null ? [
       { k: metricLabel, v: mapFmt(r.value) },
       { k: t("states.tipVsUs"), v: natValue ? `${f.one(r.value / natValue)}×` : "–" },
     ] : [{ k: t("states.mapNoData"), v: "" }]} note={t("states.tipClick")} />;
@@ -412,7 +412,7 @@ export default function Dashboard() {
           <div className="prose">
             <p>{t("states.cfpbCalc1")}</p>
             <p>{unl ? t("states.cfpbUnlocated", { pct: f.pct(unl.unlocated / (unl.all_complaints || 1), 1), n: f.int(unl.unlocated), total: f.int(unl.all_complaints) }) + " " : ""}{t("states.cfpbCalc2")}</p>
-            <p>{withLink(t("states.cfpbExplorer"), <a href="./fraud_intelligence.html">{t("states.cfpbExplorerLink")}</a>)}</p>
+            <p>{withLink(t("states.cfpbExplorer"), <a href="./trends.html#explorer">{t("states.cfpbExplorerLink")}</a>)}</p>
           </div>
         </More>
         <More title={lang === "es" ? "Cómo leer estas cifras" : "How to read these figures"}>

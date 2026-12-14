@@ -99,8 +99,9 @@ case("IM2", "flag_summary counts per issuer",
 case("IM3", "flagged_months returns every flagged issuer-month",
      "run: issuer_monitor -> { where: any_flag aggregate: issuer_months }",
      sql(f"SELECT count(*) FROM {IND} WHERE flag_volume OR flag_share OR flag_peer"))
+# The `counts` join is internal (Phase 9): queries use the documented by-type measures built on it.
 case("IM4", "join to issuer_month: scam / unauthorized complaints for XYZ in 2025",
-     "run: issuer_monitor -> { where: issuer_id = 'XYZ' and received_month >= @2025-01 and received_month < @2026-01 aggregate: s is counts.scam_n.sum(), u is counts.unauthorized_n.sum(), d is direct_fraud_complaints }",
+     "run: issuer_monitor -> { where: issuer_id = 'XYZ' and received_month >= @2025-01 and received_month < @2026-01 aggregate: s is scam_complaints, u is unauthorized_complaints, d is direct_fraud_complaints }",
      sql(f"""SELECT sum(scam_n), sum(unauthorized_n), sum(direct_n) FROM {IM} WHERE issuer_id='XYZ' AND year(month)=2025"""))
 case("IM5", "peer_rel_growth_pct = exp(log) - 1 (BAC, Jan 2025)",
      "run: issuer_monitor -> { where: issuer_id = 'BAC' and received_month = @2025-01 group_by: peer_rel_growth_pct }",
@@ -121,7 +122,7 @@ case("TX1", "taxonomy class totals",
 
 # ---------------- dashboards with givens (Phase 4 pages) ----------------
 base_where = "is_complete_month AND NOT pre_2017_taxonomy"
-FI = "dashboards/fraud_intelligence.malloy"
+FI = "dashboards/trends.malloy"  # the long-run explorer, merged into National trends (Phase 9)
 GEO = "dashboards/states.malloy"
 CRM = "dashboards/corporate.malloy"
 ADR = "dashboards/case-studies.malloy"

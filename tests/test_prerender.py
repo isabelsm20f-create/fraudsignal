@@ -70,8 +70,9 @@ check("index.html is the static home page (no Malloy runtime) with its build-tim
       "assets/chunk-" not in home and 'data-lang-block="en"' in home and 'data-lang-block="es"' in home
       and pre["home"]["home_latest_alert"][0]["title"].replace("&", "&amp;") in home)
 for old, new in {"overview": "./", "geographic_intelligence": "./states.html", "report": "./help.html", "corporate_risk_monitor": "./corporate.html",
-                 "methodology": "./methods.html", "alternative_data_research": "./case-studies.html"}.items():
-    check(f"{old}.html redirects to {new} (relative, keeps query and fragment)", f'location.replace({json.dumps(new)}+s+location.hash)' in (D / f"{old}.html").read_text())
+                 "methodology": "./methods.html", "alternative_data_research": "./case-studies.html", "fraud_intelligence": "./trends.html#explorer"}.items():
+    t = (D / f"{old}.html").read_text()
+    check(f"{old}.html redirects to {new} (relative, keeps query and fragment)", f'var to={json.dumps(new)}' in t and "location.replace(to+s+(location.hash||f))" in t)
 
 # ---- 2. no filter-dependent query prerendered
 for f in sorted((ROOT / "dashboards").glob("*.malloy")):

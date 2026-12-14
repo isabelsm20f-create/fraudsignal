@@ -15,6 +15,7 @@ export default function Dashboard() {
   const cos = useQ("mt_issuers");
   const meta = useQ("site_meta").first;
   const act = useQ("mt_actions").first;
+  const ic3 = useQ("mt_radar_ic3").first, ftc = useQ("mt_radar_ftc").first, alerts = useQ("mt_radar_alerts").first;
   const yr = (v) => String(v).slice(0, 4);
   const nCos = cos.rows.length, nListed = cos.rows.filter((r) => r.ticker && r.ticker !== "Private").length;
   const [showRules, setShowRules] = useState(false);
@@ -41,6 +42,9 @@ export default function Dashboard() {
           columns={[{ key: "s", label: T("colSource") }, { key: "u", label: T("colUsed") }, { key: "c", label: T("colCoverage") }, { key: "l", label: T("colTerms") }]}
           rows={[
             { s: <a href="https://www.consumerfinance.gov/data-research/consumer-complaints/">{T("s1")}</a>, u: T("s1u"), c: meta ? T("s1c", { n: fmtInt(meta.total_complaints), date: fmtDate(meta.snapshot_date), month: fmtMonthLong(meta.last_complete_month) }) : "", l: T("s1l") },
+            { s: <a href="https://www.ic3.gov/AnnualReport/Reports">{T("s7")}</a>, u: T("s7u"), c: ic3 ? T("s7c", { a: ic3.first_year, b: ic3.last_year, n: ic3.places }) : "…", l: T("pd") },
+            { s: <a href="https://www.ftc.gov/news-events/data-visualizations/consumer-sentinel-network-data-book">{T("s8")}</a>, u: T("s8u"), c: ftc ? T("s8c", { a: ftc.first_year, b: ftc.last_year, e: ftc.edition }) : "…", l: T("pd") },
+            { s: <a href="https://www.ic3.gov/PSA">{T("s9")}</a>, u: T("s9u"), c: alerts ? T("s9c", { n: fmtInt(alerts.warnings), a: yr(alerts.first_date), date: fmtDate(alerts.last_date) }) : "…", l: T("s9l") },
             { s: <a href="https://www.census.gov/programs-surveys/popest.html">{T("s2")}</a>, u: T("s2u"), c: T("s2c"), l: T("pd") },
             { s: <a href="https://www.consumerfinance.gov/enforcement/actions/">{T("s3")}</a>, u: T("s3u"), c: act ? T("s3c", { n: act.actions, a: yr(act.first_date), b: yr(act.last_date) }) : "…", l: T("pd") },
             { s: <a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a>, u: T("s4u"), c: nListed ? T("s4c", { n: nListed }) : T("s4cNo"), l: T("s4l") },
@@ -152,7 +156,23 @@ export default function Dashboard() {
             <li>{T("l5", { n: nCos || T("fewCos") })}</li>
             <li>{T("l6", { a: act ? act.actions : "…", p: act ? act.pairs : "…" })}</li>
             <li>{T("l7")}</li>
+            <li>{T("l8")}</li>
+            <li>{T("l9")}</li>
+            <li>{T("l10")}</li>
           </ul>
+        </div>
+      </Section>
+
+      <Section collapsible id="privacy" title={T("privTitle")}>
+        <div className="prose">
+          {typeof window !== "undefined" && window.__FS_ANALYTICS__ ? (
+            <>
+              <p>{T("privOn1")}</p>
+              <p>{T("privOn2")}</p>
+              <p>{T("privOn3")}</p>
+            </>
+          ) : <p>{T("privOff")}</p>}
+          <p>{T("privAlways")}</p>
         </div>
       </Section>
 
@@ -160,6 +180,7 @@ export default function Dashboard() {
         <div className="grid-2 prose">
           <div>
             <p>{T("build1")}</p>
+            <p>{T("build3")}</p>
           </div>
           <div>
             <p>{T("build2")}</p>

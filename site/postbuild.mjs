@@ -12,7 +12,7 @@
 // Open Graph URLs come from site/site.config.json: set "publicUrl" (e.g. https://<user>.github.io/fraudsignal/)
 // before publishing so LinkedIn gets absolute og:url / og:image links.
 import { readFileSync, writeFileSync, readdirSync, copyFileSync, existsSync, rmSync, statSync, mkdirSync } from "node:fs";
-import { LANG_BOOT, FONT_PRELOAD, FAVICON_SVG, statusData } from "./head.mjs";
+import { LANG_BOOT, FONT_PRELOAD, FAVICON_SVG, statusData, analyticsTag } from "./head.mjs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -53,9 +53,8 @@ const PAGES = {
   warnings: { title: I18N.warnings.metaTitle, desc: I18N.warnings.metaDesc },
   corporate: { title: I18N["corp"].metaTitle, desc: `Three separate indicators of unusual fraud-complaint activity for ${N_COS} U.S. banks and payment companies, from CFPB complaints, to ${LAST_MONTH}.` },
   compare: { title: I18N["cmp"].metaTitle, desc: `Put up to four of ${N_COS} U.S. banks and payment apps side by side: what their customers report to the CFPB, how it is changing, and any unusual activity.` },
-  trends: { title: I18N["trd"].metaTitle, desc: `The clearest rises and falls in CFPB complaints alleging fraud, by type, payment method, state and institution, to ${LAST_MONTH}.` },
+  trends: { title: I18N["trd"].metaTitle, desc: `National trends in CFPB complaints alleging fraud: the clearest recent rises and falls by type, payment method, state and institution, and a long-run explorer since 2018, to ${LAST_MONTH}.` },
   research: { title: I18N["lab"].metaTitle, desc: "How FraudSignal measures what it shows: methods, national trends, case studies and the Malloy model behind every number." },
-  fraud_intelligence: { title: I18N["fi"].metaTitle, desc: "National trends in CFPB complaints alleging fraud, by fraud type and payment channel." },
   "case-studies": { title: I18N["cs"].metaTitle, desc: "Complaint activity around CFPB enforcement actions, case studies and the stock-return test." },
   methods: { title: I18N["mt"].metaTitle, desc: "How FraudSignal classifies complaints and reports, builds its indicators and handles the limits of each source." },
 };
@@ -63,6 +62,7 @@ const PAGES = {
 const REDIRECTS = {
   overview: "./", geographic_intelligence: "./states.html", report: "./help.html",
   corporate_risk_monitor: "./corporate.html", methodology: "./methods.html", alternative_data_research: "./case-studies.html",
+  fraud_intelligence: "./trends.html#explorer", // merged into National trends (Phase 9)
 };
 const QUERIES = existsSync(join(root, "build/queries.json")) ? JSON.parse(readFileSync(join(root, "build/queries.json"), "utf8")) : {};
 const IMG = existsSync(join(root, "build/images.json")) ? JSON.parse(readFileSync(join(root, "build/images.json"), "utf8")) : {};
@@ -139,7 +139,8 @@ for (const f of readdirSync(docs).filter((f) => f.endsWith(".html") && f !== "in
     `<script>window.__FS_QUERIES__ = ${JSON.stringify(QUERIES[slug] || {}).replace(/</g, "\\u003c")}; window.__FS_IMG__ = ${JSON.stringify(IMG).replace(/</g, "\\u003c")}; window.__FS_STATUS__ = ${JSON.stringify(STATUS)};</script>`,
     // the Research Lab's pages run filtered queries in the browser: warm the engine's cache from the hub
     ...(slug === "research" ? [`<link rel="prefetch" href="./duckdb/duckdb-eh.wasm" as="fetch" crossorigin>`, `<link rel="prefetch" href="./duckdb/duckdb-browser-eh.worker.js">`] : []),
-  ].join("\n");
+    analyticsTag(cfg, slug, PRIVATE),
+  ].filter(Boolean).join("\n");
   const priv = PRIVATE ? [`<meta name="robots" content="noindex, nofollow">`, ...(slug === "case-studies" ? [marketScript] : [])].join("\n") + "\n" : "";
   // language before first paint: right after <head> opens
   html = html.replace(/<head>/, "<head>\n" + LANG_BOOT);
@@ -157,7 +158,7 @@ for (const [old, to] of Object.entries(REDIRECTS)) {
   writeFileSync(join(docs, `${old}.html`), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>FraudSignal: this page has moved</title>
 <meta name="robots" content="noindex"><link rel="canonical" href="${esc(absUrl(to.replace(/^\.\//, "")))}">
-<script>(function(){var s=location.search;${old === "geographic_intelligence" ? 'if(/[?&](~|%7E)period=/i.test(s)&&!/[?&](~|%7E)map=/i.test(s))s+=(s?"&":"?")+"~map=cfpb";' : ""}location.replace(${JSON.stringify(to)}+s+location.hash)})();</script>
+<script>(function(){var s=location.search;${old === "geographic_intelligence" ? 'if(/[?&](~|%7E)period=/i.test(s)&&!/[?&](~|%7E)map=/i.test(s))s+=(s?"&":"?")+"~map=cfpb";' : ""}var to=${JSON.stringify(to)},h=to.indexOf("#"),f=h<0?"":to.slice(h);if(h>=0)to=to.slice(0,h);location.replace(to+s+(location.hash||f))})();</script>
 <meta http-equiv="refresh" content="0; url=${esc(to)}">
 </head><body><p style="font:16px/1.5 Georgia,serif;max-width:600px;margin:48px auto;padding:0 20px">This page has moved: <a href="${esc(to)}">continue to the new page</a>.</p></body></html>
 `);

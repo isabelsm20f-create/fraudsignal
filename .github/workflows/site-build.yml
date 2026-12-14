@@ -1,0 +1,138 @@
+# Shared site rebuild (Phase 9). One place that turns the data on main into the published site.
+#
+# PREPARED, NOT ACTIVE. It has no schedule. It runs only when another workflow calls it (radar-update.yml after a
+# validated annual FBI/FTC data commit) or when started by hand (Actions -> "Site build" -> Run workflow). A manual
+# run is a practice run unless "publish" is ticked. Deployment additionally needs FRAUDSIGNAL_AUTOMATION = on.
+#
+# Why it exists: the pages contain build-time query results (site/prerender.mjs), so new FBI or FTC annual numbers
+# only reach the site after a rebuild. The CFPB weekly update (update-data.yml) rebuilds inside its own job.
+# Both share the concurrency group "fraudsignal-site", so two rebuilds never run at the same time and never
+# overwrite each other's HTML. A rebuild always checks out the LATEST main, so it includes every source's data.
+#
+# Failure handling (the previous site stays online):
+#   * build, tests or the public-safety check fail -> nothing is committed, nothing is deployed;
+#   * anything outside docs/ and validation/*.md|json is staged -> the run stops before committing;
+#   * the deploy job runs only after a successful commit; GitHub Pages keeps serving the previous deployment
+#     if the deploy itself fails.
+# Rollback: revert the rebuild commit on main (git revert <sha>; git push). The push touches docs/**, so
+# deploy-pages.yml redeploys the reverted site. Details: AUTOMATION.md.
+name: Site build
+
+on:
+  workflow_call:
+    inputs:
+      reason:
+        description: "Why the site is rebuilt (goes into the commit message)"
+        type: string
+        required: true
+      publish:
+        description: "Commit and deploy the rebuilt site"
+        type: boolean
+        default: false
+    outputs:
+      published:
+        description: "true when a rebuilt site was committed to main"
+        value: ${{ jobs.build.outputs.published }}
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why the site is rebuilt"
+        default: "manual rebuild"
+      publish:
+        description: "Commit and deploy the rebuilt site (off = practice run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # Same group as the CFPB update job: rebuilds queue behind each other and never overlap.
+    concurrency:
+      group: fraudsignal-site
+      cancel-in-progress: false
+    permissions:
+      contents: write             # commit docs/
+    outputs:
+      published: ${{ steps.commit.outputs.published }}
+    env:
+      PUBLISH: ${{ inputs.publish }}
+      REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main                 # the latest main, including any data commit made just before this run
+          fetch-depth: 1
+      - name: Isolation guard (no restricted files in the checkout)
+        run: |
+          set -euo pipefail
+          if [ -e data_private ]; then echo "::error::data_private/ must never be in the repository"; exit 1; fi
+          if git ls-files | grep -Ei '\.(xlsx|xls|xlsm)$|factset|pricehistory'; then
+            echo "::error::restricted-looking files are tracked"; exit 1; fi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: python -m venv .venv && .venv/bin/pip install -q -r pipeline/requirements.txt
+      - name: Public-safety checks (before building)
+        run: .venv/bin/python tests/check_public_safety.py
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install site and Malloy tooling
+        run: npm ci --no-audit --no-fund
+      - name: Build the site
+        run: npm run build
+      - name: Test (model, data, pages) and public-safety check of the built site
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          set -euo pipefail
+          npm test
+          .venv/bin/python tests/test_radar.py
+          npx malloyyo lint
+          node site/serve.mjs 8765 >/tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/fraudsignal/ >/dev/null && break; sleep 1; done
+          CI=1 node tests/browser_check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-build-report-${{ github.run_id }}
+          path: |
+            validation/browser_test_report.md
+            validation/model_test_report.md
+            validation/radar_test_report.md
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Commit the rebuilt site
+        id: commit
+        if: env.PUBLISH == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs validation
+          if git diff --cached --name-only | grep -vE '^(docs/|validation/[^/]+\.(md|json)$)'; then
+            echo "::error::unexpected file staged"; exit 1; fi
+          if git diff --cached --quiet; then echo "site unchanged"; echo "published=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q -m "Site rebuild: $REASON"
+          for attempt in 1 2 3 4 5; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then
+              echo "published=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "push attempt $attempt failed; retrying"; sleep $((attempt * 20))
+          done
+          echo "::error::could not push after 5 attempts"; exit 1
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.published == 'true' && vars.FRAUDSIGNAL_AUTOMATION == 'on'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

@@ -97,6 +97,17 @@ export default function Dashboard({ givens }) {
 
   const cur = s.length ? s[s.length - 1] : null;
   const ok = cur && cur.reliability === "ok";
+  // "In short": one sentence from the same rows the figures and charts use (latest month, last 24 months)
+  const last24 = s.slice(-24), assessed24 = last24.filter((r) => r.reliability === "ok");
+  const flagged24 = assessed24.filter((r) => r.flag_volume || r.flag_share || r.flag_peer).length;
+  const curFlags = cur ? [cur.flag_volume && T("flagVolume"), cur.flag_share && T("flagShare"), cur.flag_peer && T("flagPeers")].filter(Boolean) : [];
+  const where = cur && cur.baseline_upper_direct_n != null
+    ? (cur.direct_n > cur.baseline_upper_direct_n ? "above" : cur.direct_n < cur.baseline_lower_direct_n ? "below" : "within") : null;
+  const summary = cur && name ? [
+    T(where ? `sum.${where}` : "sum.noRange", { name, month: fmtMonthLong(cur.received_month), n: fmtInt(cur.direct_n) }),
+    !ok ? T("sum.notAssessed") : curFlags.length ? T("sum.flagged", { list: curFlags.join(", ").toLowerCase() }) : T("sum.noFlag"),
+    T("sum.history", { k: flagged24, m: assessed24.length }),
+  ].join(" ") : null;
   const notAssessed = cur && !ok ? T("notAssessedWhy", { why: REL(cur.reliability).toLowerCase() }) : null;
   const flaggedTag = (on) => (on ? ` · ${T("flaggedLc")}` : "");
   const glance = [
@@ -141,6 +152,7 @@ export default function Dashboard({ givens }) {
         </div>
         {info && <p className="small muted" style={{ margin: "0 0 18px" }}>{T("cfpbNames")} <span lang="en">{info.cfpb_names}</span>{info.sec_cik ? ` · SEC CIK ${info.sec_cik}` : ""}</p>}
         <Figures items={glance} />
+        {summary && <p className="in-short"><b>{T("sum.lead")}</b> {summary}</p>}
         {proforma && (
           <Note title={T("recTitle")}>
             <p>{T("recText")}</p>

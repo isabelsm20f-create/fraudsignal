@@ -17,7 +17,7 @@ export default function Dashboard() {
   const tiles = [
     { tone: "rose", href: "./corporate.html", t: T("t1"), d: T("d1"),
       k: r ? T("k1", { n: r.flagged, of: r.institutions }) : dots, kl: meta ? T("kl1", { month: fmtMonthLong(meta.last_complete_month) }) : "" },
-    { tone: "blue", href: "./fraud_intelligence.html", t: T("t2"), d: T("d2"),
+    { tone: "blue", href: "./trends.html", t: T("t2"), d: T("d2"),
       k: meta ? `2018–${String(meta.last_complete_month).slice(0, 4)}` : dots, kl: meta ? T("kl2", { month: fmtMonthLong(meta.last_complete_month) }) : "" },
     { tone: "sand", href: "./case-studies.html", t: T("t3"), d: T("d3"),
       k: acts ? acts.actions : dots, kl: T("kl3") },

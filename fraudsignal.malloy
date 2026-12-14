@@ -192,7 +192,8 @@ source: population_rates is state_month_population_t extend {
 #(agent) A spike can follow public news (e.g. enforcement announcements); a flag is not evidence of misconduct or of a future event.
 source: issuer_monitor is issuer_indicators_t extend {
   join_one: issuer is issuers with issuer_id
-  join_one: counts is issuer_month_t on counts.issuer_id = issuer_id and counts.received_month = received_month
+  // Raw issuer-month counts feed the by-type measures below; internal, so queries use those measures instead.
+  internal join_one: counts is issuer_month_t on counts.issuer_id = issuer_id and counts.received_month = received_month
   join_cross: snap is snapshot
 
   dimension:

@@ -24,11 +24,11 @@ Malloy queries (run through the local malloyyo engine) compared with independent
 | ✅ | IM6 | issuer join: every indicator row matches one issuer (labels non-null) | `index.malloy` | 1 rows |
 | ✅ | EW1 | timing_summary per event, issuer and phase | `index.malloy` | 45 keys vs 45 |
 | ✅ | TX1 | taxonomy class totals | `index.malloy` | 11 keys vs 11 |
-| ✅ | DB1 | Fraud Intelligence, default filters (2018-2026, bureaus excluded): period total | `dashboards/fraud_intelligence.malloy` | 291604 vs 291604 |
-| ✅ | DB2 | Fraud Intelligence, 2025 only, bureaus INCLUDED | `dashboards/fraud_intelligence.malloy` | 81774 vs 81774 |
-| ✅ | DB3 | Fraud Intelligence, product group filter with '&' in the value | `dashboards/fraud_intelligence.malloy` | 67431 vs 67431 |
-| ✅ | DB4 | Phase 3 fix: latest-12-month KPI is unchanged by a 2019-2020 year filter | `dashboards/fraud_intelligence.malloy` | 73693 vs 73693 |
-| ✅ | DB5 | Latest-12-month KPI: previous 12 months, with a channel filter | `dashboards/fraud_intelligence.malloy` | 9261 vs 9261 |
+| ✅ | DB1 | Fraud Intelligence, default filters (2018-2026, bureaus excluded): period total | `dashboards/trends.malloy` | 291604 vs 291604 |
+| ✅ | DB2 | Fraud Intelligence, 2025 only, bureaus INCLUDED | `dashboards/trends.malloy` | 81774 vs 81774 |
+| ✅ | DB3 | Fraud Intelligence, product group filter with '&' in the value | `dashboards/trends.malloy` | 67431 vs 67431 |
+| ✅ | DB4 | Phase 3 fix: latest-12-month KPI is unchanged by a 2019-2020 year filter | `dashboards/trends.malloy` | 73693 vs 73693 |
+| ✅ | DB5 | Latest-12-month KPI: previous 12 months, with a channel filter | `dashboards/trends.malloy` | 9261 vs 9261 |
 | ✅ | DB6 | Fraud by state, latest 12 months: national rate per 100,000 a year (population denominator) | `dashboards/states.malloy` | 21.198673882342103 vs 21.19867388234205 |
 | ✅ | DB7 | Fraud by state, latest 12 months: every state's complaints and person-years | `dashboards/states.malloy` | 52 keys vs 52 |
 | ✅ | DB8 | Fraud by state: Alabama by calendar year (complaints, person-years, months) | `dashboards/states.malloy` | 9 rows |

@@ -1,5 +1,14 @@
 {
   "publicUrl": "https://isabelsm20f-create.github.io/fraudsignal/",
   "siteName": "FraudSignal",
-  "ogImage": "og-image.png"
+  "ogImage": "og-image.png",
+  "analytics": {
+    "_about": "Cloudflare Web Analytics, PREPARED, NOT ACTIVE. To activate (after approval): put the site token from the Cloudflare dashboard in 'token' and set 'enabled' to true, then rebuild. Pages in 'exclude' never load the beacon (help = the fraud-help page). Private builds never load it. See ANALYTICS.md.",
+    "provider": "cloudflare",
+    "enabled": false,
+    "token": "",
+    "exclude": [
+      "help"
+    ]
+  }
 }

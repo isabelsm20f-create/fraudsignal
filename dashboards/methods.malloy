@@ -1,5 +1,6 @@
 // Methodology & sources: definitions, taxonomy, indicator rules, coverage.
 import "../fraudsignal.malloy"
+import "../radar.malloy"
 
 #" How complaints are classified, how the indicators are built, and where the data comes from.
 # artifact { title="Methodology and sources" }
@@ -34,3 +35,13 @@ query: site_meta is snapshot -> { group_by: snapshot_date, last_complete_month, 
 query: mt_actions is enforcement_actions -> {
   aggregate: actions is count(event_id), pairs is count(), first_date is min(event_date), last_date is max(event_date)
 }
+
+#" Fraud Radar coverage for the sources table: FBI IC3 state report years, FTC Data Book years, official warnings.
+query: mt_radar_ic3 is ic3_states -> { aggregate: first_year is report_year.min(), last_year is report_year.max(), places is count(state) }
+#" FTC Consumer Sentinel Data Book: years of national reports in the newest edition, and that edition.
+query: mt_radar_ftc is ftc_reports -> {
+  where: is_latest_edition
+  aggregate: first_year is report_year.min(), last_year is report_year.max(), edition is edition.max()
+}
+#" Official warnings archive: items, sources and date span.
+query: mt_radar_alerts is radar_alerts -> { aggregate: warnings, sources is count(source_id), first_date is published.min(), last_date is published.max() }

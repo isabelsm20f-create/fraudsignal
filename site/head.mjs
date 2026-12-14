@@ -20,3 +20,15 @@ export function statusData(snap, radar) {
     alerts: radar?.alerts?.run_at || null,
   };
 }
+
+/** Cloudflare Web Analytics (prepared, off by default: site/site.config.json "analytics"). Returns the beacon only
+    when it is enabled with a well-formed token, the page is not excluded (the fraud-help page never is tracked)
+    and the build is public. "spa": false: no page views for the filter changes a page writes into its address.
+    window.__FS_ANALYTICS__ tells the Methods page's privacy section that measurement is on. */
+export function analyticsTag(cfg, slug, isPrivate) {
+  const a = cfg && cfg.analytics;
+  if (isPrivate || !a || a.enabled !== true || a.provider !== "cloudflare") return "";
+  if (!/^[0-9a-f]{32}$/i.test(a.token || "")) throw new Error("analytics: enabled but the Cloudflare token is missing or malformed");
+  if ((a.exclude || []).includes(slug)) return "";
+  return `<script>window.__FS_ANALYTICS__="cloudflare"</script>\n<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${a.token}","spa":false}'></script>`;
+}

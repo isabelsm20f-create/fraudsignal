@@ -14,7 +14,9 @@
 #   * different times: daily 06:41 UTC and Mondays 05:11 UTC, far from the CFPB window;
 #   * before committing it waits while a CFPB update run is in progress (up to 90 minutes), then rebases on main
 #     and retries the push, so it never makes the CFPB job's own push fail;
-#   * deployments go through deploy-pages.yml, whose "pages" concurrency group already runs one deploy at a time.
+#   * deployments go through deploy-pages.yml, whose "pages" concurrency group already runs one deploy at a time;
+#   * annual data commits are followed by a rebuild through site-build.yml, which shares the "fraudsignal-site"
+#     group with the CFPB rebuild, so the two rebuilds queue instead of overlapping (Phase 9).
 # A failed validation commits nothing: docs/radar/ keeps the last validated version.
 name: Radar update
 
@@ -51,6 +53,7 @@ jobs:
       data_changed: ${{ steps.commit.outputs.data_changed }}
       exit_code: ${{ steps.run.outputs.exit_code }}
       needs_review: ${{ steps.run.outputs.needs_review }}
+      mode: ${{ steps.run.outputs.mode }}
     env:
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
       MODE: ${{ inputs.mode || (github.event.schedule == '11 5 * * 1' && 'annual' || 'alerts') }}
@@ -85,6 +88,7 @@ jobs:
           esac
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           review=$(jq -r '(.annual.needs_review // []) | length' build/radar_staging/radar_status.json 2>/dev/null || echo 0)
           echo "needs_review=$([ "${review:-0}" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           exit 0
@@ -134,9 +138,24 @@ jobs:
           echo "::error::Radar update failed validation; docs/radar keeps the last validated version."
           exit 1
 
+  # Annual FBI/FTC data change the numbers baked into the pages at build time: rebuild through the shared
+  # site-build.yml (same "fraudsignal-site" queue as the CFPB rebuild; it deploys when it has committed).
+  rebuild:
+    needs: radar
+    if: needs.radar.outputs.data_changed == 'true' && startsWith(needs.radar.outputs.mode, 'annual') && vars.FRAUDSIGNAL_RADAR_PUBLISH == 'on'
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site-build.yml
+    with:
+      reason: "Fraud Radar annual data (${{ needs.radar.outputs.mode }})"
+      publish: true
+
+  # Daily warnings: the pages read alerts_latest.json when opened, so a redeploy is enough (no rebuild).
   deploy:
     needs: radar
-    if: needs.radar.outputs.data_changed == 'true' && vars.FRAUDSIGNAL_RADAR_PUBLISH == 'on' && vars.FRAUDSIGNAL_AUTOMATION == 'on'
+    if: needs.radar.outputs.data_changed == 'true' && !startsWith(needs.radar.outputs.mode, 'annual') && vars.FRAUDSIGNAL_RADAR_PUBLISH == 'on' && vars.FRAUDSIGNAL_AUTOMATION == 'on'
     permissions:
       contents: read
       pages: write
@@ -144,8 +163,8 @@ jobs:
     uses: ./.github/workflows/deploy-pages.yml
 
   notify:
-    needs: [radar, deploy]
-    if: always() && needs.radar.result != 'skipped' && (needs.radar.result == 'failure' || needs.deploy.result == 'failure' || needs.radar.outputs.needs_review == 'true')
+    needs: [radar, rebuild, deploy]
+    if: always() && needs.radar.result != 'skipped' && (needs.radar.result == 'failure' || needs.rebuild.result == 'failure' || needs.deploy.result == 'failure' || needs.radar.outputs.needs_review == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -161,6 +180,8 @@ jobs:
           gh label create radar-update --color 5319E7 --description "Fraud Radar update needs attention" --force >/dev/null
           if [ "${{ needs.radar.result }}" = "failure" ] || [ "${{ needs.deploy.result }}" = "failure" ]; then
             title="Radar update failed: last validated data kept"
+          elif [ "${{ needs.rebuild.result }}" = "failure" ]; then
+            title="Radar data committed, but the site rebuild failed: the previous site is still online"
           else
             title="Radar update needs review (e.g. IC3 corrected a state page, or a flag may be resolved)"
           fi

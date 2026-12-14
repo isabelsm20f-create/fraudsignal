@@ -230,12 +230,17 @@ export function LineChart({
         {refLines.map((r, i) => (
           <g key={i}>
             <line x1={mL} x2={W - mR} y1={y(r.y)} y2={y(r.y)} stroke={C.muted} strokeWidth="1" />
-            {r.label && <text x={W - mR} y={y(r.y) - 5} textAnchor="end" fontSize="12.5" fill={C.axisText}>{r.label}</text>}
           </g>
         ))}
         {prepared.map((s) => (
           <path key={s.key} d={pathFor(s.pts.map((p) => [x(p.x), p.y == null ? null : y(p.y)]))} fill="none" stroke={s.color}
             strokeWidth={s.width || 2} strokeDasharray={s.dash ? "5 4" : undefined} strokeLinejoin="round" strokeLinecap="round" />
+        ))}
+        {/* reference-line labels sit at the left end, above the line, with a halo in the page colour, drawn after
+            the series so a line passing through never hides them */}
+        {refLines.filter((r) => r.label).map((r, i) => (
+          <text key={`rl${i}`} x={mL + 6} y={y(r.y) - 6} textAnchor="start" fontSize="12.5" fill={C.axisText}
+            stroke={C.bg} strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">{r.label}</text>
         ))}
         {markers.map((m, i) => (
           <circle key={i} cx={x(X(m.x))} cy={y(m.y)} r="4.5" fill={m.color || C.rose} stroke="#fff" strokeWidth="2" />
@@ -473,11 +478,13 @@ export function Heatmap({ rows, cols, cells, colorFor, ariaLabel, onRowSelect, s
 /** panels: [{ key, title, series, ... }] — each panel is a compact LineChart with its own scale. */
 export function SmallMultiples({ panels, min = 230, height = 130, ...rest }) {
   if (!panels.length) return <Placeholder height={2 * height + 60} loading={rest.loading} />;
+  // keep every panel's plot on the same baseline when one title wraps to two lines
+  const twoLines = panels.some((p) => String(p.title).length > 26);
   return (
     <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))`, gap: "22px 28px" }}>
       {panels.map((p) => (
         <div key={p.key}>
-          <h4 style={{ fontSize: 14, fontWeight: 600, margin: "0 0 2px" }}>{p.title}</h4>
+          <h4 style={{ fontSize: 14, fontWeight: 600, margin: "0 0 2px", lineHeight: 1.35, minHeight: twoLines ? "2.7em" : undefined }}>{p.title}</h4>
           {p.sub && <div className="small muted" style={{ marginBottom: 4 }}>{p.sub}</div>}
           <LineChart compact height={height} ariaLabel={p.aria || p.title} {...rest} {...p} />
         </div>
