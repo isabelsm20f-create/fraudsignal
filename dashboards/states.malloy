@@ -27,10 +27,11 @@ query: st_ic3_us is ic3_states -> {
 query: st_ic3_types is ic3_crime -> {
   where: label_kind = 'crime_type' and victim_loss_usd is not null and loss_comparable
   group_by: report_year, state
+  order_by: report_year, state
   nest: top is {
     group_by: label
     aggregate: victim_losses
-    order_by: victim_losses desc
+    order_by: victim_losses desc, label   // ties broken by name, so builds are repeatable
     limit: 5
   }
 }
@@ -57,7 +58,7 @@ query: st_ftc_top is ftc_state_top_categories extend {
   where: is_latest_edition
   group_by: report_year, state, category, label_en is lbl.en, label_es is lbl.es
   aggregate: category_reports, share_of_state_reports
-  order_by: report_year desc, state, category_reports desc
+  order_by: report_year desc, state, category_reports desc, category
 }
 
 // ---------------------------------------------------------------- CFPB (weekly), from the former Fraud by state page

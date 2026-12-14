@@ -80,13 +80,26 @@ If you add the privacy notice link to the footer, it can point to `methods.html#
 
 ## Activation (only after your approval)
 
-1. In the Cloudflare dashboard: Web Analytics → Add a site → enter `isabelsm20f-create.github.io`. Copy the
-   token from the snippet.
-2. Set `"enabled": true` and `"token": "<token>"` in `site/site.config.json`. The token is public: it appears
-   in every page. It is not a secret.
-3. Update `tests/test_analytics.mjs`. Its first two checks assert that analytics is off. Change them to assert
-   that it is on and that `help.html` still has no beacon.
-4. The browser check (`tests/browser_check.mjs`) fails on any external request. Allow
-   `static.cloudflareinsights.com` and `cloudflareinsights.com` in that check.
-5. `npm run build`, run the tests, review, then commit and push with approval.
-6. To switch it off, set `"enabled": false` and rebuild.
+What you do (free; nothing to buy; GitHub Pages stays the host):
+1. Create a free Cloudflare account at https://dash.cloudflare.com/sign-up. No domain, nameserver change or
+   payment card is needed for Web Analytics on a site hosted elsewhere.
+2. In the dashboard: **Analytics & Logs → Web Analytics → Add a site**. Enter `isabelsm20f-create.github.io`, and
+   choose the manual JavaScript snippet (not automatic setup, which needs a domain on Cloudflare).
+3. Copy the snippet (or just its 32-character `token`) and send it over.
+
+What happens next (in this repository):
+1. `npm run analytics -- on <token or the whole snippet>` switches it on in `site/site.config.json`. The token is
+   public: it appears in every measured page. It is not a secret.
+2. `npm run build`, then `npm test` and `node tests/browser_check.mjs`. With analytics on, these check that every
+   page except the help page loads the beacon, that the help page never does, and that no other server is
+   contacted.
+3. Commit `site/site.config.json` and `docs/`, and push with your approval.
+4. To switch it off: `npm run analytics -- off`, rebuild, commit, push.
+
+Why it survives automatic rebuilds: the switch lives in the committed `site/site.config.json`, which every build
+reads. That covers the weekly CFPB update, the shared site build and local builds. A rebuild never turns it off,
+and a private build never turns it on.
+
+After the first visits, check in the browser's developer tools (Application → Cookies / Local storage) that the
+beacon sets nothing, and record the result here. Cloudflare's documentation does not state this, nor how
+long data are kept.

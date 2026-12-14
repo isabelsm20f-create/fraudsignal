@@ -196,6 +196,18 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
 
 *Reserved for actual user-testing results. No user testing has been recorded yet; nothing below is invented.*
 
+**Method:**
+- An anonymous bilingual Google Form, about 4 minutes, built by `user_testing/create_form.gs` (Google Apps Script).
+  Its responses go to a Google Sheet with a Summary tab.
+- It covers five navigation tasks, five ratings (navigation, visual design, charts, usefulness, trust), the phone
+  experience, the quality of the Spanish, an overall rating and three optional comment boxes.
+- No name, email or sign-in is collected, and testers are asked not to describe real fraud.
+- `user_testing/analyze_responses.py` turns the downloaded responses into
+  `validation/user_testing_summary.md`, which holds aggregates only. Comments stay in the git-ignored
+  `data_private/`.
+
+**Results:** to be added from `validation/user_testing_summary.md` once responses exist.
+
 | Tester (role, language) | Date | Device | Tasks attempted | What worked | Problems found | Change made |
 |---|---|---|---|---|---|---|
 | | | | | | | |

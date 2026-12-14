@@ -180,7 +180,7 @@ source: ic3_crime is ic3_state_crime_t extend {
     where: label_kind = 'crime_type'
     group_by: label, scam_family
     aggregate: victims, complaints, victim_losses, loss_per_victim, loss_per_complaint
-    order_by: victim_losses desc
+    order_by: victim_losses desc, label
     limit: 15
   }
 }
@@ -437,7 +437,7 @@ source: radar_alerts is alerts_t extend {
   #" The 25 newest warnings, with links to the originals.
   view: recent is {
     group_by: published, source_label, title, url
-    order_by: published desc
+    order_by: published desc, title
     limit: 25
   }
   #" Warnings per year and source.

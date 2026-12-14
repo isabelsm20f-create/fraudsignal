@@ -32,7 +32,7 @@ query: sc_types is sc_crime -> {
   where: label_kind = 'crime_type'
   group_by: report_year, label, scam_family, family_en, family_es, match_quality
   aggregate: victims, complaints, victim_losses, flagged_loss_rows
-  order_by: report_year desc, victim_losses desc
+  order_by: report_year desc, victim_losses desc, label
 }
 
 #" FBI IC3 descriptors (cryptocurrency, AI, …), national, by year. They overlap crime types and are never added to them.
@@ -40,18 +40,19 @@ query: sc_descriptors is sc_crime -> {
   where: label_kind = 'descriptor'
   group_by: report_year, label, facet, facet_en, facet_es
   aggregate: victims, complaints, victim_losses
-  order_by: report_year desc, victim_losses desc
+  order_by: report_year desc, victim_losses desc, label
 }
 
 #" For each year and crime type, the five states with the highest comparable reported loss per resident.
 query: sc_type_states is sc_crime -> {
   where: label_kind = 'crime_type' and pop.population is not null
   group_by: report_year, label
+  order_by: report_year, label
   nest: top is {
     where: victim_loss_usd is not null and loss_comparable
     group_by: state, state_name is pop.state_name
     aggregate: loss_per_resident, victim_losses
-    order_by: loss_per_resident desc
+    order_by: loss_per_resident desc, state   // ties (often $0) broken by state, so builds are repeatable
     limit: 5
   }
 }
@@ -67,7 +68,7 @@ query: sc_state_types is sc_crime -> {
   where: label_kind = 'crime_type' and state ~ $RADAR_STATE
   group_by: report_year, label, scam_family, family_en, family_es
   aggregate: victims, complaints, victim_losses, flagged_loss_rows
-  order_by: report_year desc, victim_losses desc
+  order_by: report_year desc, victim_losses desc, label
 }
 
 #" States and territories in the FBI tables (for the state list).

@@ -88,7 +88,7 @@ names = [s.get("name", s.get("uses", "")) for s in st]
 i_test = next(i for i, s in enumerate(st) if "browser_check" in str(s.get("run", "")))
 i_commit = next(i for i, s in enumerate(st) if s.get("id") == "commit")
 record("A11", "site-build commits only after the build, all test suites, the browser check and the safety check",
-       i_test < i_commit and any("check_public_safety" in str(s.get("run", "")) for s in st[:i_commit]) and "npm test" in st[i_test]["run"] and "test_radar" in st[i_test]["run"], names)
+       i_test < i_commit and any("check_public_safety" in str(s.get("run", "")) for s in st[:i_commit]) and all(t in st[i_test]["run"] for t in ("tests/test_model.py", "tests/test_prerender.py", "tests/check_public_safety.py", "test_radar", "browser_check")) and "test_market.py\n" not in st[i_test]["run"].replace(".venv/bin/python tests/test_market.py", "test_market.py\n"), names)
 called = {str(j.get("uses")) for d in W.values() for j in d["jobs"].values() if j.get("uses")}
 record("A12", "every called workflow exists and can be called", all((ROOT / c[2:]).exists() and "workflow_call" in load(Path(c).name)["on"] for c in called), sorted(called))
 

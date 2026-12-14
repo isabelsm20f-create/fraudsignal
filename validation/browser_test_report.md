@@ -6,7 +6,7 @@ Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · 
 
 | | Page | Check | Detail |
 |---|---|---|---|
-| ✅ | index | desktop: loads and all queries finish | 2061 ms |
+| ✅ | index | desktop: loads and all queries finish | 2663 ms |
 | ✅ | index | desktop: no console errors |  |
 | ✅ | index | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | index | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -23,7 +23,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | index | footer attribution |  |
-| ✅ | scams | desktop: loads and all queries finish | 2068 ms |
+| ✅ | scams | desktop: loads and all queries finish | 2652 ms |
 | ✅ | scams | desktop: no console errors |  |
 | ✅ | scams | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | scams | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -40,7 +40,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | scams | footer attribution |  |
-| ✅ | states | desktop: loads and all queries finish | 2031 ms |
+| ✅ | states | desktop: loads and all queries finish | 2036 ms |
 | ✅ | states | desktop: no console errors |  |
 | ✅ | states | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | states | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -57,7 +57,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | states | footer attribution |  |
-| ✅ | warnings | desktop: loads and all queries finish | 2021 ms |
+| ✅ | warnings | desktop: loads and all queries finish | 2025 ms |
 | ✅ | warnings | desktop: no console errors |  |
 | ✅ | warnings | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -74,7 +74,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | warnings | footer attribution |  |
-| ✅ | help | desktop: loads and all queries finish | 2041 ms |
+| ✅ | help | desktop: loads and all queries finish | 2030 ms |
 | ✅ | help | desktop: no console errors |  |
 | ✅ | help | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | help | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -91,7 +91,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | help | footer attribution |  |
-| ✅ | corporate | desktop: loads and all queries finish | 4544 ms |
+| ✅ | corporate | desktop: loads and all queries finish | 4643 ms |
 | ✅ | corporate | desktop: no console errors |  |
 | ✅ | corporate | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -108,7 +108,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | corporate | footer attribution |  |
-| ✅ | compare | desktop: loads and all queries finish | 2039 ms |
+| ✅ | compare | desktop: loads and all queries finish | 2040 ms |
 | ✅ | compare | desktop: no console errors |  |
 | ✅ | compare | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | compare | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -125,7 +125,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | compare | footer attribution |  |
-| ✅ | trends | desktop: loads and all queries finish | 2045 ms |
+| ✅ | trends | desktop: loads and all queries finish | 2035 ms |
 | ✅ | trends | desktop: no console errors |  |
 | ✅ | trends | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | trends | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -142,7 +142,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | trends | footer attribution |  |
-| ✅ | research | desktop: loads and all queries finish | 2028 ms |
+| ✅ | research | desktop: loads and all queries finish | 2033 ms |
 | ✅ | research | desktop: no console errors |  |
 | ✅ | research | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | research | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -158,7 +158,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | research | footer attribution |  |
-| ✅ | case-studies | desktop: loads and all queries finish | 2032 ms |
+| ✅ | case-studies | desktop: loads and all queries finish | 2034 ms |
 | ✅ | case-studies | desktop: no console errors |  |
 | ✅ | case-studies | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -175,7 +175,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | case-studies | footer attribution |  |
-| ✅ | methods | desktop: loads and all queries finish | 2033 ms |
+| ✅ | methods | desktop: loads and all queries finish | 2028 ms |
 | ✅ | methods | desktop: no console errors |  |
 | ✅ | methods | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | methods | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
@@ -193,7 +193,7 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | methods | footer attribution |  |
-| ✅ | index | mobile: loads and all queries finish | 2031 ms |
+| ✅ | index | mobile: loads and all queries finish | 2028 ms |
 | ✅ | index | mobile: no console errors |  |
 | ✅ | index | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | index | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -201,7 +201,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | index | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | index | mobile: static page without the Malloy runtime |  |
 | ✅ | index | mobile: no chart errors on page |  |
-| ✅ | scams | mobile: loads and all queries finish | 2035 ms |
+| ✅ | scams | mobile: loads and all queries finish | 2028 ms |
 | ✅ | scams | mobile: no console errors |  |
 | ✅ | scams | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | scams | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -209,7 +209,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | scams | mobile: data status banner not shown | ok |
 | ✅ | scams | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | scams | mobile: no chart errors on page |  |
-| ✅ | states | mobile: loads and all queries finish | 2038 ms |
+| ✅ | states | mobile: loads and all queries finish | 2033 ms |
 | ✅ | states | mobile: no console errors |  |
 | ✅ | states | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | states | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -217,7 +217,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | states | mobile: data status banner not shown | ok |
 | ✅ | states | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | states | mobile: no chart errors on page |  |
-| ✅ | warnings | mobile: loads and all queries finish | 2029 ms |
+| ✅ | warnings | mobile: loads and all queries finish | 2024 ms |
 | ✅ | warnings | mobile: no console errors |  |
 | ✅ | warnings | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -225,7 +225,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | warnings | mobile: data status banner not shown | ok |
 | ✅ | warnings | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | warnings | mobile: no chart errors on page |  |
-| ✅ | help | mobile: loads and all queries finish | 2028 ms |
+| ✅ | help | mobile: loads and all queries finish | 2032 ms |
 | ✅ | help | mobile: no console errors |  |
 | ✅ | help | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | help | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -233,14 +233,14 @@ Reports and complaints are what people told an agenc |
 | ✅ | help | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | help | mobile: static page without the Malloy runtime |  |
 | ✅ | help | mobile: no chart errors on page |  |
-| ✅ | corporate | mobile: loads and all queries finish | 4040 ms |
+| ✅ | corporate | mobile: loads and all queries finish | 4685 ms |
 | ✅ | corporate | mobile: no console errors |  |
 | ✅ | corporate | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | corporate | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
 | ✅ | corporate | mobile: data status banner not shown | ok |
 | ✅ | corporate | mobile: no chart errors on page |  |
-| ✅ | compare | mobile: loads and all queries finish | 2024 ms |
+| ✅ | compare | mobile: loads and all queries finish | 2072 ms |
 | ✅ | compare | mobile: no console errors |  |
 | ✅ | compare | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | compare | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -248,7 +248,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | compare | mobile: data status banner not shown | ok |
 | ✅ | compare | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | compare | mobile: no chart errors on page |  |
-| ✅ | trends | mobile: loads and all queries finish | 2028 ms |
+| ✅ | trends | mobile: loads and all queries finish | 2048 ms |
 | ✅ | trends | mobile: no console errors |  |
 | ✅ | trends | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | trends | mobile: no horizontal page overflow | 390px content in 390px viewport |
@@ -256,21 +256,21 @@ Reports and complaints are what people told an agenc |
 | ✅ | trends | mobile: data status banner not shown | ok |
 | ✅ | trends | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | mobile: no chart errors on page |  |
-| ✅ | research | mobile: loads and all queries finish | 2029 ms |
+| ✅ | research | mobile: loads and all queries finish | 2126 ms |
 | ✅ | research | mobile: no console errors |  |
 | ✅ | research | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | research | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | research | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
 | ✅ | research | mobile: data status banner not shown | ok |
 | ✅ | research | mobile: no chart errors on page |  |
-| ✅ | case-studies | mobile: loads and all queries finish | 2027 ms |
+| ✅ | case-studies | mobile: loads and all queries finish | 2032 ms |
 | ✅ | case-studies | mobile: no console errors |  |
 | ✅ | case-studies | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | case-studies | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
 | ✅ | case-studies | mobile: data status banner not shown | ok |
 | ✅ | case-studies | mobile: no chart errors on page |  |
-| ✅ | methods | mobile: loads and all queries finish | 2032 ms |
+| ✅ | methods | mobile: loads and all queries finish | 2024 ms |
 | ✅ | methods | mobile: no console errors |  |
 | ✅ | methods | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | methods | mobile: no horizontal page overflow | 390px content in 390px viewport |

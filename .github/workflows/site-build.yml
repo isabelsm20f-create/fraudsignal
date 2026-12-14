@@ -93,7 +93,16 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
         run: |
           set -euo pipefail
-          npm test
+          # The site's suites (npm test minus tests/test_market.py, which tests the private, local-only market
+          # analysis and needs numpy/openpyxl; the site never uses that code).
+          .venv/bin/python tests/test_model.py
+          .venv/bin/python tests/test_update.py
+          node tests/test_trends.mjs
+          node tests/test_analytics.mjs
+          .venv/bin/python tests/test_prerender.py
+          .venv/bin/python tests/test_i18n.py
+          .venv/bin/python tests/test_images.py
+          .venv/bin/python tests/check_public_safety.py
           .venv/bin/python tests/test_radar.py
           npx malloyyo lint
           node site/serve.mjs 8765 >/tmp/serve.log 2>&1 &

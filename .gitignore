@@ -44,3 +44,4 @@ node_modules/
 
 # --- Automatic update working folders (staging, backup, run summary) ---
 /build/
+/CHECKPOINT.md

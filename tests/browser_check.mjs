@@ -26,6 +26,11 @@ import { existsSync } from "node:fs";
 const CHROME = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium-browser", "/usr/bin/chromium"].find((p) => p && existsSync(p));
 const AXE = readFileSync(join(root, "node_modules/axe-core/axe.min.js"), "utf8");
+// Visitor analytics (site/site.config.json): when switched on, the Cloudflare beacon is the one allowed outside
+// request, and it must never load on the excluded pages (the fraud-help page).
+const ANALYTICS = JSON.parse(readFileSync(join(root, "site/site.config.json"), "utf8")).analytics || {};
+const ANALYTICS_ON = ANALYTICS.enabled === true;
+const isBeacon = (u) => /^https:\/\/(static\.)?cloudflareinsights\.com\//.test(u);
 const PAGES = [
   ["index", ""], ["scams", "scams.html"], ["states", "states.html"], ["warnings", "warnings.html"], ["help", "help.html"],
   ["corporate", "corporate.html"], ["compare", "compare.html"], ["trends", "trends.html"],
@@ -143,6 +148,12 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
     const origin = new URL(BASE).origin;
     const external = [...new Set(events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => e.params.request.url)
       .filter((u) => !u.startsWith(origin) && !u.startsWith("data:") && !u.startsWith("blob:")))];
+    const beacon = external.filter(isBeacon);
+    if (ANALYTICS_ON && !PRIVATE_RUN) {
+      const excluded = (ANALYTICS.exclude || []).includes(name);
+      record(name, `${mode}: analytics ${excluded ? "never loads on this page" : "beacon loads"}`, excluded ? beacon.length === 0 : beacon.length > 0, beacon.slice(0, 1).join(""));
+      external.splice(0, external.length, ...external.filter((u) => !isBeacon(u)));
+    }
     // Known, pre-existing: the DuckDB engine (self-hosted) downloads its json/icu/parquet extensions from DuckDB's
     // official host; the malloyyo runtime offers no setting to change this. Consumer pages never start the engine.
     const EXT_HOST = "https://extensions.duckdb.org/";

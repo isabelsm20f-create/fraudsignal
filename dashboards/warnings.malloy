@@ -9,7 +9,7 @@ import "../radar.malloy"
 query: warn_recent is radar_alerts -> {
   where: source_id = 'fbi_ic3_psa'
   group_by: published, title, url, lang
-  order_by: published desc
+  order_by: published desc, title
   limit: 40
 }
 
