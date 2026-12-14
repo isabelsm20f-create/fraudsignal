@@ -97,7 +97,8 @@
     "statusLine": "CFPB data: last successful update {updated} (UTC). Coverage: complaints received {min} to {max}; analysis months January 2018 to {last}.",
     "radarLine": "FBI warnings checked {alerts}. FBI and FTC annual data: see the data status.",
     "history": "Update history (JSON)",
-    "sourceLinks": "Sources"
+    "sourceLinks": "Sources",
+    "privacy": "Privacy"
   },
   "glossary": {
     "title": "What the numbers mean",

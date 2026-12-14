@@ -137,6 +137,7 @@ export function Footer({ lang, children, status }) {
               <li><a href="./help.html">{t("common.getHelp", null, lang)}</a></li>
               <li><a href="./methods.html">{t("footer.methods", null, lang)}</a></li>
               <li><a href="./#status">{t("footer.status", null, lang)}</a></li>
+              <li><a href="./methods.html#privacy">{t("footer.privacy", null, lang)}</a></li>
               <li><a href={REPO}>{t("footer.github", null, lang)}</a></li>
             </ul>
             <div style={{ marginTop: 14 }}><LangSwitch lang={lang} /></div>

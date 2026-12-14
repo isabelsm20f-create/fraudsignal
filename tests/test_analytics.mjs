@@ -17,7 +17,7 @@ const checks = [
   ON ? ["every published page except the excluded ones loads the beacon", pages.filter((f) => !excluded.includes(f)).every((f) => withBeacon.includes(f))]
      : ["no published page loads a beacon while it is off", withBeacon.length === 0],
   ["the fraud-help page never loads the beacon", excluded.includes("help.html") && !withBeacon.includes("help.html")],
-  ["when on: beacon with SPA tracking disabled", /beacon\.min\.js/.test(analyticsTag(on, "index", false)) && /"spa":false/.test(analyticsTag(on, "index", false))],
+  ["when on: beacon with SPA tracking disabled", /beacon\.min\.js/.test(analyticsTag(on, "index", false)) && /"spa": false/.test(analyticsTag(on, "index", false)) && /type='module'/.test(analyticsTag(on, "index", false))],
   ["when on: the fraud-help page is never measured", analyticsTag(on, "help", false) === ""],
   ["when on: private builds are never measured", analyticsTag(on, "case-studies", true) === ""],
   ["switched on without a valid token: the build stops", thrown],

@@ -30,5 +30,7 @@ export function analyticsTag(cfg, slug, isPrivate) {
   if (isPrivate || !a || a.enabled !== true || a.provider !== "cloudflare") return "";
   if (!/^[0-9a-f]{32}$/i.test(a.token || "")) throw new Error("analytics: enabled but the Cloudflare token is missing or malformed");
   if ((a.exclude || []).includes(slug)) return "";
-  return `<script>window.__FS_ANALYTICS__="cloudflare"</script>\n<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${a.token}","spa":false}'></script>`;
+  // Cloudflare's own snippet (type='module', from the dashboard), plus "spa": false so in-page address changes
+  // (filters, selected state or company) are never reported as page views.
+  return `<script>window.__FS_ANALYTICS__="cloudflare"</script>\n<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${a.token}", "spa": false}'></script><!-- End Cloudflare Web Analytics -->`;
 }

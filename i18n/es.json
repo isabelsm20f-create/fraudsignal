@@ -98,7 +98,8 @@
     "statusLine": "Datos de la CFPB: última actualización correcta {updated} (UTC). Cobertura: quejas recibidas del {min} al {max}; meses analizados de enero de 2018 a {last}.",
     "radarLine": "Advertencias del FBI revisadas el {alerts}. Datos anuales del FBI y la FTC: vea el estado de los datos.",
     "history": "Historial de actualizaciones (JSON)",
-    "sourceLinks": "Fuentes"
+    "sourceLinks": "Fuentes",
+    "privacy": "Privacidad"
   },
   "glossary": {
     "title": "Qué significan las cifras",

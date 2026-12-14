@@ -1,7 +1,8 @@
-# Visitor analytics: Cloudflare Web Analytics (prepared, NOT active)
+# Visitor analytics: Cloudflare Web Analytics (ACTIVE since 14 December 2026)
 
-The site currently loads no analytics and sets no cookies. `tests/test_analytics.mjs` fails if a published page
-loads a beacon while analytics is off.
+Cloudflare Web Analytics, free plan. The site `isabelsm20f-create.github.io` was added in the dashboard, and
+hosting stays on GitHub Pages. Every page except the fraud-help page loads Cloudflare's beacon.
+`tests/test_analytics.mjs` and `tests/browser_check.mjs` check this on every build, including the automatic ones.
 
 ## Approach
 
@@ -10,14 +11,14 @@ loads a beacon while analytics is off.
 - **Switch:** `site/site.config.json` → `analytics`.
 
   ```json
-  "analytics": { "provider": "cloudflare", "enabled": false, "token": "", "exclude": ["help"] }
+  "analytics": { "provider": "cloudflare", "enabled": true, "token": "a0344bca2ee94098bbec8cc12a326987", "exclude": ["help"] }
   ```
 
   The build (`site/head.mjs` → `analyticsTag`, used by `site/postbuild.mjs` and `site/static.mjs`) adds this
   tag to each page's head:
 
   ```html
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"…","spa":false}'></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "…", "spa": false}'></script><!-- End Cloudflare Web Analytics -->
   ```
 
   It adds the tag only when all of these hold:
@@ -43,7 +44,7 @@ loads a beacon while analytics is off.
 
   Cloudflare states that it "does not collect or use your visitors' personal data" and "does not track
   individual end users across our customers' Internet properties".
-- **Not stated in the pages read, so check before activating:**
+- **Not stated in the pages read** (see "Verification after deployment" below for what was observed):
   - whether the beacon uses cookies or local storage;
   - whether the query string of a page address is recorded. The site's addresses can carry filter choices
     such as `?~state=WA`. These are not personal data, but the notice should be accurate;
@@ -78,7 +79,7 @@ The notice therefore stays true in both states.
 
 If you add the privacy notice link to the footer, it can point to `methods.html#privacy`.
 
-## Activation (only after your approval)
+## Activation (done 14 December 2026; kept for reference)
 
 What you do (free; nothing to buy; GitHub Pages stays the host):
 1. Create a free Cloudflare account at https://dash.cloudflare.com/sign-up. No domain, nameserver change or
@@ -103,3 +104,13 @@ and a private build never turns it on.
 After the first visits, check in the browser's developer tools (Application → Cookies / Local storage) that the
 beacon sets nothing, and record the result here. Cloudflare's documentation does not state this, nor how
 long data are kept.
+
+## Tests never count as visits
+
+The browser test (`tests/browser_check.mjs`) lets the beacon script load, and checks that it does, but always
+blocks its page-view reports (`cloudflareinsights.com/cdn-cgi/rum`). Test runs, locally and on GitHub, therefore
+never inflate the visitor figures.
+
+## Verification after deployment
+
+VERIFICATION_PENDING

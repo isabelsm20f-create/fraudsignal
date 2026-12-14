@@ -25,8 +25,8 @@ Two principles apply throughout:
 | Source | Coverage | Updates |
 |---|---|---|
 | CFPB Consumer Complaint Database | 19.8 million complaints, December 2011 – 12 December 2026 (snapshot of 12 Dec 2026). Analysis from January 2018 to the last complete month (October 2026) | Weekly, automatic (active) |
-| FBI IC3 Internet Crime Reports (state tables) | 2016–2025, 50 states, DC and 6 territories (57 places); crime types, age, losses | Annual; automation prepared |
-| FBI IC3 public service announcements | 428 announcements, May 2003 – 5 December 2026 | Daily; automation prepared |
+| FBI IC3 Internet Crime Reports (state tables) | 2016–2025, 50 states, DC and 6 territories (57 places); crime types, age, losses | Annual; automatic (weekly release check) |
+| FBI IC3 public service announcements | 428 announcements, May 2003 – 5 December 2026 | Daily; automatic |
 | FTC Consumer Sentinel Network Data Book | National figures 2001–2024 (2024 edition); state figures 2021–2024 | Annual, manual (ftc.gov refuses scripted downloads) |
 | U.S. Census population estimates | States, DC and Puerto Rico, 2010–2025 | Annual, manual |
 | Company crosswalk (SEC EDGAR verified) | 14 banks and payment companies, 17 CFPB company names | Manual |
@@ -114,8 +114,8 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
 |---|---|
 | `update-data.yml`: weekly CFPB download, validation, rebuild, tests, commit, deploy, issue on failure | **Active** since 13 Dec 2026 |
 | `deploy-pages.yml`: safety check, then deploy `docs/` | **Active** |
-| `radar-update.yml`: daily FBI warnings (redeploy only); weekly FBI/FTC release check (validated commit, then rebuild) | Prepared, inactive |
-| `site-build.yml` (new): shared rebuild from the latest main, all tests and the browser check, commit, deploy | Prepared, inactive |
+| `radar-update.yml`: daily FBI warnings (redeploy only); weekly FBI/FTC release check (validated commit, then rebuild) | Active since 14 Dec 2026 |
+| `site-build.yml` (new): shared rebuild from the latest main, all tests and the browser check, commit, deploy | Active (called by the Radar workflow) |
 
 - **Overlapping runs:** the CFPB job and the shared rebuild share one queue (`fraudsignal-site`).
 - **Failures:** a failed download, validation, build or test publishes nothing, and the previous site stays
@@ -131,8 +131,8 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
 - **Private material:** a private preview build (`npm run build:private`, kept in the git-ignored
   `data_private/`) is the only place the licensed market results can appear. A public-safety test checks
   this, and so does an isolation guard in every workflow.
-- **Visitor analytics:** Cloudflare Web Analytics is prepared but **not active**. It never measures the help
-  page. The privacy notice in English and Spanish is in Methods → Privacy. See [ANALYTICS.md](ANALYTICS.md).
+- **Visitor analytics:** Cloudflare Web Analytics (free plan) has been **active since 14 December 2026**. It never
+  measures the help page, never counts filter changes, and test runs never count as visits. The privacy notice in English and Spanish is in Methods → Privacy. See [ANALYTICS.md](ANALYTICS.md).
 
 ## 7. Major challenges and solutions
 
@@ -164,7 +164,7 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
 | Build-time results, redirects (`test_prerender.py`) | 29/29 |
 | Languages (`test_i18n.py`) | 15/15 |
 | Images (`test_images.py`) | 11/11 |
-| Analytics switch (`test_analytics.mjs`, new) | 6/6 |
+| Analytics switch (`test_analytics.mjs`, new) | 7/7 |
 | Market test code (`test_market.py`) | 15/15 |
 | Public safety: no private data, results or credentials (`check_public_safety.py`) | 20/20 |
 | Malloy lint (every page's model compiles and runs) | 9 pages OK |
@@ -187,7 +187,7 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
   - The enforcement-timing analysis covers few events and is not a statistical test.
 - **Stock-return test.** Results are withheld pending licence review.
 - **Manual sources.** The FTC Data Book, Census estimates, the company crosswalk and enforcement actions need
-  manual updates. The Fraud Radar automation is prepared but not active.
+  manual updates. The Fraud Radar automation has been active since 14 December 2026.
 - **Spanish.** The Spanish text is machine-assisted and should be reviewed by a native speaker.
 - **Unverified links.** Nine official FTC/SEC links could not be verified by script.
 - **Engine extensions.** The browser engine downloads DuckDB extensions from DuckDB's official host.

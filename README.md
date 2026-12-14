@@ -37,7 +37,7 @@ GitHub Pages.
 | [FINAL_PROJECT_SUMMARY.md](FINAL_PROJECT_SUMMARY.md) | The submission summary: purpose, data, architecture, validation, limitations |
 | [SEMANTIC_MODEL_GUIDE.md](SEMANTIC_MODEL_GUIDE.md) | The Malloy models in beginner-friendly language |
 | [AUTOMATION.md](AUTOMATION.md) | Which sources update automatically, the workflows, failure handling and rollback |
-| [ANALYTICS.md](ANALYTICS.md) | The prepared (inactive) Cloudflare Web Analytics integration and its privacy notice |
+| [ANALYTICS.md](ANALYTICS.md) | Cloudflare Web Analytics (active; the help page is never measured) and its bilingual privacy notice |
 | [DATA_SOURCES.md](DATA_SOURCES.md), [data_dictionary.md](data_dictionary.md) | Every source, licence, coverage and column |
 
 ## Status
@@ -48,7 +48,7 @@ GitHub Pages.
 | 5 · Market analysis (specified in advance) | Run locally on licensed data; results pending licence review ([market/README.md](market/README.md)) |
 | 6 · Automated weekly CFPB update | ✅ Active on `main` |
 | 7 · Consumer redesign (Compare, States, Trends, Report) | ✅ Merged into Phase 9 |
-| 8 · Fraud Radar data: FBI IC3, FTC Consumer Sentinel, FBI warnings | ✅ Data and workflows ready; Radar automation prepared, not active |
+| 8 · Fraud Radar data: FBI IC3, FTC Consumer Sentinel, FBI warnings | ✅ Data and workflows live; Radar automation active since 14 Dec 2026 |
 | 9 · Three-area redesign, full English/Spanish, shared site build | ✅ On branch `phase9-redesign`, awaiting approval to publish |
 
 ## Repository layout
@@ -96,7 +96,7 @@ Summary (details, the Fraud Radar workflows, failure handling and rollback: [AUT
 | Source | Updates |
 |---|---|
 | CFPB complaints | Automatic, weekly: active |
-| FBI IC3 annual reports, FBI warnings | Automatic once activated (prepared, inactive); manual until then |
+| FBI IC3 annual reports, FBI warnings | Automatic (active since 14 Dec 2026): warnings daily, FBI annual check weekly |
 | FTC Data Book, Census, company crosswalk, enforcement actions | Manual (the FTC blocks scripted downloads) |
 
 

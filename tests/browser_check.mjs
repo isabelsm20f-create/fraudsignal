@@ -71,6 +71,10 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.
 const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || "eval error"); return r.result?.result?.value; };
 await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable"); await send("Page.enable");
 await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
+// Test visits must not be counted as real visitors: the Cloudflare beacon script may load (that is checked), but its
+// page-view reports are always blocked during tests.
+const NO_REPORT = ["*cloudflareinsights.com/cdn-cgi/rum*"];
+await send("Network.setBlockedURLs", { urls: NO_REPORT });
 
 async function viewport(w, h, mobile) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile });
@@ -108,7 +112,9 @@ const problems = () => {
   const urlOf = Object.fromEntries(events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => [e.params.requestId, e.params.request.url]));
   const errs = events.filter((e) => (e.method === "Runtime.consoleAPICalled" && e.params.type === "error") || e.method === "Runtime.exceptionThrown" || (e.method === "Log.entryAdded" && e.params.entry.level === "error"))
     .map((e) => (e.params.args?.map((a) => a.value ?? a.description).join(" ") ?? e.params.exceptionDetails?.exception?.description ?? e.params.entry?.text ?? "").slice(0, 200));
-  const failed = events.filter((e) => e.method === "Network.loadingFailed" && !e.params.canceled).map((e) => `${e.params.errorText} ${urlOf[e.params.requestId] || ""}`.slice(0, 200));
+  const failed = events.filter((e) => e.method === "Network.loadingFailed" && !e.params.canceled
+    // only the page-view reports this test blocks on purpose (never count test visits) are not failures
+    && !(e.params.blockedReason === "inspector" && /cloudflareinsights\.com\/cdn-cgi\/rum/.test(urlOf[e.params.requestId] || ""))).map((e) => `${e.params.errorText} ${urlOf[e.params.requestId] || ""}`.slice(0, 200));
   const bad = events.filter((e) => e.method === "Network.responseReceived" && e.params.response.status >= 400).map((e) => `${e.params.response.status} ${e.params.response.url}`.slice(0, 200));
   return { errs, failed, bad };
 };
@@ -442,10 +448,10 @@ record("warnings", "list comes from the live export (newest first)", (await ev("
 await ev(`(() => { const el = document.querySelector('#f-q'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, 'cryptocurrency'); el.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(400);
 const nCrypto = ALJ.items.filter((i) => i.title.toLowerCase().includes("cryptocurrency")).length;
 record("warnings", "search filters the titles", (await hasText(`Showing ${nCrypto.toLocaleString("en-US")} of`)), `${nCrypto} matches`);
-await send("Network.setBlockedURLs", { urls: ["*alerts_latest.json*"] });
+await send("Network.setBlockedURLs", { urls: ["*alerts_latest.json*", ...NO_REPORT] });
 await open(BASE + "warnings.html");
 record("warnings", "if the live export cannot be read, the build-time list is shown with a notice", (await ev("document.querySelectorAll('.warn-list li').length")) > 0 && (await hasText("could not be loaded")));
-await send("Network.setBlockedURLs", { urls: [] });
+await send("Network.setBlockedURLs", { urls: NO_REPORT });
 
 // Help
 await open(BASE + "help.html");
@@ -628,10 +634,10 @@ await viewport(1440, 900, false);
 // ---------------------------------------------------------------- reliability: cold cache, CDN blocked, engine unavailable
 await send("Network.clearBrowserCache");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
-await send("Network.setBlockedURLs", { urls: ["*cdn.jsdelivr.net*", "*unpkg.com*", "*esm.sh*"] });
+await send("Network.setBlockedURLs", { urls: ["*cdn.jsdelivr.net*", "*unpkg.com*", "*esm.sh*", ...NO_REPORT] });
 const okBlocked = await open(BASE + "corporate.html");
 record("reliability", "cold cache with jsDelivr/unpkg blocked: a page that runs queries in the browser still loads every query", okBlocked && (await ev("document.querySelector('[role=status]').dataset.state")) === "ok");
-await send("Network.setBlockedURLs", { urls: [] });
+await send("Network.setBlockedURLs", { urls: NO_REPORT });
 // Simulate the engine host failing: a throwaway server on another port serves the same docs/ folder,
 // but answers 503 for the DuckDB files. (CDP URL blocking does not reach the dedicated worker that loads them.)
 const docsDir = join(root, "docs");

@@ -9,8 +9,8 @@ in Phase 9.
 | Source | Used for | How it updates | Status |
 |---|---|---|---|
 | CFPB Consumer Complaint Database | Corporate Intelligence, Compare, National trends, CFPB panel of States, Case studies | **Automatic, weekly** (`update-data.yml`, Tuesdays 14:23 UTC): download, 26 validation checks, rebuild, tests, commit, deploy | **Active** on `main` (`FRAUDSIGNAL_AUTOMATION = on`) |
-| FBI IC3 annual state reports | Scams, States, Home | Weekly release check plus one year's state-page audit (`radar-update.yml`, Mondays 05:11 UTC). New data are validated, committed and **then rebuilt through `site-build.yml`** | **Prepared** (needs `FRAUDSIGNAL_RADAR = on` and `FRAUDSIGNAL_RADAR_PUBLISH = on`). Until then: **manual**, `python pipeline/radar/update_radar.py annual`, then `npm run build` |
-| FBI IC3 public service announcements | Latest FBI warnings, Home | Daily (`radar-update.yml`, 06:41 UTC): new announcements are validated and committed. **Redeploy only** (pages read `radar/alerts_latest.json` when opened) | **Prepared**. Until then: **manual**, `python pipeline/radar/update_radar.py alerts` |
+| FBI IC3 annual state reports | Scams, States, Home | Weekly release check plus one year's state-page audit (`radar-update.yml`, Mondays 05:11 UTC). New data are validated, committed and **then rebuilt through `site-build.yml`** | **Active** since 14 Dec 2026 (`FRAUDSIGNAL_RADAR = on`, `FRAUDSIGNAL_RADAR_PUBLISH = on`). Manual fallback: `python pipeline/radar/update_radar.py annual`, then `npm run build` |
+| FBI IC3 public service announcements | Latest FBI warnings, Home | Daily (`radar-update.yml`, 06:41 UTC): new announcements are validated and committed. **Redeploy only** (pages read `radar/alerts_latest.json` when opened) | **Active** since 14 Dec 2026. Manual fallback: `python pipeline/radar/update_radar.py alerts` |
 | FTC Consumer Sentinel Data Book | Scams, States | **Manual**. ftc.gov refuses scripted requests from the development machine and from GitHub Actions (HTTP 403, probe run 49159667767). Add the new CSV archive to `reference/radar/ftc/` with its SHA-256 in `manifest.csv`, then run the annual update | Manual, once a year (the Data Book appears in February or March) |
 | FTC consumer alerts, SEC Investor.gov alerts | (not shown) | Refused with 403 from both places. The daily run records the refusal; the parser is ready if access opens | Not automated |
 | U.S. Census population estimates | All per-capita rates | **Manual**: the weekly CFPB update flags a new vintage for review. Update the URLs in `pipeline/30_census.py` | Manual, once a year (December) |
@@ -24,8 +24,8 @@ in Phase 9.
 |---|---|---|---|
 | `update-data.yml` | Tuesdays 14:23 UTC; manual | CFPB update → validation → rebuild → tests → commit `docs/` → deploy → issue on failure | Active |
 | `deploy-pages.yml` | push to `docs/**` on main; called | Public-safety check, then uploads `docs/` to GitHub Pages | Active |
-| `radar-update.yml` | daily and Mondays; manual | FBI warnings (daily) and annual FBI/FTC check (weekly) → validation → commit `docs/radar/` → **rebuild via `site-build.yml` (annual) or redeploy (warnings)** → issue on failure | Prepared, not on main |
-| `site-build.yml` (new) | called by `radar-update.yml`; manual | Checks out the latest main → safety check → build → all test suites + browser test → commit `docs/` → deploy | Prepared, not on main |
+| `radar-update.yml` | daily and Mondays; manual | FBI warnings (daily) and annual FBI/FTC check (weekly) → validation → commit `docs/radar/` → **rebuild via `site-build.yml` (annual) or redeploy (warnings)** → issue on failure | Active |
+| `site-build.yml` (new) | called by `radar-update.yml`; manual | Checks out the latest main → safety check → build → all test suites + browser test → commit `docs/` → deploy | Active (called by Radar; practice run passed 14 Dec) |
 | `radar-access-probe.yml` | manual | Tests whether official FTC/SEC endpoints answer from GitHub | On main, manual only |
 
 ### How overlapping runs are handled
