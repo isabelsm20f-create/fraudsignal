@@ -38,7 +38,7 @@
     "slowTitle": "Todavía se están cargando los datos.",
     "slowText": "En la primera visita, el navegador descarga el motor de base de datos que ejecuta las consultas en vivo de este sitio (unos 8 MB comprimidos). Las visitas siguientes usan la memoria caché del navegador.",
     "failTitle": "No se pudieron cargar los datos.",
-    "failText": "Suele ser un problema temporal de la red.",
+    "failText": "No se muestran cifras en lugar de los datos que faltan. Suele ser un problema temporal de la red; algunas redes de trabajo o de centros educativos también bloquean partes del sitio. Vuelva a intentarlo o use otra red.",
     "reload": "Volver a cargar la página",
     "loadingData": "Cargando datos…",
     "noDataSel": "No hay datos para esta selección.",
@@ -59,7 +59,12 @@
     "yearTo": "{y} (hasta {m})",
     "all": "Todos",
     "resetFilters": "Restablecer filtros",
-    "open": "Abrir"
+    "open": "Abrir",
+    "retry": "Reintentar",
+    "techDetail": "Detalle técnico",
+    "notLoaded": "Sin cargar: no se pudieron cargar los datos, así que no se muestran cifras.",
+    "chartFailed": "No se pudo cargar este gráfico, así que no se muestran cifras.",
+    "tableFailed": "No se pudo cargar esta tabla, así que no se muestran cifras."
   },
   "nav": {
     "label": "Principal",
@@ -249,7 +254,9 @@
     "methods1": "Cada cifra es lo que las personas reportaron al Centro de Denuncias de Delitos por Internet del FBI o a la FTC. Son alegaciones, no delitos verificados, y muchas personas nunca lo reportan.",
     "methods2": "Los tipos de delito del FBI se muestran tal como el FBI los publicó. Antes de 2024 una denuncia podía caer en varios tipos, por eso nunca sumamos tipos ni clasificamos sumas de tipos. Los grupos en lenguaje sencillo son nuestra propia clasificación (vea la página de métodos) y se muestran solo como etiquetas.",
     "methods3": "El FBI contó víctimas hasta 2022 y denuncias desde 2023. Mantenemos ambas series separadas.",
-    "methods4": "Las pérdidas por tipo de delito de Oregón en 2024 suman unas cuatro veces el total publicado del estado. Se conservan tal como se publicaron, pero se excluyen de las comparaciones hasta que el FBI resuelva la diferencia."
+    "methods4": "Las pérdidas por tipo de delito de Oregón en 2024 suman unas cuatro veces el total publicado del estado. Se conservan tal como se publicaron, pero se excluyen de las comparaciones hasta que el FBI resuelva la diferencia.",
+    "trendTitleNoType": "Pérdidas y cantidades reportadas, {place}",
+    "stateFailed": "No se pudieron cargar las cifras de {place}, así que no se muestra ninguna. Vuelva a intentarlo o elija Todos los estados."
   },
   "states": {
     "metaTitle": "¿Qué pasa en mi estado? · FraudSignal",

@@ -48,7 +48,9 @@ const record = (page, check, ok, detail = "") => { results.push({ page, check, o
 // ---------------------------------------------------------------- Chrome + CDP
 const profile = mkdtempSync(join(tmpdir(), "fs-chrome-"));
 const port = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn(CHROME, [...(process.env.CI ? ["--no-sandbox"] : []), "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
+// DuckDB's extension host is blocked for the whole run (independent user test, 14 Dec 2026: some networks block
+// it). The site serves the extensions itself, so every page must work without it.
+const chrome = spawn(CHROME, [...(process.env.CI ? ["--no-sandbox"] : []), "--host-resolver-rules=MAP extensions.duckdb.org ~NOTFOUND", "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
 let ver;
 for (let i = 0; i < 240 && !ver; i++) { await sleep(250); try { ver = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch {} }
 if (!ver) { console.error("Chrome did not start"); process.exit(2); }
@@ -160,12 +162,15 @@ for (const [mode, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
       record(name, `${mode}: analytics ${excluded ? "never loads on this page" : "beacon loads"}`, excluded ? beacon.length === 0 : beacon.length > 0, beacon.slice(0, 1).join(""));
       external.splice(0, external.length, ...external.filter((u) => !isBeacon(u)));
     }
-    // Known, pre-existing: the DuckDB engine (self-hosted) downloads its json/icu/parquet extensions from DuckDB's
-    // official host; the malloyyo runtime offers no setting to change this. Consumer pages never start the engine.
-    const EXT_HOST = "https://extensions.duckdb.org/";
-    const other = external.filter((u) => !u.startsWith(EXT_HOST));
-    if (NO_ENGINE.has(name)) record(name, `${mode}: no requests to any other server`, external.length === 0, external.slice(0, 3).join(" | "));
-    else record(name, `${mode}: no requests to other servers, except DuckDB's extension host (known limitation)`, other.length === 0, other.slice(0, 3).join(" | ") || `${external.length} extension downloads`);
+    // The DuckDB engine and its json/icu/parquet extensions are served by this site (site/vendor/duckdb-extensions),
+    // so no page, not even one that runs queries in the browser, contacts another server.
+    record(name, `${mode}: no requests to any other server (DuckDB's extension host blocked)`, external.length === 0, external.slice(0, 3).join(" | "));
+    if (!NO_ENGINE.has(name)) {
+      const extLocal = events.filter((e) => e.method === "Network.requestWillBeSent" && /\/duckdb\/extensions\/v[\d.]+\/wasm_eh\/\w+\.duckdb_extension\.wasm$/.test(e.params.request.url)).length;
+      // Corporate runs live (filtered) queries as soon as it opens; Research only prefetches the engine and
+      // Case studies uses build-time results, so neither downloads extensions on load.
+      if (name === "corporate") record(name, `${mode}: DuckDB extensions load from this site`, extLocal > 0 && !events.some((e) => e.method === "Network.requestWillBeSent" && /extensions\.duckdb\.org/.test(e.params.request.url)), `${extLocal} local extension downloads`);
+    }
     const st = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''");
     if (!STATIC.has(name)) record(name, `${mode}: data status banner not shown`, st === "ok", st);
     const engine = events.some((e) => e.method === "Network.requestWillBeSent" && /duckdb-eh\.wasm/.test(e.params.request.url));
@@ -621,6 +626,21 @@ const rm = await ev(`(() => { const r = [...document.querySelectorAll('[data-lan
   return { hidden: r.filter(e => getComputedStyle(e).opacity !== '1').length, n: r.length, still: im ? getComputedStyle(im.querySelector('img')).transform === 'none' && !im.classList.contains('drift') : false, tr: getComputedStyle(r[0]).transitionDuration }; })()`);
 record("motion", "reduced motion: every section visible at once, no parallax, no transitions", rm.hidden === 0 && rm.n > 5 && rm.still && /^0s/.test(rm.tr), JSON.stringify(rm));
 await send("Emulation.setEmulatedMedia", { features: [] });
+// Scroll animations must never hide content: (1) sections below the fold start hidden and fade in (animation kept);
+// (2) printing / PDF export shows every section without scrolling; (3) if the animation code fails, nothing is hidden.
+await open(BASE + "?lang=en"); await sleep(1200);
+const HIDDEN = "[...document.querySelectorAll('[data-lang-block=en] .reveal')].filter(e => getComputedStyle(e).opacity !== '1').length";
+const belowFold = await ev(HIDDEN);
+await send("Emulation.setEmulatedMedia", { media: "print" }); await sleep(300);
+const printHidden = await ev(HIDDEN);
+await send("Emulation.setEmulatedMedia", { media: "" });
+record("motion", "scroll animation kept: sections below the fold fade in on scroll", belowFold > 0, `${belowFold} sections waiting to fade in`);
+record("motion", "print and PDF export: every section visible without scrolling", printHidden === 0, `${printHidden} hidden when printed`);
+const brk = await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.IntersectionObserver = function () { throw new Error('animation code failed (test)'); };" });
+await open(BASE + "?lang=en"); await sleep(1200);
+const failHidden = await ev(HIDDEN);
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: brk.result.identifier });
+record("motion", "animation code fails: every section stays visible", failHidden === 0, `${failHidden} hidden`);
 await viewport(390, 844, true);
 await open(BASE + "scams.html");
 const mm0 = await ev("getComputedStyle(document.querySelector('nav.areas')).display");
@@ -655,9 +675,49 @@ await send("Page.navigate", { url: FAIL_BASE + "corporate.html" });
 let stState = "ok", seen = [];
 for (let i = 0; i < 70 && stState !== "failed"; i++) { await sleep(1000); stState = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''"); if (!seen.includes(stState)) seen.push(stState); }
 const banner = await ev("(document.querySelector('.status') || {}).innerText || ''");
-record("reliability", "engine download fails: page shows an error message with a reload button", stState === "failed" && /could not be loaded/.test(banner) && /Reload the page/.test(banner), `states seen: ${seen.join(" → ")}`);
+record("reliability", "engine download fails: page shows an error message with a retry button", stState === "failed" && /could not be loaded/.test(banner) && /Try again/.test(banner), `states seen: ${seen.join(" → ")}`);
 await ev("window.scrollTo(0,0)"); await shot("reliability_error_state.png", false);
 failSrv.close();
+
+// The engine loads but its extensions cannot be downloaded (the situation a blocked network created before they
+// were self-hosted): every chart must say it did not load, with a retry, and show no figure in place of the data.
+const extFailSrv = createServer((req, res) => {
+  const rel = decodeURIComponent(new URL(req.url, "http://x").pathname.replace(/^\/fraudsignal\//, "")) || "index.html";
+  if (rel.startsWith("duckdb/extensions/")) { res.writeHead(503); return res.end("unavailable"); }
+  try { const body = readFileSync(join(docsDir, rel)); res.writeHead(200, { "Content-Type": TYPES[rel.slice(rel.lastIndexOf("."))] || (rel.endsWith(".wasm") ? "application/wasm" : "application/octet-stream") }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise((r) => extFailSrv.listen(0, "127.0.0.1", r));
+const EXT_FAIL = `http://127.0.0.1:${extFailSrv.address().port}/fraudsignal/`;
+async function waitFailed() {
+  let st = "";
+  for (let i = 0; i < 70 && st !== "failed"; i++) { await sleep(1000); st = await ev("(document.querySelector('[role=status]') || {}).dataset?.state || ''"); }
+  await sleep(500);
+  return st;
+}
+const FAIL_VIEW = `(() => { const m = document.querySelector('main'); const txt = m.innerText;
+  return { banner: (document.querySelector('.status') || {}).innerText || '', retry: [...document.querySelectorAll('button')].filter(b => /^(Try again|Reintentar)$/.test(b.textContent.trim())).length,
+    loading: /Loading data…|Loading…|Loading the figures|Cargando/.test(txt), notLoaded: (txt.match(/could not be loaded|Not loaded|No se pudo cargar|No se pudieron cargar|Sin cargar/g) || []).length,
+    kpi: [...document.querySelectorAll('.figure .value, p.value')].map(e => e.textContent.trim()), noFlag: /No flagged months/.test(txt),
+    emptyTitle: [...document.querySelectorAll('h2,h3')].some(h => /^\s*:/.test(h.textContent)), answer: (document.querySelector('.answer') || {}).textContent || '',
+    axes: document.querySelectorAll('.chart-frame svg, figure svg').length }; })()`;
+for (const [label, path] of [["corporate", "corporate.html"], ["scams state view", "scams.html?~state=CA"], ["scams state view (Spanish)", "scams.html?~state=CA&lang=es"]]) {
+  events.length = 0;
+  await send("Page.navigate", { url: EXT_FAIL + path });
+  const st = await waitFailed();
+  const v = await ev(FAIL_VIEW);
+  record("reliability", `extensions unavailable, ${label}: failure stated with a retry button, nothing left on "Loading"`, st === "failed" && v.retry >= 1 && !v.loading && v.notLoaded >= 1, `state ${st}; ${v.retry} retry buttons; ${v.notLoaded} "not loaded" messages`);
+  if (label === "corporate") {
+    record("reliability", "extensions unavailable, corporate: no key figure and no 'No flagged months' shown without data", v.kpi.length > 0 && v.kpi.every((k) => k === "—") && !v.noFlag, v.kpi.join(" "));
+    const h2 = await ev("(document.querySelector('.co-title h2') || {}).textContent || ''");
+    record("reliability", "extensions unavailable, corporate: the selected company is still named (from the build-time list), no endless '…'", h2 === "JPMorgan Chase & Co.", h2);
+  }
+  else record("reliability", `extensions unavailable, ${label}: no empty title, no 'not available' claim, the headline says the figures did not load`, !v.emptyTitle && /could not be loaded|No se pudieron cargar/.test(v.answer) && !/not available|no están disponibles/.test(v.answer), v.answer.slice(0, 140));
+  if (label.includes("Spanish")) record("reliability", "extensions unavailable: the message and the button are in Spanish on the Spanish page", /No se pudieron cargar/.test(v.banner) && /Reintentar/.test(v.banner), v.banner.slice(0, 120));
+  await ev("window.scrollTo(0,0)"); await shot(`reliability_ext_${label.replace(/\W+/g, "_")}.png`, false);
+}
+await send("Page.navigate", { url: EXT_FAIL + "corporate.html?lang=en" }); await sleep(800);   // leave the language as English
+extFailSrv.close();
 await send("Network.setCacheDisabled", { cacheDisabled: false });
 
 // ---------------------------------------------------------------- report

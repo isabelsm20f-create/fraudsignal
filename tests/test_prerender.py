@@ -156,5 +156,21 @@ for w in ("3", "12"):
     check(f"{w}-month trends: site figures equal the independent recomputation", not bad and not missing,
           f"{len(exp)} categories, {n_clear} clear changes" + (f"; mismatches {bad[:2]}" if bad else "") + (f"; category sets differ {missing[:4]}" if missing else ""))
 
+# ---- self-hosted DuckDB extensions (independent user test, 14 Dec 2026: a network blocked extensions.duckdb.org)
+import hashlib
+_ext = ROOT / "site/vendor/duckdb-extensions"
+_man = json.loads((_ext / "manifest.json").read_text())
+_bad = [rel for rel, m in _man["files"].items()
+        if not (ROOT / "docs/duckdb/extensions" / rel).exists()
+        or hashlib.sha256((ROOT / "docs/duckdb/extensions" / rel).read_bytes()).hexdigest() != m["sha256"]]
+_lic = sorted(p.name for p in (ROOT / "docs/duckdb/extensions/LICENSES").glob("*.txt"))
+check("DuckDB extensions are served by the site, identical to the official files (SHA-256), with their licence texts",
+      not _bad and len(_lic) >= 8 and "extensions/" in (ROOT / "docs/duckdb/NOTICE.txt").read_text(),
+      f"{len(_man['files'])} files, {len(_lic)} licence texts" + (f"; missing or changed: {_bad}" if _bad else ""))
+_chunks = [p for p in (ROOT / "docs/assets").glob("*.js") if "DuckDBWASMConnection" in p.read_text(errors="ignore")]
+check("the engine is told to install extensions from this site (custom_extension_repository), not extensions.duckdb.org",
+      len(_chunks) == 1 and "custom_extension_repository" in _chunks[0].read_text() and "this.__fsExt" in _chunks[0].read_text(),
+      ", ".join(p.name for p in _chunks))
+
 print(f"\n{len(results)} checks, {results.count(False)} failed")
 sys.exit(0 if all(results) else 1)

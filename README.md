@@ -22,8 +22,8 @@ English and Spanish. Every page is built from Malloy semantic models.
 > not confirmed fraud. The FBI, FTC and CFPB count different things, so their numbers are shown side by
 > side and never added together. Nothing on this site is investment advice.
 
-**Live site:** https://isabelsm20f-create.github.io/fraudsignal/ (the Phase 9 version described here is on the
-`phase9-redesign` branch and is not published yet).
+**Live site:** https://isabelsm20f-create.github.io/fraudsignal/ (published from `main`; the site described here
+is the live version).
 
 > **Stock-return test:** specified in advance and run locally on licensed FactSet data. Its results are
 > **pending licence review**. No stock prices, returns or results derived from them are in this repository or
@@ -49,7 +49,9 @@ GitHub Pages.
 | 6 · Automated weekly CFPB update | ✅ Active on `main` |
 | 7 · Consumer redesign (Compare, States, Trends, Report) | ✅ Merged into Phase 9 |
 | 8 · Fraud Radar data: FBI IC3, FTC Consumer Sentinel, FBI warnings | ✅ Data and workflows live; Radar automation active since 14 Dec 2026 |
-| 9 · Three-area redesign, full English/Spanish, shared site build | ✅ On branch `phase9-redesign`, awaiting approval to publish |
+| 9 · Three-area redesign, full English/Spanish, shared site build | ✅ Live on `main` since 14 Dec 2026 |
+| Visitor analytics (Cloudflare Web Analytics, free, cookie-free) | ✅ Active since 14 Dec 2026; the help page is never measured ([ANALYTICS.md](ANALYTICS.md)) |
+| User testing | First independent tester's feedback received and acted on, 14 Dec 2026 ([user_testing/FEEDBACK_LOG.md](user_testing/FEEDBACK_LOG.md)); questionnaire open for more responses |
 
 ## Repository layout
 
@@ -142,12 +144,15 @@ node tests/browser_check.mjs                  # headless Chrome, EN/ES, desktop/
 npm run og                                    # regenerate the 1200x630 social preview (docs/og-image.png) from the data
 ```
 
-The DuckDB-WASM engine is **self-hosted** in `docs/duckdb/` (MIT licence, see `NOTICE.txt`), so the site
-does not depend on a CDN. One known exception: when the engine starts (Research Lab pages with filters only), it
-downloads its `json`, `icu` and `parquet` extensions from DuckDB's official host, `extensions.duckdb.org`; the
-malloyyo runtime has no setting to change this. Most pages (Home, Scams, States, Warnings, Help, Compare, Methods and the top of
-National trends) use results computed at build time and never start the engine. Before publishing, set `publicUrl` in `site/site.config.json` to the GitHub Pages
-address and rebuild, so the Open Graph tags carry absolute URLs (LinkedIn needs them).
+The DuckDB-WASM engine is **self-hosted** in `docs/duckdb/` (MIT licence, see `NOTICE.txt`), and so are the three
+DuckDB extensions it needs (`json`, `icu`, `parquet`: official signed binaries in
+[`site/vendor/duckdb-extensions/`](site/vendor/duckdb-extensions/README.md), licence texts included). The site
+therefore depends on no other server, not even `extensions.duckdb.org`, which some networks block. The engine
+starts only where a reader's choice needs a live query (the Corporate Risk Monitor, a state chosen on the Scams
+page, Case studies and the National trends explorer). The other pages use results computed at build time. If the
+data cannot be loaded, the page says so in English or Spanish, offers **Try again**, and shows no figures in
+place of the missing data. `publicUrl` in `site/site.config.json` holds the GitHub Pages address, so the Open
+Graph tags carry absolute URLs.
 
 Pages: `dashboards/<page>.malloy` (queries) + `dashboards/<page>.jsx` (layout); shared components, charts,
 styles and formatting in `dashboards/_lib/`; the emerging-trend rules in `dashboards/_lib/trends.js`.

@@ -28,14 +28,25 @@ export function initShell() {
 }
 
 /** Fade sections in once as they enter the viewport. */
+// Content is never hidden before this code runs: the CSS hides .reveal sections only under html.reveal-on,
+// which is set here once the observer exists. If the script fails to load or run, everything stays visible.
+// Print and PDF export show every section (CSS @media print, and the beforeprint handler below).
 export function initReveal(root = document) {
+  const html = document.documentElement;
   const els = [...root.querySelectorAll(".reveal:not(.in)")];
   if (!els.length) return;
   if (reduced() || !("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("in")); return; }
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-  els.forEach((el) => io.observe(el));
+  if (!html.classList.contains("reveal-on")) {
+    // first run: what is already on screen stays shown (no flash), the rest fades in on scroll
+    const vh = window.innerHeight || 0;
+    els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) el.classList.add("in"); });
+    window.addEventListener("beforeprint", () => document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in")));
+    html.classList.add("reveal-on");
+  }
+  els.forEach((el) => { if (!el.classList.contains("in")) io.observe(el); });
 }
 
 

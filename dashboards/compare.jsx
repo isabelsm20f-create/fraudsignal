@@ -6,7 +6,7 @@
 import React from "react";
 import { useUrlState } from "@malloyyo/dashboard";
 import { Page, Section, ChartFrame, More, Note, DataTable, useQ, useLang, t, tj, label } from "./_lib/layout.jsx";
-import { LineChart, DotPlot, FlagStrip, TipRows } from "./_lib/charts.jsx";
+import { LineChart, DotPlot, FlagStrip, TipRows, Placeholder } from "./_lib/charts.jsx";
 import { C } from "./_lib/styles.js";
 import { fmtInt, fmtPct, fmtChange, fmtMonth, fmtMonthLong, rangeLabel, fmtZ, toDate } from "./_lib/format.js";
 
@@ -196,7 +196,7 @@ export default function Dashboard() {
         </div>
       }
     >
-      {loading ? <div className="placeholder" style={{ height: 300, marginTop: 24 }}>{t("common.loadingData")}</div> : n === 0 ? (
+      {loading ? <div style={{ marginTop: 24 }}><Placeholder height={300} /></div> : n === 0 ? (
         <div className="empty-card" style={{ marginTop: 28 }}>{T("empty")}</div>
       ) : (
         <>

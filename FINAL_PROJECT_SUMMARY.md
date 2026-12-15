@@ -126,8 +126,9 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
 
 - **Hosting:** GitHub Pages, deployed by GitHub Actions from `docs/`, at
   https://isabelsm20f-create.github.io/fraudsignal/.
-- **No external services at run time:** the site is static and self-hosts its fonts and the DuckDB engine.
-  One exception: when the engine starts, it downloads DuckDB's own extensions from `extensions.duckdb.org`.
+- **No external services at run time:** the site is static and self-hosts its fonts, the DuckDB engine and the
+  three DuckDB extensions the engine needs (official signed binaries with their licence texts,
+  `site/vendor/duckdb-extensions/`). The only outside request is the Cloudflare analytics beacon.
 - **Private material:** a private preview build (`npm run build:private`, kept in the git-ignored
   `data_private/`) is the only place the licensed market results can appear. A public-safety test checks
   this, and so does an isolation guard in every workflow.
@@ -147,28 +148,30 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
 | The three agencies overlap: FTC Sentinel includes CFPB and IC3 reports | No measure adds them; tested in `test_radar.py` (G3) |
 | ftc.gov and sec.gov refuse scripted requests, from GitHub Actions as well | No browser imitation. The FTC Data Book is added by hand with checksums; the refusals are recorded and documented |
 | The 8 MB database engine is slow on phones | Build-time results for every filter-free query; the engine loads only for filters |
+| A tester's network blocked `extensions.duckdb.org`, so pages that run live queries never loaded | The DuckDB extensions are served by the site itself (hash-checked at build); failures show a bilingual message with **Try again** and never a stand-in figure; the browser tests run with that host blocked |
 | Workflow pushes do not trigger a Pages build | Deployment via `deploy-pages.yml`, called by the update workflows |
 | Two update workflows could overwrite each other's site | A shared rebuild queue, rebuilds from the latest main, and commit guards, tested by replay in a throwaway repository |
 | The FactSet licence does not clearly allow publication | The test runs locally, results stay in the private preview, and the repository and deployment are checked by tests |
 | Bilingual site without machine translation at run time | Central EN/ES dictionaries, data labels joined in Malloy, a browser test that scans Spanish pages for English left behind |
 
-## 8. Validation results (14 December 2026, branch `phase9-redesign`)
+## 8. Validation results (14 December 2026, `main`, the live site)
 
 | Suite | Result |
 |---|---|
 | Model: Malloy queries vs independent SQL (`test_model.py`) | 42/42 |
 | Fraud Radar: parsers, values, guard rails (`test_radar.py`) | 31/31 |
 | CFPB update: validation, failures, rollback (`test_update.py`) | 18/18 |
-| Automation: workflow rules, git replay, Radar failure modes (`test_workflows.py`, new) | 25/25 |
+| Automation: workflow rules, git replay, Radar failure modes (`test_workflows.py`) | 26/26 |
 | Trend rules (`test_trends.mjs`) | 19/19 |
-| Build-time results, redirects (`test_prerender.py`) | 29/29 |
+| Build-time results, redirects, self-hosted DuckDB extensions (`test_prerender.py`) | 31/31 |
 | Languages (`test_i18n.py`) | 15/15 |
 | Images (`test_images.py`) | 11/11 |
-| Analytics switch (`test_analytics.mjs`, new) | 7/7 |
+| Analytics switch (`test_analytics.mjs`) | 7/7 |
+| User-testing analysis script, on synthetic data only (`test_user_testing.py`) | 7/7 |
 | Market test code (`test_market.py`) | 15/15 |
 | Public safety: no private data, results or credentials (`check_public_safety.py`) | 20/20 |
 | Malloy lint (every page's model compiles and runs) | 9 pages OK |
-| Browser (`browser_check.mjs`): every page, EN/ES, desktop and mobile, axe WCAG 2.1 AA, reduced motion, maps, filters, redirects, no overlaps at 5 widths | 431/431 |
+| Browser (`browser_check.mjs`): every page, EN/ES, desktop and mobile, axe WCAG 2.1 AA, reduced motion, print, animation failure, maps, filters, redirects, no overlaps at 5 widths, the whole run with `extensions.duckdb.org` blocked, and failure states when the engine or its extensions are unavailable | 467/467 |
 | Official links (HTTP check, 39 links) | 30 answer; 9 FTC/SEC pages refuse automated checks (403) and need a manual click-check |
 
 ## 9. Known limitations
@@ -190,11 +193,27 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
   manual updates. The Fraud Radar automation has been active since 14 December 2026.
 - **Spanish.** The Spanish text is machine-assisted and should be reviewed by a native speaker.
 - **Unverified links.** Nine official FTC/SEC links could not be verified by script.
-- **Engine extensions.** The browser engine downloads DuckDB extensions from DuckDB's official host.
+- **Engine updates.** The DuckDB extensions are pinned to the engine version; upgrading the engine means
+  replacing them by hand (the build stops until this is done; steps in `site/vendor/duckdb-extensions/README.md`).
 
 ## 10. User testing and feedback
 
-*Reserved for actual user-testing results. No user testing has been recorded yet; nothing below is invented.*
+**Independent tester (14 December 2026).** One independent tester reviewed the live site and sent a detailed
+written report. Full log: [user_testing/FEEDBACK_LOG.md](user_testing/FEEDBACK_LOG.md).
+
+- **What worked:** all 11 pages loaded with correct titles and clear headings; the state lookup and the map worked;
+  charts gave sources and showed their queries; reported vs verified fraud was clear; the agencies' datasets were
+  kept separate; the FBI's switch from victims to complaints was documented.
+- **Problems found and changed:**
+  - Corporate and the Scams state view stayed on "Loading…" on a network that blocks `extensions.duckdb.org`. The
+    extensions are now served by the site; load failures show a bilingual message with **Try again** and no
+    stand-in figures.
+  - A Scams chart title read ": reported losses and counts". Fixed.
+  - The Spanish homepage now shows "Investment (Inversión)".
+  - Content stays visible if the scroll animations fail, when printing or exporting to PDF, and with reduced motion.
+- **Verification:** see §8 and the log.
+
+**Questionnaire:** open; no responses analysed yet. Nothing below is invented.
 
 **Method:**
 - An anonymous bilingual Google Form, about 4 minutes, built by `user_testing/create_form.gs` (Google Apps Script).
@@ -206,7 +225,7 @@ Full details: [AUTOMATION.md](AUTOMATION.md).
   `validation/user_testing_summary.md`, which holds aggregates only. Comments stay in the git-ignored
   `data_private/`.
 
-**Results:** to be added from `validation/user_testing_summary.md` once responses exist.
+**Questionnaire results:** to be added from `validation/user_testing_summary.md` once responses exist.
 
 | Tester (role, language) | Date | Device | Tasks attempted | What worked | Problems found | Change made |
 |---|---|---|---|---|---|---|

@@ -27,8 +27,8 @@ MSBA-604, Final Project Option 2 (Dr. Olsen) · Isabel Sanz Möller · review co
 | Public GitHub repository | ✅ Met | Public, 269 tracked files. Every change goes through tests before deployment. | none |
 | Reproducibility | ✅ Met; one part private by design | A fresh checkout builds and passes all tests (GitHub "Site build" run, 14 Dec). Data pipelines can be re-run from the public sources. | The stock-return test needs the licensed FactSet file, so it cannot be reproduced publicly |
 | Data provenance | ✅ Met | `DATA_SOURCES.md`, `data_dictionary.md`, `docs/cfpb_snapshot.json`, `docs/radar/radar_status.json`, the Methods page | Three stale statements were corrected today (§8) |
-| Real-user testing and changes based on feedback | ⚠️ **Incomplete** | The anonymous Google Form is live and collecting. The analysis script is ready and tested (`user_testing/`). | **No results yet.** `FINAL_PROJECT_SUMMARY.md` §10 is empty and must not be filled with invented results. Nothing has been changed in response to feedback yet. |
-| Accessibility, bilingual, mobile | ✅ Met | Browser suite: 454/454 locally and 431/431 on the live site before analytics was added. Covers every page in EN/ES, desktop and mobile, and axe accessibility checks. | Spanish not reviewed by a native speaker |
+| Real-user testing and changes based on feedback | ⚠️ **Partly done** | One independent tester's detailed feedback (14 Dec 2026) is recorded, and five changes were made and tested in response (`user_testing/FEEDBACK_LOG.md`, FINAL_PROJECT_SUMMARY.md §10). The anonymous Google Form is live; the analysis script is ready and tested. | **No questionnaire responses analysed yet**, and only one tester so far. Never fill in invented results. |
+| Accessibility, bilingual, mobile | ✅ Met | Browser suite: 467/467 (14 Dec 2026, after the user-test fixes, run with extensions.duckdb.org blocked). Covers every page in EN/ES, desktop and mobile, and axe accessibility checks. | Spanish not reviewed by a native speaker |
 
 ---
 
@@ -225,9 +225,9 @@ Radar run details:
 
 ## 8. Honest list of what is missing or incomplete
 
-1. **User testing results.** The form is live, but no responses have been analysed, and no change has been made in
-   response to feedback. FINAL_PROJECT_SUMMARY.md §10 is empty. After testing, run
-   `.venv/bin/python user_testing/analyze_responses.py` and write up the real findings.
+1. **User testing results.** One independent tester's feedback is recorded and acted on
+   (`user_testing/FEEDBACK_LOG.md`). The questionnaire has no analysed responses yet: once there are some, run
+   `.venv/bin/python user_testing/analyze_responses.py` and write up the real findings in §10.
 2. **No scheduled automation run yet.** The first are on 15 December, and the CFPB source currently returns 404 (§7).
 3. **Unused given.** `STATE` in `givens.malloy` is declared but no query uses it. It is harmless and can be left or
    removed.
@@ -238,8 +238,9 @@ Radar run details:
 7. **Spanish** has not been reviewed by a native speaker.
 8. **Nine official links** (FTC consumer pages, FTC Data Book, Investor.gov, SEC EDGAR) block automated checks and
    need a manual click-through.
-9. **External dependency.** In the browser, DuckDB downloads its extensions from extensions.duckdb.org, which the
-   runtime does not let us self-host.
+9. **External dependency (resolved 14 Dec 2026).** DuckDB's extensions used to come from extensions.duckdb.org,
+   which a tester's network blocked. They are now served by the site itself; they must be replaced by hand if the
+   engine is upgraded.
 10. **Analytics retention** is not stated in the Cloudflare pages read.
 11. **Update history** (`docs/update_history.json`) still contains two labelled `local-test` entries from 13 December.
 12. **Corrected today** (documentation only):

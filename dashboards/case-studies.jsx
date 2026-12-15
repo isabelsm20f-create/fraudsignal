@@ -3,7 +3,7 @@
 import React from "react";
 import { useUrlState } from "@malloyyo/dashboard";
 import { Page, Section, ChartFrame, Note, DataTable, useQ, useLang, t, tj, label } from "./_lib/layout.jsx";
-import { LineChart } from "./_lib/charts.jsx";
+import { LineChart, Placeholder, LoadingNote } from "./_lib/charts.jsx";
 import { MarketModule, marketFinding, marketIntro } from "./_lib/market.jsx";
 import { C } from "./_lib/styles.js";
 import { fmtInt, fmtZ, fmtMonth, fmtMonthLong, fmtDate, fmtDateShort, toDate } from "./_lib/format.js";
@@ -160,7 +160,7 @@ export default function Dashboard() {
                 <p className="small muted" style={{ marginTop: 6 }}>{T("mixedMonth", { date: fmtDate(cur.event_date) })}</p>
               )}
             </ChartFrame>
-          ) : <div className="placeholder" style={{ height: 420 }}>{t("common.loadingData")}</div>}
+          ) : <Placeholder height={420} />}
           <aside className="note info" style={{ margin: 0 }} aria-label={T("selAction")}>
             {cur ? (
               <>
@@ -170,7 +170,7 @@ export default function Dashboard() {
                 <p className="small" style={{ margin: "0 0 10px" }}>{T("fraudIn")} <strong>{REL(cur.fraud_relevance)}</strong></p>
                 <p className="small">{T("laterOutcome")} {outcome(cur)}.</p>
               </>
-            ) : <p>{t("common.loading")}</p>}
+            ) : <LoadingNote className="" />}
           </aside>
         </div>
       </Section>

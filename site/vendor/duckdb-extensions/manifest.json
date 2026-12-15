@@ -1,0 +1,24 @@
+{
+ "_about": "DuckDB extensions the in-browser engine loads (Malloy loads json and icu; DuckDB loads parquet to read the data files). Official, signed, unmodified binaries, served from this site so the pages do not depend on extensions.duckdb.org. site/postbuild.mjs copies them to docs/duckdb/extensions/ and checks every hash. If @duckdb/duckdb-wasm is upgraded, the build stops until these are replaced: see README.md here.",
+ "duckdb_wasm_package": "1.33.1-dev45.0",
+ "duckdb_revision": "v1.5.1",
+ "platform": "wasm_eh",
+ "downloaded": "2026-12-14",
+ "files": {
+  "v1.5.1/wasm_eh/json.duckdb_extension.wasm": {
+   "sha256": "29844ad96567fbc1f05ff1d4d99a22c1e6723ba290e2e83f019f1777beb240f6",
+   "bytes": 816734,
+   "source": "https://extensions.duckdb.org/v1.5.1/wasm_eh/json.duckdb_extension.wasm"
+  },
+  "v1.5.1/wasm_eh/icu.duckdb_extension.wasm": {
+   "sha256": "fb0136548545d475adaeb2a07c955c949329a516b348679d4cfcc70f20e69136",
+   "bytes": 6366519,
+   "source": "https://extensions.duckdb.org/v1.5.1/wasm_eh/icu.duckdb_extension.wasm"
+  },
+  "v1.5.1/wasm_eh/parquet.duckdb_extension.wasm": {
+   "sha256": "82dc14353de0d518f5824a799e69aedcc05eea82ff1a8d1814715ecf72bfc951",
+   "bytes": 3192362,
+   "source": "https://extensions.duckdb.org/v1.5.1/wasm_eh/parquet.duckdb_extension.wasm"
+  }
+ }
+}

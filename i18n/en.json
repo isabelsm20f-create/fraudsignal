@@ -37,7 +37,7 @@
     "slowTitle": "Still loading the data.",
     "slowText": "On a first visit the browser downloads the database engine that runs this site's live queries (about 8 MB compressed). Later visits use the browser cache.",
     "failTitle": "The data could not be loaded.",
-    "failText": "This is usually a temporary network problem.",
+    "failText": "No figures are shown in place of the missing data. This is usually a temporary network problem; some work or school networks also block parts of the site. Try again, or use another network.",
     "reload": "Reload the page",
     "loadingData": "Loading data…",
     "noDataSel": "No data for this selection.",
@@ -58,7 +58,12 @@
     "yearTo": "{y} (to {m})",
     "all": "All",
     "resetFilters": "Reset filters",
-    "open": "Open"
+    "open": "Open",
+    "retry": "Try again",
+    "techDetail": "Technical detail",
+    "notLoaded": "Not loaded: the data could not be loaded, so no figures are shown.",
+    "chartFailed": "This chart could not be loaded, so no figures are shown.",
+    "tableFailed": "This table could not be loaded, so no figures are shown."
   },
   "nav": {
     "label": "Main",
@@ -248,7 +253,9 @@
     "methods1": "Every figure is what people reported to the FBI's Internet Crime Complaint Center or the FTC. They are allegations, not verified crimes, and many people never report.",
     "methods2": "FBI crime types are shown as the FBI published them. Before 2024 one complaint could fall under several types, so we never add types together or rank sums of types. Plain-language groups are our own mapping (see the methods page), shown only as labels.",
     "methods3": "The FBI counted victims until 2022 and complaints from 2023. We keep the two series apart.",
-    "methods4": "Oregon's 2024 crime-type losses add up to about four times the state's published total. They are kept as published but left out of comparisons until the FBI resolves the difference."
+    "methods4": "Oregon's 2024 crime-type losses add up to about four times the state's published total. They are kept as published but left out of comparisons until the FBI resolves the difference.",
+    "trendTitleNoType": "Reported losses and counts, {place}",
+    "stateFailed": "The figures for {place} could not be loaded, so none are shown. Try again, or choose All states."
   },
   "states": {
     "metaTitle": "What is happening in my state? · FraudSignal",

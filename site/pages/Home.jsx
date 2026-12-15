@@ -5,6 +5,10 @@ import React from "react";
 import { t, makeFmt } from "../../dashboards/_lib/i18n.js";
 import { Header, Footer, ImageSlot, Glossary, DataStatus, AREAS } from "../../dashboards/_lib/shell.jsx";
 
+// Spanish gloss shown after the official FBI crime-type name, which stays in English (independent user test,
+// 14 Dec 2026: "Investment" alone was unclear on the Spanish page). Only types with a gloss here get one.
+const TYPE_ES = { "Investment": "Inversión", "Business Email Compromise": "Compromiso del correo electrónico empresarial" };
+
 /** d: { ic3: {year, losses, unit}, top: {year, label, loss}, alert: {date, title, url}, status, states: [{state,state_name}], companies } */
 export function Home({ lang, d, img, status }) {
   const f = makeFmt(lang);
@@ -50,7 +54,7 @@ export function Home({ lang, d, img, status }) {
             </li>
             <li className="reveal">
               <span className="no" aria-hidden="true">02</span>
-              <p className="big words"><a href={`./scams.html`} lang="en">{d.top.label}</a></p>
+              <p className="big words"><a href={`./scams.html`}><span lang="en">{d.top.label}</span>{lang === "es" && TYPE_ES[d.top.label] ? <> ({TYPE_ES[d.top.label]})</> : null}</a></p>
               <div className="body">
                 <p className="txt">{T("home.fact2", { year: d.top.year, loss: f.usdBig(d.top.loss) })}</p>
                 <p className="note2"><span>{T("home.fact2Note")}</span><span className="src"><i aria-hidden="true" />{T("sources.ic3")} · {d.top.year}</span></p>

@@ -26,14 +26,12 @@ export const LAB = {
 };
 
 // ---------------------------------------------------------------- data status
-// Every useQ registers its state here so the page can tell the reader when the in-browser
+// Every useQ registers its state in status.js so the page can tell the reader when the in-browser
 // database is slow to start or fails (for example a network error while downloading it),
 // instead of leaving empty charts on screen indefinitely.
-const status = { pending: new Map(), errors: new Map(), succeeded: 0, subs: new Set() };
+import { status, notify, useDataState, retry, SLOW_MS, FAIL_MS } from "./status.js";
+export { useDataState, retry, SLOW_MS, FAIL_MS };
 let qSeq = 0;
-const notify = () => status.subs.forEach((f) => f());
-export const SLOW_MS = 12000;
-export const FAIL_MS = 45000;
 
 // Build-time results (site/prerender.mjs, inlined by postbuild): rows of every query on this page that
 // does not depend on a filter. Such a query returns the same rows for every visitor, so it is not run
@@ -61,21 +59,9 @@ export function useQ(query, givens, opts = {}) {
 }
 
 function StatusBanner() {
-  const [, force] = useState(0);
-  const t0 = useRef(typeof performance !== "undefined" ? performance.now() : 0);
-  useEffect(() => {
-    const f = () => force((x) => x + 1);
-    status.subs.add(f);
-    const timers = [setTimeout(f, SLOW_MS + 50), setTimeout(f, FAIL_MS + 50)];
-    return () => { status.subs.delete(f); timers.forEach(clearTimeout); };
-  }, []);
-  const elapsed = (typeof performance !== "undefined" ? performance.now() : 0) - t0.current;
+  const state0 = useDataState();
+  const state = state0 === "ok" ? null : state0;
   const errors = [...status.errors.values()];
-  const waiting = status.pending.size > 0 || status.succeeded === 0;
-  let state = null;
-  if (errors.length) state = "failed";
-  else if (waiting && elapsed > FAIL_MS) state = "failed";
-  else if (waiting && elapsed > SLOW_MS) state = "slow";
   return (
     <div role="status" aria-live="polite" data-state={state || "ok"}>
       {state && (
@@ -86,10 +72,10 @@ function StatusBanner() {
             ) : (
               <span>
                 <strong>{t("common.failTitle")}</strong> {t("common.failText")}
-                {errors.length ? <span className="small"> ({errors[0].slice(0, 160)})</span> : null}
+                {errors.length ? <details className="small tech"><summary>{t("common.techDetail")}</summary><span lang="en">{errors[0].slice(0, 300)}</span></details> : null}
               </span>
             )}
-            <button type="button" onClick={() => window.location.reload()}>{t("common.reload")}</button>
+            <button type="button" onClick={retry}>{t("common.retry")}</button>
           </div>
         </div>
       )}
@@ -213,7 +199,7 @@ export function Figures({ items, tones = TONES }) {
         return (
           <div className={`figure tone-${tone}${f.flagged ? " flagged" : ""}`} key={i}>
             <p className="label">{f.label}</p>
-            <p className="value">{f.value}{f.unit && f.value !== "…" ? <span className="unit">{f.unit}</span> : null}</p>
+            <p className="value">{f.value}{f.unit && f.value !== "…" && f.value !== "—" ? <span className="unit">{f.unit}</span> : null}</p>
             {f.context && <p className="context">{f.context}</p>}
           </div>
         );
@@ -257,7 +243,7 @@ export function ChartFrame({ title, sub, legend, source, table, error, children,
           </ul>
         )}
       </div>
-      {error ? <div className="err">{t("common.chartError")} {String(error).slice(0, 200)}</div> : children}
+      {error ? <LoadError detail={error} /> : children}
       <figcaption className="chart-foot">
         <span>{source || t("common.srcCfpb")}</span>
         <span className="acts">
@@ -389,3 +375,15 @@ export function ResetButton({ values }) {
 
 export const selectedValue = (v) => (v && (filters.values(v) || [])[0]) || "";
 export { fmtInt };
+
+/** A chart or table whose data did not load: a plain bilingual message, a retry button, and the technical
+    detail folded away. Never shows partial or substitute numbers. */
+export function LoadError({ detail, what = "chart" }) {
+  return (
+    <div className="err" role="alert">
+      <p>{t(what === "table" ? "common.tableFailed" : "common.chartFailed")}</p>
+      <button type="button" onClick={retry}>{t("common.retry")}</button>
+      {detail ? <details className="small tech"><summary>{t("common.techDetail")}</summary><span lang="en">{String(detail).slice(0, 300)}</span></details> : null}
+    </div>
+  );
+}

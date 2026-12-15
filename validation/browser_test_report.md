@@ -2,16 +2,16 @@
 
 Site: http://127.0.0.1:8765/fraudsignal/ · Chrome/158.0.8127.109 (headless) · desktop 1440×900 and mobile 390×844
 
-**454 checks: 454 pass, 0 fail.**
+**467 checks: 467 pass, 0 fail.**
 
 | | Page | Check | Detail |
 |---|---|---|---|
-| ✅ | index | desktop: loads and all queries finish | 2085 ms |
+| ✅ | index | desktop: loads and all queries finish | 2070 ms |
 | ✅ | index | desktop: no console errors |  |
 | ✅ | index | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | index | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | index | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | index | desktop: no requests to any other server |  |
+| ✅ | index | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | index | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | index | desktop: static page without the Malloy runtime |  |
 | ✅ | index | desktop: no chart errors on page |  |
@@ -24,12 +24,12 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | index | footer attribution |  |
-| ✅ | scams | desktop: loads and all queries finish | 2587 ms |
+| ✅ | scams | desktop: loads and all queries finish | 2659 ms |
 | ✅ | scams | desktop: no console errors |  |
 | ✅ | scams | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | scams | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | scams | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | scams | desktop: no requests to any other server |  |
+| ✅ | scams | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | scams | desktop: data status banner not shown | ok |
 | ✅ | scams | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | scams | desktop: no chart errors on page |  |
@@ -42,12 +42,12 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | scams | footer attribution |  |
-| ✅ | states | desktop: loads and all queries finish | 2030 ms |
+| ✅ | states | desktop: loads and all queries finish | 2035 ms |
 | ✅ | states | desktop: no console errors |  |
 | ✅ | states | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | states | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | states | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | states | desktop: no requests to any other server |  |
+| ✅ | states | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | states | desktop: data status banner not shown | ok |
 | ✅ | states | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | states | desktop: no chart errors on page |  |
@@ -65,7 +65,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | warnings | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | warnings | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | warnings | desktop: no requests to any other server |  |
+| ✅ | warnings | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | warnings | desktop: data status banner not shown | ok |
 | ✅ | warnings | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | warnings | desktop: no chart errors on page |  |
@@ -78,12 +78,12 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | warnings | footer attribution |  |
-| ✅ | help | desktop: loads and all queries finish | 2031 ms |
+| ✅ | help | desktop: loads and all queries finish | 2040 ms |
 | ✅ | help | desktop: no console errors |  |
 | ✅ | help | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | help | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | help | desktop: analytics never loads on this page |  |
-| ✅ | help | desktop: no requests to any other server |  |
+| ✅ | help | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | help | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | help | desktop: static page without the Malloy runtime |  |
 | ✅ | help | desktop: no chart errors on page |  |
@@ -96,12 +96,13 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | help | footer attribution |  |
-| ✅ | corporate | desktop: loads and all queries finish | 4739 ms |
+| ✅ | corporate | desktop: loads and all queries finish | 3557 ms |
 | ✅ | corporate | desktop: no console errors |  |
 | ✅ | corporate | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | corporate | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | corporate | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
+| ✅ | corporate | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
+| ✅ | corporate | desktop: DuckDB extensions load from this site | 3 local extension downloads |
 | ✅ | corporate | desktop: data status banner not shown | ok |
 | ✅ | corporate | filtered queries still start the database engine (detection works) |  |
 | ✅ | corporate | desktop: no chart errors on page |  |
@@ -114,12 +115,12 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | corporate | footer attribution |  |
-| ✅ | compare | desktop: loads and all queries finish | 2031 ms |
+| ✅ | compare | desktop: loads and all queries finish | 2088 ms |
 | ✅ | compare | desktop: no console errors |  |
 | ✅ | compare | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | compare | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | compare | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | compare | desktop: no requests to any other server |  |
+| ✅ | compare | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | compare | desktop: data status banner not shown | ok |
 | ✅ | compare | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | compare | desktop: no chart errors on page |  |
@@ -137,7 +138,7 @@ Reports and complaints are what people told an agenc |
 | ✅ | trends | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | trends | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | trends | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | trends | desktop: no requests to any other server |  |
+| ✅ | trends | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | trends | desktop: data status banner not shown | ok |
 | ✅ | trends | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | desktop: no chart errors on page |  |
@@ -150,12 +151,12 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | trends | footer attribution |  |
-| ✅ | research | desktop: loads and all queries finish | 2018 ms |
+| ✅ | research | desktop: loads and all queries finish | 2032 ms |
 | ✅ | research | desktop: no console errors |  |
 | ✅ | research | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | research | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | research | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | research | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
+| ✅ | research | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | research | desktop: data status banner not shown | ok |
 | ✅ | research | desktop: no chart errors on page |  |
 | ✅ | research | accessibility: axe-core WCAG 2.1 A/AA |  |
@@ -167,12 +168,12 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | research | footer attribution |  |
-| ✅ | case-studies | desktop: loads and all queries finish | 2031 ms |
+| ✅ | case-studies | desktop: loads and all queries finish | 2043 ms |
 | ✅ | case-studies | desktop: no console errors |  |
 | ✅ | case-studies | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | case-studies | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | case-studies | desktop: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
+| ✅ | case-studies | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | case-studies | desktop: data status banner not shown | ok |
 | ✅ | case-studies | desktop: no chart errors on page |  |
 | ✅ | case-studies | accessibility: axe-core WCAG 2.1 A/AA |  |
@@ -185,12 +186,12 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | case-studies | footer attribution |  |
-| ✅ | methods | desktop: loads and all queries finish | 2037 ms |
+| ✅ | methods | desktop: loads and all queries finish | 2060 ms |
 | ✅ | methods | desktop: no console errors |  |
 | ✅ | methods | desktop: no failed or 4xx/5xx requests |  |
 | ✅ | methods | desktop: no horizontal page overflow | 1440px content in 1440px viewport |
 | ✅ | methods | desktop: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | methods | desktop: no requests to any other server |  |
+| ✅ | methods | desktop: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | methods | desktop: data status banner not shown | ok |
 | ✅ | methods | desktop: appears without downloading the database engine (build-time results) |  |
 | ✅ | methods | desktop: no chart errors on page |  |
@@ -204,99 +205,100 @@ MS Business Analytics — Gonzaga University
 
 Reports and complaints are what people told an agenc |
 | ✅ | methods | footer attribution |  |
-| ✅ | index | mobile: loads and all queries finish | 2025 ms |
+| ✅ | index | mobile: loads and all queries finish | 2030 ms |
 | ✅ | index | mobile: no console errors |  |
 | ✅ | index | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | index | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | index | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | index | mobile: no requests to any other server |  |
+| ✅ | index | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | index | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | index | mobile: static page without the Malloy runtime |  |
 | ✅ | index | mobile: no chart errors on page |  |
-| ✅ | scams | mobile: loads and all queries finish | 2034 ms |
+| ✅ | scams | mobile: loads and all queries finish | 2031 ms |
 | ✅ | scams | mobile: no console errors |  |
 | ✅ | scams | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | scams | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | scams | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | scams | mobile: no requests to any other server |  |
+| ✅ | scams | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | scams | mobile: data status banner not shown | ok |
 | ✅ | scams | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | scams | mobile: no chart errors on page |  |
-| ✅ | states | mobile: loads and all queries finish | 2038 ms |
+| ✅ | states | mobile: loads and all queries finish | 2043 ms |
 | ✅ | states | mobile: no console errors |  |
 | ✅ | states | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | states | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | states | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | states | mobile: no requests to any other server |  |
+| ✅ | states | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | states | mobile: data status banner not shown | ok |
 | ✅ | states | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | states | mobile: no chart errors on page |  |
-| ✅ | warnings | mobile: loads and all queries finish | 2025 ms |
+| ✅ | warnings | mobile: loads and all queries finish | 2026 ms |
 | ✅ | warnings | mobile: no console errors |  |
 | ✅ | warnings | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | warnings | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | warnings | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | warnings | mobile: no requests to any other server |  |
+| ✅ | warnings | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | warnings | mobile: data status banner not shown | ok |
 | ✅ | warnings | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | warnings | mobile: no chart errors on page |  |
-| ✅ | help | mobile: loads and all queries finish | 2027 ms |
+| ✅ | help | mobile: loads and all queries finish | 2041 ms |
 | ✅ | help | mobile: no console errors |  |
 | ✅ | help | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | help | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | help | mobile: analytics never loads on this page |  |
-| ✅ | help | mobile: no requests to any other server |  |
+| ✅ | help | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | help | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | help | mobile: static page without the Malloy runtime |  |
 | ✅ | help | mobile: no chart errors on page |  |
-| ✅ | corporate | mobile: loads and all queries finish | 4579 ms |
+| ✅ | corporate | mobile: loads and all queries finish | 3639 ms |
 | ✅ | corporate | mobile: no console errors |  |
 | ✅ | corporate | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | corporate | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | corporate | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | corporate | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 3 extension downloads |
+| ✅ | corporate | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
+| ✅ | corporate | mobile: DuckDB extensions load from this site | 3 local extension downloads |
 | ✅ | corporate | mobile: data status banner not shown | ok |
 | ✅ | corporate | mobile: no chart errors on page |  |
-| ✅ | compare | mobile: loads and all queries finish | 2028 ms |
+| ✅ | compare | mobile: loads and all queries finish | 2034 ms |
 | ✅ | compare | mobile: no console errors |  |
 | ✅ | compare | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | compare | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | compare | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | compare | mobile: no requests to any other server |  |
+| ✅ | compare | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | compare | mobile: data status banner not shown | ok |
 | ✅ | compare | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | compare | mobile: no chart errors on page |  |
-| ✅ | trends | mobile: loads and all queries finish | 2038 ms |
+| ✅ | trends | mobile: loads and all queries finish | 2033 ms |
 | ✅ | trends | mobile: no console errors |  |
 | ✅ | trends | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | trends | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | trends | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | trends | mobile: no requests to any other server |  |
+| ✅ | trends | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | trends | mobile: data status banner not shown | ok |
 | ✅ | trends | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | trends | mobile: no chart errors on page |  |
-| ✅ | research | mobile: loads and all queries finish | 2025 ms |
+| ✅ | research | mobile: loads and all queries finish | 2030 ms |
 | ✅ | research | mobile: no console errors |  |
 | ✅ | research | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | research | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | research | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | research | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
+| ✅ | research | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | research | mobile: data status banner not shown | ok |
 | ✅ | research | mobile: no chart errors on page |  |
-| ✅ | case-studies | mobile: loads and all queries finish | 2034 ms |
+| ✅ | case-studies | mobile: loads and all queries finish | 2030 ms |
 | ✅ | case-studies | mobile: no console errors |  |
 | ✅ | case-studies | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | case-studies | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | case-studies | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | case-studies | mobile: no requests to other servers, except DuckDB's extension host (known limitation) | 0 extension downloads |
+| ✅ | case-studies | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | case-studies | mobile: data status banner not shown | ok |
 | ✅ | case-studies | mobile: no chart errors on page |  |
-| ✅ | methods | mobile: loads and all queries finish | 2018 ms |
+| ✅ | methods | mobile: loads and all queries finish | 2040 ms |
 | ✅ | methods | mobile: no console errors |  |
 | ✅ | methods | mobile: no failed or 4xx/5xx requests |  |
 | ✅ | methods | mobile: no horizontal page overflow | 390px content in 390px viewport |
 | ✅ | methods | mobile: analytics beacon loads | https://static.cloudflareinsights.com/beacon.min.js |
-| ✅ | methods | mobile: no requests to any other server |  |
+| ✅ | methods | mobile: no requests to any other server (DuckDB's extension host blocked) |  |
 | ✅ | methods | mobile: data status banner not shown | ok |
 | ✅ | methods | mobile: appears without downloading the database engine (build-time results) |  |
 | ✅ | methods | mobile: no chart errors on page |  |
@@ -512,6 +514,17 @@ Reports and complaints are what people told an agenc |
 | ✅ | case-studies | wording: 'specified in advance', no claim of formal pre-registration |  |
 | ✅ | case-studies | public build: no market results; publication status explained |  |
 | ✅ | motion | reduced motion: every section visible at once, no parallax, no transitions | {"hidden":0,"n":15,"still":true,"tr":"0s"} |
+| ✅ | motion | scroll animation kept: sections below the fold fade in on scroll | 15 sections waiting to fade in |
+| ✅ | motion | print and PDF export: every section visible without scrolling | 0 hidden when printed |
+| ✅ | motion | animation code fails: every section stays visible | 0 hidden |
 | ✅ | navigation | mobile: menu hidden until 'Menu' is pressed, then lists the three areas | none → {"d":"flex","h":238} |
 | ✅ | reliability | cold cache with jsDelivr/unpkg blocked: a page that runs queries in the browser still loads every query |  |
-| ✅ | reliability | engine download fails: page shows an error message with a reload button | states seen: ok → slow → failed |
+| ✅ | reliability | engine download fails: page shows an error message with a retry button | states seen: ok → slow → failed |
+| ✅ | reliability | extensions unavailable, corporate: failure stated with a retry button, nothing left on "Loading" | state failed; 5 retry buttons; 7 "not loaded" messages |
+| ✅ | reliability | extensions unavailable, corporate: no key figure and no 'No flagged months' shown without data | — — — — |
+| ✅ | reliability | extensions unavailable, corporate: the selected company is still named (from the build-time list), no endless '…' | JPMorgan Chase & Co. |
+| ✅ | reliability | extensions unavailable, scams state view: failure stated with a retry button, nothing left on "Loading" | state failed; 3 retry buttons; 5 "not loaded" messages |
+| ✅ | reliability | extensions unavailable, scams state view: no empty title, no 'not available' claim, the headline says the figures did not load | The figures for California could not be loaded, so none are shown. Try again, or choose All states. |
+| ✅ | reliability | extensions unavailable, scams state view (Spanish): failure stated with a retry button, nothing left on "Loading" | state failed; 3 retry buttons; 3 "not loaded" messages |
+| ✅ | reliability | extensions unavailable, scams state view (Spanish): no empty title, no 'not available' claim, the headline says the figures did not load | No se pudieron cargar las cifras de California, así que no se muestra ninguna. Vuelva a intentarlo o elija Todos los estados. |
+| ✅ | reliability | extensions unavailable: the message and the button are in Spanish on the Spanish page | No se pudieron cargar los datos. No se muestran cifras en lugar de los datos que faltan. Suele ser un problema temporal  |

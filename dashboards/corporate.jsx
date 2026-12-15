@@ -1,8 +1,8 @@
 // Corporate Risk Monitor (centrepiece): three separate indicators for 14 companies; never combined.
 import React from "react";
 import { filters, useGiven } from "@malloyyo/dashboard";
-import { Page, Section, ChartFrame, Note, DataTable, Figures, More, useQ, selectedValue, useLang, t, tj, label } from "./_lib/layout.jsx";
-import { LineChart, BarChart, Heatmap, TipRows } from "./_lib/charts.jsx";
+import { Page, Section, ChartFrame, Note, DataTable, Figures, More, useQ, selectedValue, useLang, t, tj, label, LoadError, useDataState } from "./_lib/layout.jsx";
+import { LineChart, BarChart, Heatmap, TipRows, LoadingNote } from "./_lib/charts.jsx";
 import { C } from "./_lib/styles.js";
 import { fmtInt, fmt1, fmtPct, fmtChange, fmtZ, fmtMonth, fmtMonthLong, fmtDateShort, fmtTickPct, toDate } from "./_lib/format.js";
 
@@ -61,6 +61,8 @@ export default function Dashboard({ givens }) {
   const issuerGiven = useGiven("ISSUER");
   const selectIssuer = (id) => { issuerGiven.set(filters.oneOf(id)); const el = document.getElementById("company"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
+  const dstate = useDataState();
+  const PEND = dstate === "failed" ? "—" : "…";   // never a made-up figure: "—" once loading has failed
   const card = useQ("corporate_risk_monitor", givens);
   const series = useQ("cm_series", givens);
   const info = useQ("cm_issuer", givens).first;
@@ -112,16 +114,16 @@ export default function Dashboard({ givens }) {
   const flaggedTag = (on) => (on ? ` · ${T("flaggedLc")}` : "");
   const glance = [
     { tone: "blue", label: cur ? T("glanceCount", { month: fmtMonthLong(cur.received_month) }) : T("complaintsFraud"),
-      value: cur ? fmtInt(cur.direct_n) : "…",
+      value: cur ? fmtInt(cur.direct_n) : PEND,
       context: cur ? (cur.baseline_upper_direct_n != null ? T("glanceRange", { lo: fmtInt(cur.baseline_lower_direct_n), hi: fmtInt(cur.baseline_upper_direct_n), avg: fmt1(cur.baseline_mean_direct_n) }) : T("noBaseline")) : "" },
     { tone: cur && cur.flag_volume ? "rose" : "sage", flagged: cur && cur.flag_volume, label: T("ind1"),
-      value: cur ? fmtZ(cur.volume_z) : "…", unit: T("sd"),
+      value: cur ? fmtZ(cur.volume_z) : PEND, unit: T("sd"),
       context: cur ? (notAssessed || (cur.flag_volume ? T("volFlagged") : T("volUsual"))) : "" },
     { tone: cur && cur.flag_share ? "rose" : "lavender", flagged: cur && cur.flag_share, label: T("ind2"),
-      value: cur ? fmtPct(cur.fraud_share) : "…",
+      value: cur ? fmtPct(cur.fraud_share) : PEND,
       context: cur ? T("shareCtx", { prev: fmtPct(cur.baseline_pooled_share), z: fmtZ(cur.share_z) }) + flaggedTag(cur.flag_share) : "" },
     { tone: cur && cur.flag_peer ? "rose" : "sand", flagged: cur && cur.flag_peer, label: T("ind3"),
-      value: cur ? fmtChange(pctFromLog(cur.peer_rel_growth_log), 0) : "…",
+      value: cur ? fmtChange(pctFromLog(cur.peer_rel_growth_log), 0) : PEND,
       context: cur ? (cur.peer_rel_growth_log == null ? T("notAssessedMonth") : T("peerCtx", { n: cur.n_peers }) + flaggedTag(cur.flag_peer)) : "" },
   ];
 
@@ -147,7 +149,7 @@ export default function Dashboard({ givens }) {
     >
       <Section id="company">
         <div className="co-title">
-          <h2>{name || "…"}</h2>
+          <h2>{name || (list.rows.find((r) => r.issuer_id === curId) || {}).issuer_name || PEND}</h2>
           {info && <span className="peer">{info.ticker ? `${info.ticker} · ` : `${T("private")} · `}{label("peerGroup", info.peer_group_label)}</span>}
         </div>
         {info && <p className="small muted" style={{ margin: "0 0 18px" }}>{T("cfpbNames")} <span lang="en">{info.cfpb_names}</span>{info.sec_cik ? ` · SEC CIK ${info.sec_cik}` : ""}</p>}
@@ -264,7 +266,7 @@ export default function Dashboard({ givens }) {
                 ]}
                 rows={flagged}
               />
-            ) : <p className="muted small">{series.loading ? t("common.loading") : T("noFlagged")}</p>}
+            ) : series.loading || series.error ? <LoadingNote /> : <p className="muted small">{T("noFlagged")}</p>}
             {events.rows.length > 0 && (
               <>
                 <h3 style={{ margin: "26px 0 10px" }}>{T("actionsTitle")}</h3>
@@ -292,7 +294,7 @@ export default function Dashboard({ givens }) {
 
       <Section id="scorecard" title={latest ? T("scoreTitleM", { n: list.rows.length || 14, month: fmtMonthLong(latest) }) : T("scoreTitle", { n: list.rows.length || 14 })}
         intro={T("scoreIntro")}>
-        {card.error ? <div className="err">{T("tableError")} {String(card.error).slice(0, 200)}</div> : (
+        {card.error ? <LoadError what="table" detail={card.error} /> : (
           <DataTable
             maxHeight={9999}
             rowKey={(r) => r.group || r.issuer_id}

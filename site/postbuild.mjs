@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, readdirSync, copyFileSync, existsSync, rmSync, statSync, mkdirSync } from "node:fs";
 import { LANG_BOOT, FONT_PRELOAD, FAVICON_SVG, statusData, analyticsTag } from "./head.mjs";
 import { join, dirname } from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -95,6 +96,50 @@ writeFileSync(join(duck, "NOTICE.txt"),
   `Licence: ${duckPkg.license}, as declared by the package. Source and full licence text: https://github.com/duckdb/duckdb-wasm\n` +
   `DuckDB itself is MIT-licensed: https://github.com/duckdb/duckdb/blob/main/LICENSE\n`);
 console.log(`postbuild: DuckDB-WASM ${duckPkg.version} self-hosted (${(statSync(join(duck, "duckdb-eh.wasm")).size / 1e6).toFixed(1)} MB eh build)`);
+
+// ---- self-hosted DuckDB extensions (json, icu, parquet)
+// By default the engine downloads these from extensions.duckdb.org, which some networks block (independent
+// user test, 14 Dec 2026: the Corporate Risk Monitor and the Scams state view never loaded). The official,
+// signed, unmodified binaries are kept in site/vendor/duckdb-extensions/ and served from this site.
+const extSrc = join(root, "site/vendor/duckdb-extensions");
+const extMan = JSON.parse(readFileSync(join(extSrc, "manifest.json"), "utf8"));
+if (extMan.duckdb_wasm_package !== duckPkg.version)
+  throw new Error(`postbuild: @duckdb/duckdb-wasm is ${duckPkg.version} but site/vendor/duckdb-extensions holds extensions for ${extMan.duckdb_wasm_package} (DuckDB ${extMan.duckdb_revision}). Replace them: see site/vendor/duckdb-extensions/README.md`);
+for (const [rel, meta] of Object.entries(extMan.files)) {
+  const buf = readFileSync(join(extSrc, rel));
+  const sha = createHash("sha256").update(buf).digest("hex");
+  if (sha !== meta.sha256) throw new Error(`postbuild: ${rel} does not match its SHA-256 in manifest.json`);
+  mkdirSync(dirname(join(duck, "extensions", rel)), { recursive: true });
+  writeFileSync(join(duck, "extensions", rel), buf);
+}
+mkdirSync(join(duck, "extensions", "LICENSES"), { recursive: true });
+for (const f of readdirSync(join(extSrc, "LICENSES"))) copyFileSync(join(extSrc, "LICENSES", f), join(duck, "extensions", "LICENSES", f));
+// Point the engine at them. malloyyo's static runtime has no setting for this, so its DuckDB connection class
+// gets one extra method: before Malloy's own setup (which installs json and icu), set DuckDB's extension
+// repository to ./duckdb/extensions on this site. parquet, loaded later on demand, comes from there too.
+const EXT_HOOK = "async setup(){if(window.__DUCKDB_BASE__&&!this.__fsExt)this.__fsExt=(async()=>{await this.connecting;" +
+  "const u=new URL(window.__DUCKDB_BASE__+\"extensions\",document.baseURI).href;" +
+  "await this.runDuckDBQuery(`SET custom_extension_repository='${u}'`);" +
+  "await this.runDuckDBQuery(`SET autoinstall_extension_repository='${u}'`)})();await this.__fsExt;return super.setup()}";
+let hooked = 0;
+for (const f of readdirSync(join(docs, "assets")).filter((f) => f.endsWith(".js"))) {
+  const path = join(docs, "assets", f);
+  const js = readFileSync(path, "utf8");
+  const re = /(class extends [\w$]+\.DuckDBWASMConnection\{)(getBundles\(\)\{)/g;
+  if (js.includes("this.__fsExt")) { hooked++; continue; }   // already done (postbuild run twice)
+  const n = (js.match(re) || []).length;
+  if (!n) continue;
+  if (n !== 1) throw new Error(`postbuild: expected one DuckDB connection class in ${f}, found ${n}`);
+  writeFileSync(path, js.replace(re, (m, a, b) => a + EXT_HOOK + b));
+  hooked++;
+}
+if (hooked !== 1) throw new Error(`postbuild: could not find malloyyo's DuckDB connection class to serve the extensions locally (found ${hooked}); the malloyyo bundle may have changed`);
+writeFileSync(join(duck, "NOTICE.txt"), readFileSync(join(duck, "NOTICE.txt"), "utf8") +
+  `\nextensions/: DuckDB ${extMan.duckdb_revision} extensions ${Object.keys(extMan.files).map((r) => r.split("/").pop().split(".")[0]).join(", ")} (${extMan.platform}), ` +
+  `official signed binaries from extensions.duckdb.org, redistributed unmodified. DuckDB is MIT-licensed; the extensions also contain ` +
+  `ICU (Unicode License), Apache Thrift and the Apache Parquet format (Apache-2.0), Snappy (BSD-3-Clause), LZ4 (BSD-2-Clause), ` +
+  `Brotli (MIT) and yyjson (MIT). Full licence texts: extensions/LICENSES/.\n`);
+console.log(`postbuild: DuckDB extensions served locally (${Object.keys(extMan.files).length} files, hashes checked)`);
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 

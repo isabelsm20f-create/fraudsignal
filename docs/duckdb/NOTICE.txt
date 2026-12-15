@@ -1,3 +1,5 @@
 DuckDB-WASM 1.33.1-dev45.0 (@duckdb/duckdb-wasm), redistributed unmodified.
 Licence: MIT, as declared by the package. Source and full licence text: https://github.com/duckdb/duckdb-wasm
 DuckDB itself is MIT-licensed: https://github.com/duckdb/duckdb/blob/main/LICENSE
+
+extensions/: DuckDB v1.5.1 extensions json, icu, parquet (wasm_eh), official signed binaries from extensions.duckdb.org, redistributed unmodified. DuckDB is MIT-licensed; the extensions also contain ICU (Unicode License), Apache Thrift and the Apache Parquet format (Apache-2.0), Snappy (BSD-3-Clause), LZ4 (BSD-2-Clause), Brotli (MIT) and yyjson (MIT). Full licence texts: extensions/LICENSES/.

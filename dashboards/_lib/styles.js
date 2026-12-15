@@ -127,7 +127,7 @@ ${tones}
 .lang-notice .wrap { padding-top: 10px; padding-bottom: 10px; }
 .status { border-bottom: 1px solid ${C.line}; font-size: 14.5px; }
 .status .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-top: 10px; padding-bottom: 10px; }
-.status button { font: inherit; font-size: 14px; font-weight: 600; color: ${C.ink}; background: ${C.paper}; border: 1px solid ${C.ink}; border-radius: 2px; padding: 5px 12px; cursor: pointer; }
+.status button, .err button, .placeholder.failed button { font: inherit; font-size: 14px; font-weight: 600; color: ${C.ink}; background: ${C.paper}; border: 1px solid ${C.ink}; border-radius: 2px; padding: 5px 12px; cursor: pointer; }
 .status.slow { background: ${C.tint.sand}; }
 .status.failed { background: ${C.tint.rose}; }
 body:has([role=status][data-state=failed]) pre[style*="crimson"] { display: none; }
@@ -230,6 +230,11 @@ p { margin: 0 0 14px; }
 .empty { font-size: 14px; color: ${C.muted}; padding: 30px 0; }
 .placeholder { display: flex; align-items: center; justify-content: center; background: ${C.bg2}; color: ${C.inkSoft}; font-size: 14px; border: 1px dashed ${C.line}; }
 .err { font-size: 14px; color: ${C.brickDeep}; background: ${C.tint.rose}; padding: 12px 14px; border-left: 2px solid ${C.brick}; }
+.err p { margin: 0 0 10px; }
+.placeholder.failed { flex-direction: column; gap: 12px; text-align: center; padding: 16px; color: ${C.brickDeep}; background: ${C.tint.rose}; border-color: ${C.brick}; }
+.placeholder.failed p { margin: 0; max-width: 46ch; }
+details.tech { margin-top: 8px; color: ${C.inkSoft}; }
+details.tech summary { cursor: pointer; }
 
 /* query viewer: the Malloy query behind a chart */
 .query { margin: 12px 0 0; border-left: 2px solid ${C.brick}; background: ${C.paper}; padding: 12px 16px 14px; }
@@ -336,8 +341,8 @@ details.more.fold > .body { padding: 0 0 28px; }
   mask-composite: intersect; }
 .img-slot.bleed.is-placeholder { -webkit-mask-image: none; mask-image: none; background: #EFEBE1; }
 /* reveal: the photograph opens like a curtain, once, as it scrolls into view */
-html.js .reveal .img-slot.bleed:not(.is-placeholder) img, html.js .img-slot.bleed.reveal-self img { clip-path: inset(0 0 0 14%); opacity: .0; transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1), opacity .9s ease; }
-html.js .reveal.in .img-slot.bleed img, html.js .img-slot.bleed.reveal-self.in img { clip-path: inset(0 0 0 0); opacity: 1; }
+html.reveal-on .reveal .img-slot.bleed:not(.is-placeholder) img, html.reveal-on .img-slot.bleed.reveal-self img { clip-path: inset(0 0 0 14%); opacity: .0; transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1), opacity .9s ease; }
+html.reveal-on .reveal.in .img-slot.bleed img, html.reveal-on .img-slot.bleed.reveal-self.in img { clip-path: inset(0 0 0 0); opacity: 1; }
 .img-credit { font-size: 12px; color: ${C.muted}; letter-spacing: .02em; }
 
 /* ---------------------------------------------------------------- static pages: both languages in the page */
@@ -354,8 +359,8 @@ html[data-lang="es"] [data-lang-block="en"], html:not([data-lang="es"]) [data-la
 .hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 38px; }
 .hero .img-slot { min-height: 520px; }
 .hero .img-slot.bleed { --fade-l: 22%; --fade-b: 9%; }
-html.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
-html.js .reveal.in { opacity: 1; transform: none; }
+html.reveal-on .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+html.reveal-on .reveal.in { opacity: 1; transform: none; }
 @media (max-width: 960px) {
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .hero .img-slot { min-height: 0; aspect-ratio: 4 / 5; max-height: 52vh; width: 100%; order: -1; }
@@ -408,7 +413,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .area-main :focus-visible { outline-color: ${C.bg}; }
 .area-side .area.area-corp { background: ${C.tint.blue}; border-top-color: ${C.blue}; padding: 26px 28px 22px; }
 .area-side .area.area-lab { background: ${C.tint.sage}; border-top-color: ${C.green}; padding: 26px 28px 22px; }
-@media (hover: hover) { .area:hover, html.js .area.reveal.in:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -26px rgba(38,53,67,.55); } }
+@media (hover: hover) { .area:hover, html.reveal-on .area.reveal.in:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -26px rgba(38,53,67,.55); } }
 /* "If it happened to you": the photograph of two hands sharing one thread; the text sits below it */
 .help-band { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
 .help-band .img-slot.bleed { aspect-ratio: 16 / 7; --fade-t: 14%; --fade-b: 30%; --fade-l: 14%; --fade-r: 12%; }
@@ -654,7 +659,11 @@ table.data td .few { color: ${C.muted}; font-size: 13px; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
   .img-slot.drift img { transform: none !important; }
-  html.js .img-slot.bleed img { clip-path: none !important; opacity: 1 !important; }
+  html.reveal-on .img-slot.bleed img { clip-path: none !important; opacity: 1 !important; }
+}
+@media print {
+  .reveal, html.reveal-on .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  html.reveal-on .img-slot.bleed img, .img-slot.drift img { clip-path: none !important; opacity: 1 !important; transform: none !important; }
 }
 @media print { .filters, .areas, .bar-end, .chart-foot button, .status, .nav-toggle { display: none !important; } .site-header { position: static; } .site-footer { background: none; color: ${C.ink}; } }
 `;

@@ -9,6 +9,7 @@ import usStates from "us-atlas/states-10m.json";
 import { C } from "./styles.js";
 import { fmtInt, fmtMonth, fmtTick, toDate, monShort } from "./format.js";
 import { t } from "./i18n.js";
+import { useDataState, retry } from "./status.js";
 
 // ---------------------------------------------------------------- helpers
 
@@ -93,9 +94,25 @@ function Tip({ x, y, width, children }) {
 
 /** Reserved-height placeholder while data loads, so the page does not jump when charts arrive. */
 export function Placeholder({ height = 200, loading = true, innerRef, text }) {
+  const state = useDataState();
+  if (loading && state === "failed") {
+    // Loading has failed: say so (no empty axes, no zeros), and offer a retry.
+    return (
+      <div ref={innerRef} className="placeholder failed" style={{ height }} role="alert">
+        <p>{t("common.notLoaded")}</p>
+        <button type="button" onClick={retry}>{t("common.retry")}</button>
+      </div>
+    );
+  }
   return loading
     ? <div ref={innerRef} className="placeholder" style={{ height }} aria-busy="true">{text || t("common.loadingData")}</div>
     : <div ref={innerRef} className="empty">{text || t("common.noDataSel")}</div>;
+}
+
+/** Inline "Loading…" that turns into "not loaded" if loading fails, for short text slots. */
+export function LoadingNote({ className = "muted small" }) {
+  const state = useDataState();
+  return <p className={className}>{state === "failed" ? t("common.notLoaded") : t("common.loading")}</p>;
 }
 
 export function TipRows({ title, rows, note }) {

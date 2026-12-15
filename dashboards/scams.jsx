@@ -5,8 +5,8 @@
 // 2023) are separate series; flagged losses are missing, never $0; FTC breakdowns are national only.
 import React, { useEffect, useMemo } from "react";
 import { useUrlState, useGiven, filters } from "@malloyyo/dashboard";
-import { Page, ChartFrame, More, Note, DataTable, useQ, useLang, t, makeFmt } from "./_lib/layout.jsx";
-import { LineChart } from "./_lib/charts.jsx";
+import { Page, ChartFrame, More, Note, DataTable, useQ, useLang, t, makeFmt, useDataState } from "./_lib/layout.jsx";
+import { LineChart, Placeholder } from "./_lib/charts.jsx";
 import { C } from "./_lib/styles.js";
 import { RadarHead, RankList, Seg, Select, more } from "./_lib/radar.jsx";
 import { Glossary, SourceTag } from "./_lib/shell.jsx";
@@ -37,6 +37,11 @@ export default function Dashboard() {
   const sel = stateName ? st : "";
   useEffect(() => { g.set(sel ? filters.oneOf(sel) : ""); }, [sel]);
   const live = useQ("sc_state_types", undefined, { skip: !sel });
+  const dstate = useDataState();
+  // A chosen state whose figures have not arrived (still loading, or failed): show a loading or failure
+  // message in place of the charts and the headline, never an empty ranking, empty axes or "not available".
+  const stPending = !!sel && !live.rows.length && (live.loading || !!live.error || dstate === "failed");
+  const stFailed = stPending && (!!live.error || dstate === "failed");
 
   const ruleOf = Object.fromEntries(rules.map((r) => [r.report_year, r]));
   const years = [...new Set(national.map((r) => r.report_year))].sort((a, b) => b - a);
@@ -75,7 +80,9 @@ export default function Dashboard() {
 
   const unitWord = t(`units.${unit}`);
   const measureWord = measure === "loss" ? t("units.losses").toLowerCase() : unitWord;
-  const answer = top
+  const answer = stPending
+    ? (stFailed ? t("scams.stateFailed", { place }) : t("scams.stateLoading"))
+    : top
     ? t("scams.answer", { year, place, loss: `<b>${f.usdBig(top.victim_losses)}</b>`, type: lang === "es" && top.family_es ? `<b lang="en">${top.label}</b> (${top.family_es.toLowerCase()})` : `<b>${top.label}</b>`, n: f.int(yr.length) })
     : t("scams.answerNoLoss", { year, place });
   const valueFmt = measure === "loss" ? f.usdShort : f.int;
@@ -103,7 +110,7 @@ export default function Dashboard() {
           <Seg name="measure" label={t("scams.measure")} value={measure} onChange={setMeasure}
             options={[{ value: "loss", label: t("scams.byLoss") }, { value: "count", label: t("scams.byCount") }]} />
           <Select id="f-state" label={t("common.state")} value={sel} onChange={(v) => setSt(v)} options={stateOptions} />
-          {sel && live.loading && <p className="filter-note">{t("scams.stateLoading")}</p>}
+          {sel && live.loading && !stFailed && <p className="filter-note">{t("scams.stateLoading")}</p>}
         </>
       }
     >
@@ -126,7 +133,7 @@ export default function Dashboard() {
             rows: ranked,
           }}
         >
-          <RankList
+          {stPending ? <Placeholder height={360} /> : <RankList
             ariaLabel={t("scams.chartTitle", { measure: measureWord, place, year })}
             limit={12} {...more(lang)}
             onSelect={setType}
@@ -135,14 +142,14 @@ export default function Dashboard() {
               value: valueOf(r), display: valueFmt(valueOf(r)),
               missing: r.flagged_loss_rows ? (lang === "es" ? "señalado" : "flagged") : "–",
             }))}
-          />
+          />}
           {flaggedHere && measure === "loss" && <p className="small" style={{ color: C.brickDeep, marginTop: 12 }}>{t("scams.flagged", { state: sel ? stateName : "Oregon", year })}</p>}
         </ChartFrame>
 
         <div>
           <ChartFrame
             tag={ic3Src(`${allYears[0]}–${allYears[allYears.length - 1]}`)}
-            title={t("scams.trendTitle", { type: typeKey || "", place })}
+            title={typeKey ? t("scams.trendTitle", { type: typeKey, place }) : t("scams.trendTitleNoType", { place })}
             sub={famOfType}
             source={ic3Source}
             query={sel ? ["sc_state_types"] : ["sc_types"]}
@@ -156,6 +163,7 @@ export default function Dashboard() {
               rows: allYears.map((yy, i) => ({ x: yy, l: lossSeries[i].y, v: vicSeries[i].y, c: comSeries[i].y })),
             }}
           >
+            {stPending ? <Placeholder height={400} /> : <>
             <p className="small soft" style={{ margin: "0 0 4px" }}>{t("scams.trendLoss")}</p>
             <LineChart height={170} xType="linear" xFmt={String} yFmt={f.usdShort} valueFmt={f.usd} compact
               ariaLabel={`${t("scams.trendLoss")}: ${typeKey}, ${place}`}
@@ -174,6 +182,7 @@ export default function Dashboard() {
               <li><i className="key-line" style={{ borderColor: C.rose }} />{t("scams.trendComplaints")}</li>
             </ul>
             <p className="small muted" style={{ marginTop: 8 }}>{t("scams.trendNote")}</p>
+            </>}
           </ChartFrame>
 
           {!sel && topStates.length > 0 && (
