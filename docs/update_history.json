@@ -272,6 +272,190 @@
     "date_received_max": "2026-12-12",
     "last_complete_month": "2026-10-01"
    }
+  },
+  {
+   "run_id": "gh-49739668437-1",
+   "trigger": "schedule",
+   "dry_run": false,
+   "started_at": "2026-12-16T07:00:23+00:00",
+   "status": "failed",
+   "git_commit": "e1e1898",
+   "snapshot_published_before": {
+    "snapshot_date": "2026-12-12",
+    "file_last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "total_complaints": 19836189,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-12",
+    "last_complete_month": "2026-10-01"
+   },
+   "source": {
+    "url": "https://files.consumerfinance.gov/ccdb/complaints.csv.zip",
+    "last_modified": "Tue, 15 Dec 2026 10:15:18 GMT",
+    "etag": "\"e17bbc5942415b1c89996e9c47e45d11-46\"",
+    "content_length": 378696225
+   },
+   "snapshot_new": {
+    "snapshot_date": "2026-12-15",
+    "file_last_modified": "Tue, 15 Dec 2026 10:15:18 GMT",
+    "total_complaints": 19870247,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-15",
+    "last_complete_month": "2026-10-01"
+   },
+   "reason": "validation failed: validation suite (90_validate.py)",
+   "finished_at": "2026-12-16T07:09:03+00:00",
+   "snapshot_published_after": {
+    "snapshot_date": "2026-12-12",
+    "file_last_modified": "Sat, 12 Dec 2026 10:15:19 GMT",
+    "total_complaints": 19836189,
+    "date_received_min": "2011-12-01",
+    "date_received_max": "2026-12-12",
+    "last_complete_month": "2026-10-01"
+   },
+   "steps": [
+    {
+     "step": "10_cfpb_extract.py",
+     "seconds": 44.4,
+     "exit_code": 0
+    },
+    {
+     "step": "20_cfpb_aggregate.py",
+     "seconds": 6.2,
+     "exit_code": 0
+    },
+    {
+     "step": "30_census.py",
+     "seconds": 0.4,
+     "exit_code": 0
+    },
+    {
+     "step": "40_indicators.py",
+     "seconds": 7.0,
+     "exit_code": 0
+    },
+    {
+     "step": "50_model_tables.py",
+     "seconds": 0.1,
+     "exit_code": 0
+    },
+    {
+     "step": "90_validate.py",
+     "seconds": 461.0,
+     "exit_code": 1
+    }
+   ],
+   "checks": [
+    {
+     "check": "validation suite (90_validate.py)",
+     "status": "FAIL",
+     "detail": "26 checks: 25 pass, 0 need review, 1 fail; failed: yearly 'Fraud or scam' counts vs API (2018-2025)"
+    },
+    {
+     "check": "snapshot is not older than the published one",
+     "status": "PASS",
+     "detail": "published 2026-12-12 (complete to 2026-10), new 2026-12-15 (complete to 2026-10)"
+    },
+    {
+     "check": "total complaints did not shrink by more than 2%",
+     "status": "PASS",
+     "detail": "19,836,189 -> 19,870,247 (+34,058)",
+     "data": {
+      "total_old": 19836189,
+      "total_new": 19870247
+     }
+    },
+    {
+     "check": "revisions to published months (all complaints)",
+     "status": "PASS",
+     "detail": "12 of 179 months changed, net -8,563; largest change in a settled month (to 2026-07): 2026-02 497,116 -> 497,113 (-0.00%)",
+     "data": {
+      "months_compared": 179,
+      "months_revised": 12,
+      "net_change": -8563,
+      "settled_months_revised": 9,
+      "largest_settled_revision": {
+       "month": "2026-02",
+       "old": 497116,
+       "new": 497113,
+       "pct": -0.001
+      }
+     }
+    },
+    {
+     "check": "revisions to published months (direct fraud, eligible products)",
+     "status": "PASS",
+     "detail": "3 of 179 months changed, net -1; largest change in a settled month (to 2026-07): 2026-07 6,564 -> 6,563 (-0.02%)",
+     "data": {
+      "months_compared": 179,
+      "months_revised": 3,
+      "net_change": -1,
+      "settled_months_revised": 1,
+      "largest_settled_revision": {
+       "month": "2026-07",
+       "old": 6564,
+       "new": 6563,
+       "pct": -0.015
+      }
+     }
+    },
+    {
+     "check": "every tracked company is still in the panel",
+     "status": "PASS",
+     "detail": "14 companies"
+    },
+    {
+     "check": "published indicator flags changed by revisions (recorded, not an error)",
+     "status": "PASS",
+     "detail": "2 of 1466 published issuer-months changed at least one flag",
+     "data": {
+      "issuer_months_compared": 1466,
+      "issuer_months_flag_changed": 2
+     }
+    },
+    {
+     "check": "no new CFPB product names outside the product-group mapping",
+     "status": "PASS",
+     "detail": "none"
+    },
+    {
+     "check": "no new fraud-like labels left unclassified",
+     "status": "PASS",
+     "detail": "none"
+    },
+    {
+     "check": "new product/issue/sub-issue combinations (recorded)",
+     "status": "PASS",
+     "detail": "0 new combinations, 0 complaints"
+    },
+    {
+     "check": "latest complete month mostly uses known labels (taxonomy overhaul guard)",
+     "status": "PASS",
+     "detail": "0 complaints under new labels = at most 0.00% of 2026-10 (723,647 complaints)",
+     "data": {
+      "new_label_share_upper_bound": 0.0
+     }
+    },
+    {
+     "check": "no recently used labels disappeared",
+     "status": "PASS",
+     "detail": "none"
+    },
+    {
+     "check": "site year filters cover the data",
+     "status": "PASS",
+     "detail": "open-ended default year filter; data reach 2026"
+    },
+    {
+     "check": "Census population vintage",
+     "status": "PASS",
+     "detail": "Vintage 2025 is the newest published"
+    }
+   ],
+   "counts": {
+    "PASS": 13,
+    "WARN": 0,
+    "FAIL": 1
+   }
   }
  ],
  "last_successful_update": "2026-12-13T00:51:33+00:00"
