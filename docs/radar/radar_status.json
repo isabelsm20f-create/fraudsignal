@@ -812,13 +812,13 @@
   "promoted": true
  },
  "alerts": {
-  "run_at": "2026-12-13T20:15:08Z",
-  "backfill": true,
+  "run_at": "2026-12-18T13:19:07Z",
+  "backfill": false,
   "sources": {
    "fbi_ic3_psa": {
     "status": "ok",
-    "items": 455,
-    "seconds": 77.6
+    "items": 73,
+    "seconds": 7.2
    },
    "sec_investor_gov": {
     "status": "blocked",
@@ -829,15 +829,15 @@
     "detail": "https://www.consumer.ftc.gov/blog/gd-rss.xml: HTTP 403"
    }
   },
-  "added": 249,
-  "total": 428,
+  "added": 1,
+  "total": 429,
   "checks": [
    {
     "id": "A1",
     "name": "Alerts: no duplicate (source, url)",
     "level": "fail",
     "passed": true,
-    "detail": "428 items, 0 duplicates"
+    "detail": "429 items, 0 duplicates"
    },
    {
     "id": "A2",
@@ -851,7 +851,7 @@
     "name": "Alerts: archive never shrinks",
     "level": "fail",
     "passed": true,
-    "detail": "179 -> 428"
+    "detail": "428 -> 429"
    }
   ]
  }
