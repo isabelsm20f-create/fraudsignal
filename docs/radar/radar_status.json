@@ -1,27 +1,27 @@
 {
  "annual": {
-  "run_at": "2026-12-13T21:21:47Z",
-  "offline": true,
+  "run_at": "2026-12-21T12:57:31Z",
+  "offline": false,
   "ic3_years": {
-   "2016": "rebuild from cache",
-   "2017": "rebuild from cache",
-   "2018": "rebuild from cache",
-   "2019": "rebuild from cache",
-   "2020": "rebuild from cache",
-   "2021": "rebuild from cache",
-   "2022": "rebuild from cache",
-   "2023": "rebuild from cache",
-   "2024": "rebuild from cache",
-   "2025": "rebuild from cache"
+   "2016": "unchanged",
+   "2017": "unchanged",
+   "2018": "unchanged",
+   "2019": "unchanged",
+   "2020": "unchanged",
+   "2021": "unchanged",
+   "2022": "unchanged",
+   "2023": "unchanged",
+   "2024": "unchanged",
+   "2025": "unchanged"
   },
-  "ic3_notes": [
-   "2017 MP: not listed in the PDF count table",
-   "2018 MP: not listed in the PDF count table",
-   "2019 MP: not listed in the PDF count table"
-  ],
+  "ic3_notes": [],
   "ic3_page_audits": {
    "2016": {
     "checked": "2026-12-13T20:42:35Z",
+    "changed_values": 0
+   },
+   "2017": {
+    "checked": "2026-12-21T12:57:30Z",
     "changed_values": 0
    }
   },
@@ -39,7 +39,11 @@
    "2024": "ba494b0a1bd991c722cf65619eb518329175b898fb508e8c84fc7dd12e07cac0",
    "2025": "7d1fe453237654d2edcf89b0dd6b8b4b2e633fc1d5d5cfbd7dad5f7c1604a0a2"
   },
-  "ftc_release_check": null,
+  "ftc_release_check": {
+   "held_through": 2024,
+   "next_edition_page": "https://www.ftc.gov/reports/consumer-sentinel-network-data-book-2025",
+   "status": "blocked (https://www.ftc.gov/reports/consumer-sentinel-network-data-book-2025: HTTP 403)"
+  },
   "ftc_editions": [
    "2021",
    "2022",
