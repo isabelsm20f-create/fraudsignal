@@ -1,6 +1,6 @@
 {
  "annual": {
-  "run_at": "2026-12-21T12:57:31Z",
+  "run_at": "2026-12-28T14:12:24Z",
   "offline": false,
   "ic3_years": {
    "2016": "unchanged",
@@ -22,6 +22,10 @@
    },
    "2017": {
     "checked": "2026-12-21T12:57:30Z",
+    "changed_values": 0
+   },
+   "2018": {
+    "checked": "2026-12-28T14:12:24Z",
     "changed_values": 0
    }
   },
